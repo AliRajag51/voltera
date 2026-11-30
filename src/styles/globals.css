@@ -2023,6 +2023,13 @@
   .section-flow > section + section {
     margin-top: 25px;
   }
+
+  /* The hero already ends in a soft white fade, so the first section
+     after it starts right away instead of adding another gap. */
+  .section-flow > .voltera-floating-hero + section {
+    margin-top: 0;
+    padding-top: 8px;
+  }
 }
 
 /* White sections that follow another white section share one gap. */
