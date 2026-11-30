@@ -103,13 +103,13 @@ function CertificateRow({ item }) {
 
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {variant?.label && (
-              <span className="bg-primary-soft text-primary rounded-md px-2 py-1 text-sm font-semibold">
+              <span className="bg-primary-soft text-primary rounded-md px-2 py-1 text-ng-data font-semibold">
                 {variant.label}
               </span>
             )}
 
             {record?.demo && (
-              <span className="text-secondary-dark text-xs font-semibold">
+              <span className="text-secondary-dark text-ng-data font-semibold">
                 Sample
               </span>
             )}
@@ -120,12 +120,12 @@ function CertificateRow({ item }) {
       <dl className="bg-primary-soft/60 grid grid-cols-2 gap-x-3 gap-y-4 rounded-xl p-3 xl:contents">
         {details.map(([label, value]) => (
           <div key={label} className="min-w-0">
-            <dt className="text-muted mb-1 text-sm font-medium xl:sr-only">
+            <dt className="text-muted mb-1 text-ng-data font-medium xl:sr-only">
               {label}
             </dt>
 
             <dd
-              className={`text-[15px] font-semibold wrap-break-word ${
+              className={`text-ng-body font-semibold wrap-break-word ${
                 label === "Purity" && value
                   ? "text-emerald-700"
                   : "text-primary"
@@ -140,7 +140,7 @@ function CertificateRow({ item }) {
       <div className="flex items-center gap-2">
         <Link
           href={`/products/${product.slug}`}
-          className="group/link border-primary/20 text-primary hover:border-secondary hover:bg-secondary/5 flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border bg-white px-3 text-sm font-semibold whitespace-nowrap transition-all"
+          className="group/link border-primary/20 text-primary hover:border-secondary hover:bg-secondary/5 flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border bg-white px-3 text-ng-data font-semibold whitespace-nowrap transition-all"
         >
           Product
           <ArrowUpRight
@@ -154,13 +154,13 @@ function CertificateRow({ item }) {
             href={record.pdfUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary h-11 flex-1 gap-2 px-3 text-sm whitespace-nowrap"
+            className="btn-primary h-11 flex-1 gap-2 px-3 text-ng-data whitespace-nowrap"
           >
             COA
             <FileCheck2 size={17} />
           </a>
         ) : (
-          <span className="border-border bg-surface text-muted flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-semibold whitespace-nowrap">
+          <span className="border-border bg-surface text-muted flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border px-3 text-ng-data font-semibold whitespace-nowrap">
             {record?.demo ? "Sample COA" : "No PDF"}
           </span>
         )}
@@ -169,8 +169,8 @@ function CertificateRow({ item }) {
   );
 }
 
-export default function CoALibrary() {
-  const [query, setQuery] = useState("");
+export default function CoALibrary({ initialQuery = "" }) {
+  const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState("all");
   const [limit, setLimit] = useState(15);
 
@@ -189,27 +189,13 @@ export default function CoALibrary() {
     <main className="min-h-screen bg-white">
       <PageHero
         breadcrumb="COA"
-        subtitle="Quality & Transparency"
-        title="Verified Quality."
-        highlight="Proven Precision."
-        description="Explore our batch-specific Certificates of Analysis and independent laboratory testing documentation."
-        mobileImage="/assets-v/voltera-coa-mobile.png"
-        desktopImage="/assets-v/voltera-coa.png"
+        title="Certificate"
+        highlight="Library."
+        description="Explore laboratory results and batch-specific documentation for our research compounds."
       />
 
       <section className="bg-primary-soft/60 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         <div className="mx-auto max-w-7xl">
-          <header className="mb-8 text-center">
-            <h2 className="section-heading">
-              Certificate <span className="text-secondary">Library.</span>
-            </h2>
-
-            <p className="text-muted mx-auto mt-3 max-w-xl text-[15px] leading-relaxed">
-              Explore laboratory results and batch-specific documentation for
-              our research compounds.
-            </p>
-          </header>
-
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:max-w-xl">
               <Search
@@ -264,14 +250,14 @@ export default function CoALibrary() {
           </div>
 
           <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-2">
-            <p aria-live="polite" className="text-muted text-sm sm:text-base">
+            <p aria-live="polite" className="text-muted text-ng-body sm:text-base">
               Showing{" "}
               <strong className="text-primary">{filtered.length}</strong>{" "}
               product records
             </p>
 
             {SHOW_DEMO && (
-              <span className="border-secondary/30 bg-secondary/10 text-secondary-dark rounded-lg border px-3 py-1.5 text-sm font-semibold">
+              <span className="border-secondary/30 bg-secondary/10 text-secondary-dark rounded-lg border px-3 py-1.5 text-ng-data font-semibold">
                 Development Preview
               </span>
             )}
@@ -281,7 +267,7 @@ export default function CoALibrary() {
             {columns.map((column) => (
               <span
                 key={column}
-                className="text-[15px] font-semibold text-white"
+                className="text-ng-body font-semibold text-white"
               >
                 {column}
               </span>
@@ -313,7 +299,7 @@ export default function CoALibrary() {
                   setCategory("all");
                   setLimit(15);
                 }}
-                className="btn-primary mt-5 h-11 px-6 text-sm"
+                className="btn-primary mt-5 h-11 px-6 text-ng-data"
               >
                 Clear Filters
               </button>
@@ -332,7 +318,7 @@ export default function CoALibrary() {
             </div>
           )}
 
-          <p className="border-primary/10 text-muted mt-8 flex items-start gap-3 rounded-xl border bg-white p-4 text-sm leading-relaxed">
+          <p className="border-primary/10 text-muted mt-8 flex items-start gap-3 rounded-xl border bg-white p-4 text-ng-body leading-relaxed">
             <FileCheck2 size={22} className="text-secondary-dark shrink-0" />
 
             {SHOW_DEMO

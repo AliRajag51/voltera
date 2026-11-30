@@ -57,19 +57,19 @@ function ProductResult({ product, onClose }) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <h3 className="font-heading text-primary text-sm leading-snug sm:text-base">
+        <h3 className="font-heading text-primary text-ng-data leading-snug sm:text-base">
           {product.name}
         </h3>
 
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           {variant?.label && (
-            <span className="bg-primary-soft text-primary rounded-md px-2 py-0.5 text-xs font-semibold">
+            <span className="bg-primary-soft text-primary rounded-md px-2 py-0.5 text-ng-data font-semibold">
               {variant.label}
             </span>
           )}
 
           <span
-            className={`flex items-center gap-1.5 text-xs font-medium ${
+            className={`flex items-center gap-1.5 text-ng-data font-medium ${
               inStock ? "text-emerald-700" : "text-red-600"
             }`}
           >
@@ -86,7 +86,7 @@ function ProductResult({ product, onClose }) {
 
       <div className="flex shrink-0 items-center gap-3">
         {variant?.price != null && (
-          <span className="font-heading text-primary text-sm sm:text-base">
+          <span className="font-heading text-primary text-ng-data sm:text-base">
             {formatPrice(variant.price)}
           </span>
         )}
@@ -292,7 +292,7 @@ export default function HeaderSearch({ open, onClose }) {
 
         <section className="border-primary/10 mt-4 border-t pt-3">
           <header className="mb-3 flex items-center justify-between gap-3">
-            <h3 className="text-primary flex items-center gap-2 font-sans text-sm font-bold">
+            <h3 className="text-primary flex items-center gap-2 font-sans text-ng-data font-bold">
               {hasQuery ? (
                 <PackageSearch size={17} className="text-secondary-dark" />
               ) : (
@@ -305,7 +305,7 @@ export default function HeaderSearch({ open, onClose }) {
             {hasQuery && (
               <span
                 aria-live="polite"
-                className="text-muted text-xs font-semibold"
+                className="text-muted text-ng-data font-semibold"
               >
                 {searchResults.length} Results
               </span>
@@ -334,7 +334,7 @@ export default function HeaderSearch({ open, onClose }) {
                 No Products Found
               </h3>
 
-              <p className="text-muted mt-2 text-sm">
+              <p className="text-muted mt-2 text-ng-body">
                 Try another product name or strength.
               </p>
 
@@ -344,7 +344,7 @@ export default function HeaderSearch({ open, onClose }) {
                   setQuery("");
                   inputRef.current?.focus();
                 }}
-                className="text-primary hover:text-secondary-dark mt-3 text-sm font-semibold"
+                className="text-primary hover:text-secondary-dark mt-3 text-ng-data font-semibold"
               >
                 Clear Search
               </button>
@@ -356,7 +356,7 @@ export default function HeaderSearch({ open, onClose }) {
           <Link
             href="/shop"
             onClick={closeSearch}
-            className="group text-primary hover:text-secondary-dark inline-flex items-center gap-2 text-sm font-bold transition-colors"
+            className="group text-primary hover:text-secondary-dark inline-flex items-center gap-2 text-ng-data font-bold transition-colors"
           >
             View All Products
             <ArrowUpRight

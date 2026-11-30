@@ -47,7 +47,7 @@ export default function FreeShippingProgress({ compact = false }) {
         </span>
 
         <div className="min-w-0 flex-1">
-          <p className="font-sans text-[12px] leading-[1.7] font-semibold text-white sm:text-[13px]">
+          <p className="font-sans text-ng-data leading-[1.7] font-semibold text-white">
             {qualifiesForFreeShipping ? (
               <span className="flex flex-wrap items-center gap-1.5">
                 You've unlocked free shipping!
@@ -85,7 +85,7 @@ export default function FreeShippingProgress({ compact = false }) {
           </div>
 
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-            <p className="font-sans text-[11px] leading-relaxed text-white/65 sm:text-[12px]">
+            <p className="font-sans text-ng-data leading-relaxed text-white/65">
               Free shipping over{" "}
               <span className="font-semibold text-white/90">
                 {formatCartMoney(CART_SETTINGS.freeShippingThreshold)}
@@ -93,7 +93,7 @@ export default function FreeShippingProgress({ compact = false }) {
               · Before taxes
             </p>
 
-            <span className="font-sans text-[11px] font-bold text-[#E8C77B]">
+            <span className="font-sans text-ng-data font-bold text-[#E8C77B]">
               {Math.round(progress)}%
             </span>
           </div>

@@ -19,6 +19,14 @@ const formatPrice = (price) => {
   }).format(Number(price));
 };
 
+// Card pills show the headline dose only, e.g. "10mg (5mg + 5mg)" -> "10mg".
+// The full label stays in the title tooltip and in Quick View.
+const shortLabel = (label = "") => label.replace(/\s*\(.*\)\s*$/, "").trim() || label;
+
+const PILL_BASE =
+  "inline-flex h-6 min-w-0 items-center justify-center rounded-full border px-2.5 font-sans text-ng-data leading-none font-semibold whitespace-nowrap transition-all duration-200 sm:h-[32px] sm:px-3";
+const PILL_SELECTED = "border-[var(--cta-navy)] bg-[#e3f1fc] text-primary";
+
 export default function ProductCard({ product, onQuickView }) {
   const [selectedVariant, setSelectedVariant] = useState(
     product.defaultVariant ?? 0,
@@ -107,7 +115,7 @@ export default function ProductCard({ product, onQuickView }) {
             type="button"
             onClick={() => onQuickView?.(product)}
             aria-label={`Quick view ${product.name}`}
-            className="text-primary hover:bg-primary absolute top-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm transition-all hover:scale-105 hover:text-white sm:top-3 sm:right-3 sm:h-9 sm:w-9"
+            className="text-primary absolute top-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--hairline)] bg-white/95 shadow-sm transition-colors duration-150 hover:border-[#b9c9d6] hover:bg-[#e3f1fc] sm:top-3 sm:right-3 sm:h-9 sm:w-9"
           >
             <Eye size={17} strokeWidth={1.8} />
           </button>
@@ -117,20 +125,20 @@ export default function ProductCard({ product, onQuickView }) {
       PRODUCT INFO
   ========================= */}
 
-        <div className="flex min-w-0 flex-1 flex-col px-1 pt-3 pb-1.5 sm:px-1.5 sm:pt-4">
+        <div className="flex min-w-0 flex-1 flex-col px-1 pt-2 pb-1 sm:px-1.5 sm:pt-4 sm:pb-1.5">
           {/* TITLE */}
 
           <Link href={`/products/${product.slug}`} className="block">
-            <h3 className="font-heading group-hover:text-primary text-md min-h-[42px] leading-[1.3] font-medium tracking-[-0.03em] text-[var(--navy)] transition-colors md:text-lg">
+            <h3 className="font-heading group-hover:text-primary min-h-[36px] text-ng-body leading-[1.25] sm:min-h-[42px] sm:text-base font-medium tracking-[-0.03em] text-[var(--navy)] transition-colors md:text-lg">
               {product.name}
             </h3>
           </Link>
 
           {/* VARIANT SELECTOR */}
 
-          <div className="min-h-[30px]">
+          <div className="mt-1 min-h-[24px] sm:mt-0 sm:min-h-[32px]">
             {variants.length > 1 ? (
-              <div className="flex flex-nowrap items-center gap-1.5">
+              <div className="flex min-w-0 flex-nowrap items-center gap-1 overflow-hidden sm:gap-1.5">
                 {visibleIndices.map((index) => {
                   const item = variants[index];
                   const selected = selectedVariant === index;
@@ -150,13 +158,13 @@ export default function ProductCard({ product, onQuickView }) {
                       }}
                       aria-pressed={selected}
                       title={item.label}
-                      className={`inline-flex h-6 shrink-0 items-center justify-center rounded-full border px-2 font-sans text-[8px] leading-none font-semibold whitespace-nowrap transition-all duration-200 sm:h-[32px] sm:px-3 sm:text-[11px] ${
+                      className={`${PILL_BASE} shrink-0 ${
                         selected
-                          ? "border-primary bg-[linear-gradient(135deg,var(--navy-soft)_0%,var(--navy)_100%)] text-white shadow-[0_3px_10px_rgba(1,17,59,0.18)]"
+                          ? PILL_SELECTED
                           : "border-primary/15 text-primary hover:border-primary-light/40 hover:bg-primary-light/10"
                       } ${unavailable ? "cursor-not-allowed opacity-40" : ""}`}
                     >
-                      {item.label}
+                      {shortLabel(item.label)}
                     </button>
                   );
                 })}
@@ -166,15 +174,19 @@ export default function ProductCard({ product, onQuickView }) {
                     type="button"
                     onClick={() => onQuickView?.(product)}
                     aria-label={`View ${hiddenCount} more variants of ${product.name}`}
-                    className="border-secondary/40 bg-secondary/10 text-secondary-dark hover:border-secondary hover:bg-secondary/20 inline-flex h-[29px] shrink-0 items-center justify-center rounded-full border px-2.5 font-sans text-[10px] leading-none font-semibold whitespace-nowrap transition-all duration-200 sm:h-[32px] sm:px-3 sm:text-[11px]"
+                    className={`${PILL_BASE} text-primary shrink-0 border-[var(--hairline)] bg-[var(--mist-light)] hover:border-[#b9c9d6] hover:bg-[#e3f1fc]`}
                   >
                     +{hiddenCount} more
                   </button>
                 )}
               </div>
             ) : (
-              <span className="border-primary/15 text-primary inline-flex h-[29px] items-center rounded-full border px-3 font-sans text-[10px] font-semibold sm:h-[32px] sm:text-[11px]">
-                {variant?.label ?? "Standard"}
+              <span
+                aria-current="true"
+                title={variant?.label}
+                className={`${PILL_BASE} ${PILL_SELECTED}`}
+              >
+                {shortLabel(variant?.label ?? "Standard")}
               </span>
             )}
           </div>
@@ -182,8 +194,8 @@ export default function ProductCard({ product, onQuickView }) {
         PRICE
     ========================= */}
 
-          <div className="mt-auto pt-3">
-            <div className="flex min-h-[42px] flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-[#EDF2F4] pt-3">
+          <div className="mt-auto pt-2 sm:pt-3">
+            <div className="flex min-h-[34px] flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-[#EDF2F4] pt-2 sm:min-h-[42px] sm:pt-3">
               <span className="font-sans text-[16px] font-bold text-[var(--navy)] sm:text-[19px]">
                 {hasPrice ? formatPrice(variant.price) : "Price pending"}
               </span>
@@ -191,7 +203,7 @@ export default function ProductCard({ product, onQuickView }) {
               {hasPrice &&
                 variant.compareAt != null &&
                 Number(variant.compareAt) > Number(variant.price) && (
-                  <span className="text-[11px] text-[#91A3AB] line-through sm:text-xs">
+                  <span className="text-ng-data text-[#91A3AB] line-through">
                     {formatPrice(variant.compareAt)}
                   </span>
                 )}
@@ -200,7 +212,7 @@ export default function ProductCard({ product, onQuickView }) {
             {/* ERROR */}
 
             {error && (
-              <p role="alert" className="mt-2 text-[11px] text-red-600">
+              <p role="alert" className="mt-2 text-ng-data text-red-600">
                 {error}
               </p>
             )}
@@ -215,7 +227,7 @@ export default function ProductCard({ product, onQuickView }) {
               disabled={!canAdd || adding}
               aria-label={`Add ${product.name} to cart`}
               aria-busy={adding}
-              className="btn-primary mt-3 h-10 w-full px-3 text-[12px] sm:h-11 sm:text-[13px]"
+              className="btn-primary mt-2 h-9 w-full px-3 text-ng-data sm:mt-3 sm:h-11"
             >
               {adding ? (
                 <span className="flex items-center gap-2">

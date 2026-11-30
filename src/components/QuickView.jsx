@@ -102,7 +102,7 @@ export default function QuickView({ product, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--navy-deep)]/80 p-2 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#151b22]/35 p-2 backdrop-blur-sm sm:p-5"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -111,13 +111,13 @@ export default function QuickView({ product, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative max-h-[95dvh] w-full max-w-[1050px] overflow-y-auto rounded-[20px] bg-white p-2 shadow-[0_25px_90px_rgba(3,13,39,0.35)] sm:p-4 lg:rounded-[26px]"
+        className="relative max-h-[95dvh] w-full max-w-[1050px] overflow-y-auto rounded-[20px] bg-white p-2 shadow-[0_30px_80px_-30px_rgba(21,46,77,0.45)] sm:p-4 lg:rounded-[26px]"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close quick view"
-          className="border-primary/10 text-primary hover:bg-primary absolute top-4 right-4 z-30 flex size-9 items-center justify-center rounded-full border bg-white shadow-sm transition-all duration-300 hover:text-white sm:size-10"
+          className="text-primary absolute top-4 right-4 z-30 flex size-9 items-center justify-center rounded-full border border-[var(--hairline)] bg-white shadow-sm transition-colors duration-150 hover:border-[#b9c9d6] hover:bg-[var(--mist-light)] sm:size-10"
         >
           <X size={19} />
         </button>
@@ -144,8 +144,8 @@ export default function QuickView({ product, onClose }) {
             </div>
 
             <div className="absolute bottom-4 left-4 z-10">
-              <span className="border-primary/10 text-primary inline-flex items-center gap-2 rounded-full border bg-white/95 px-3 py-2 font-sans text-[10px] font-semibold">
-                <FlaskConical size={14} className="text-secondary-dark" />
+              <span className="border-primary/10 text-primary inline-flex items-center gap-2 rounded-full border bg-white/95 px-3 py-2 font-sans text-ng-data font-semibold">
+                <FlaskConical size={14} className="text-primary" />
                 For Laboratory Research Only
               </span>
             </div>
@@ -170,11 +170,11 @@ export default function QuickView({ product, onClose }) {
 
                 {hasPrice && bundleActive && discount > 0 && (
                   <>
-                    <span className="text-muted font-sans text-sm font-medium line-through sm:text-base">
+                    <span className="text-muted font-sans text-ng-data font-medium line-through sm:text-base">
                       {formatMoney(unitPrice * quantity)}
                     </span>
 
-                    <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-sans text-[10px] font-bold text-emerald-700 sm:text-[11px]">
+                    <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-sans text-ng-data font-bold text-emerald-700">
                       Save {formatMoney(unitPrice * quantity - totalPrice)}
                     </span>
                   </>
@@ -184,7 +184,7 @@ export default function QuickView({ product, onClose }) {
 
             <div className="border-primary/10 mt-2 border-t pt-2">
               <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-primary font-sans text-[11px] font-bold tracking-[0.12em] uppercase">
+                <h3 className="text-primary font-sans text-ng-label font-bold tracking-[0.12em] uppercase">
                   Select Strength
                 </h3>
               </div>
@@ -200,10 +200,10 @@ export default function QuickView({ product, onClose }) {
                       disabled={item.inStock === false}
                       onClick={() => setSelectedVariant(index)}
                       aria-pressed={selected}
-                      className={`inline-flex min-h-10 items-center justify-center rounded-lg border px-4 font-sans text-[12px] font-bold transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-40 ${
+                      className={`inline-flex min-h-10 items-center justify-center rounded-lg border px-4 font-sans text-ng-data font-bold transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-40 ${
                         selected
                           ? "border-primary bg-primary text-white shadow-[0_5px_15px_rgba(1,17,59,0.12)]"
-                          : "border-primary/15 text-primary hover:border-secondary hover:bg-secondary/5 bg-white"
+                          : "border-[var(--hairline)] text-primary hover:border-[#b9c9d6] hover:bg-[var(--mist-light)] bg-white"
                       }`}
                     >
                       {item.label}
@@ -221,7 +221,7 @@ export default function QuickView({ product, onClose }) {
                   </h3>
                 </div>
 
-                <span className="border-secondary/25 bg-secondary/10 shrink-0 rounded-full border px-3 py-1.5 font-sans text-[10px] font-bold">
+                <span className="text-primary shrink-0 rounded-full border border-[#cfe3f3] bg-[#e3f1fc] px-3 py-1.5 font-sans text-ng-data font-bold">
                   Up to{" "}
                   {Math.max(
                     ...PACK_OPTIONS.map((item) => item.discountPercent),
@@ -254,17 +254,17 @@ export default function QuickView({ product, onClose }) {
                       }
                       className={`group relative flex min-w-0 flex-col items-center rounded-[16px] border px-2 pt-4 pb-3 text-center transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3 ${
                         selected
-                          ? "border-secondary bg-secondary/5 ring-secondary shadow-[0_4px_16px_rgba(201,149,61,0.12)] ring-1"
-                          : "border-border hover:border-secondary/60 hover:bg-secondary/5 bg-white"
+                          ? "border-[var(--cta-navy)] bg-[#f4f9fe] ring-1 ring-[var(--cta-navy)] shadow-[0_10px_20px_-14px_rgba(21,46,77,0.45)]"
+                          : "border-[var(--hairline)] bg-white hover:border-[#b9c9d6] hover:bg-[var(--mist-light)]"
                       }`}
                     >
                       <span
-                        className={`absolute -top-3 left-1/2 flex h-6 -translate-x-1/2 items-center justify-center rounded-full px-2.5 font-sans text-[8px] font-extrabold tracking-wide whitespace-nowrap shadow-sm sm:px-3 sm:text-[10px] ${
+                        className={`absolute -top-3 left-1/2 flex h-6 -translate-x-1/2 items-center justify-center rounded-full px-2.5 font-sans text-ng-data font-extrabold tracking-wide whitespace-nowrap shadow-sm sm:px-3 ${
                           index === 0
-                            ? "bg-accent text-white"
+                            ? "border border-[#cfe3f3] bg-[#e3f1fc] text-primary"
                             : index === 1
-                              ? "from-secondary-dark via-accent-light to-secondary-dark text-primary-dark bg-linear-to-r"
-                              : "bg-primary-dark text-white"
+                              ? "bg-primary text-white"
+                              : "border border-[var(--hairline)] bg-white text-primary"
                         }`}
                       >
                         {badges[index] ?? "SAVE MORE"}
@@ -300,11 +300,11 @@ export default function QuickView({ product, onClose }) {
                         {item.label}
                       </span>
 
-                      <span className="text-accent mt-2 font-sans text-[11px] font-extrabold tracking-wide sm:text-[13px]">
+                      <span className="text-primary mt-2 font-sans text-ng-data font-extrabold tracking-wide">
                         {item.discountPercent}% OFF
                       </span>
 
-                      <span className="text-muted mt-1.5 font-sans text-[11px] font-medium sm:text-[12px]">
+                      <span className="text-muted mt-1.5 font-sans text-ng-data font-medium">
                         {formatMoney(discountedUnitPrice)} each
                       </span>
                     </button>
@@ -315,7 +315,7 @@ export default function QuickView({ product, onClose }) {
 
             <div className="border-primary/10 mt-3 border-t pt-3">
               <div className="flex w-full items-center gap-3">
-                <div className="border-primary/15 bg-primary-soft flex h-12 shrink-0 items-center rounded-full border px-1">
+                <div className="flex h-12 shrink-0 items-center rounded-full border border-[var(--hairline)] bg-[var(--mist-light)] px-1">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -326,7 +326,7 @@ export default function QuickView({ product, onClose }) {
                     <Minus size={16} />
                   </button>
 
-                  <span className="text-primary w-8 text-center font-sans text-[14px] font-bold">
+                  <span className="text-primary w-8 text-center font-sans text-ng-data font-bold">
                     {quantity}
                   </span>
 
@@ -345,7 +345,7 @@ export default function QuickView({ product, onClose }) {
                   type="button"
                   onClick={handleAddToCart}
                   disabled={!canAdd}
-                  className="group flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,var(--navy-soft),var(--navy)_65%,var(--navy-deep))] px-3 font-sans text-[13px] font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_25px_rgba(1,17,59,0.2)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="group flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--cta-navy)] px-3 font-sans text-ng-data font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--cta-navy-hover)] hover:shadow-[0_12px_22px_-14px_rgba(21,46,77,0.6)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <span>
                     {!inStock
@@ -365,7 +365,7 @@ export default function QuickView({ product, onClose }) {
               {cartError && (
                 <p
                   role="alert"
-                  className="mt-3 font-sans text-[12px] text-red-600"
+                  className="mt-3 font-sans text-ng-data text-red-600"
                 >
                   {cartError}
                 </p>

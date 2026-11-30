@@ -32,6 +32,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import CardSlider from "./CardSlider";
 import ProductResearchSection from "./ProductResearchSection";
+import TestingBadge from "./TestingBadge";
 
 const money = (value) => formatMoney(Number(value) || 0);
 
@@ -114,53 +115,50 @@ function Gallery({ product }) {
           ))}
         </div>
       )}
-
-      {/* RESEARCH DISCLAIMER */}
-
-      <p className="mt-4 flex items-center gap-2 text-[11px] text-[#6B7280]">
-        <FlaskConical size={15} className="text-primary" />
-        For laboratory research only
-      </p>
     </div>
   );
 }
 
-function Strengths({ variants, index, setIndex }) {
+function Strengths({ variants, index, setIndex, price }) {
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
-        <span className="text-[13px] font-semibold text-[#29232D]">
-          Select Strength
-        </span>
-      </div>
+      <span className="text-ng-data mb-3 block font-semibold text-[#29232D]">
+        Select Strength
+      </span>
 
-      <div className="flex flex-wrap gap-2">
-        {variants.map((variant, i) => {
-          const selected = i === index;
-          const soldOut = variant.inStock === false;
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-4">
+        <div className="flex flex-wrap gap-2.5">
+          {variants.map((variant, i) => {
+            const selected = i === index;
+            const soldOut = variant.inStock === false;
 
-          return (
-            <button
-              key={variant.id || i}
-              type="button"
-              disabled={soldOut}
-              aria-pressed={selected}
-              onClick={() => setIndex(i)}
-              className={`inline-flex items-center justify-center rounded-full border px-3 py-1 text-[12px] font-semibold transition-all duration-300 ${
-                selected
-                  ? "border-primary bg-primary text-white"
-                  : "hover:border-primary hover:text-primary border-[#E8DCEA] bg-white text-[#514653]"
-              } disabled:cursor-not-allowed disabled:opacity-40`}
-            >
-              {variant.label}
-              {soldOut && (
-                <span className="ml-1.5 text-[10px] font-normal">
-                  (Sold out)
-                </span>
-              )}
-            </button>
-          );
-        })}
+            return (
+              <button
+                key={variant.id || i}
+                type="button"
+                disabled={soldOut}
+                aria-pressed={selected}
+                onClick={() => setIndex(i)}
+                className={`inline-flex h-12 min-w-[88px] items-center justify-center rounded-full border px-6 font-sans text-[16px] font-semibold transition-colors duration-150 sm:h-[52px] sm:text-[17px] ${
+                  selected
+                    ? "border-primary bg-primary text-white shadow-[0_10px_20px_-14px_rgba(21,46,77,0.6)]"
+                    : "hover:border-primary hover:text-primary border-[var(--hairline)] bg-white text-[#3a4652]"
+                } disabled:cursor-not-allowed disabled:opacity-40`}
+              >
+                {variant.label}
+                {soldOut && (
+                  <span className="text-ng-label ml-1.5 font-normal">
+                    (Sold out)
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="font-heading text-primary text-[clamp(26px,2.4vw,34px)] leading-none font-semibold tabular-nums">
+          {price}
+        </p>
       </div>
     </div>
   );
@@ -172,74 +170,81 @@ function Packs({ product, price, selectedPack, setSelectedPack, stock }) {
     ...PACK_OPTIONS.map((pack) => pack.discountPercent),
   );
 
-  const badges = ["POPULAR", "MOST POPULAR", "BEST VALUE"];
+  // Tier one is the single vial at the regular price (no invented discount);
+  // the bundle tiers come from PACK_OPTIONS.
+  const tiers = [
+    { quantity: null, label: "1 Vial", discountPercent: 0, bottles: 1 },
+    ...PACK_OPTIONS.map((pack, i) => ({ ...pack, bottles: i === 0 ? 3 : 5 })),
+  ];
+  const badges = ["Standard", "Popular", "Best value"];
 
   return (
     <section aria-labelledby="packs-title">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-secondary-dark text-[11px] font-semibold tracking-[0.12em] uppercase">
-            More bottles. More savings.
-          </p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h2
+          id="packs-title"
+          className="font-heading text-primary text-[clamp(22px,2vw,26px)] leading-tight font-semibold tracking-[-0.02em]"
+        >
+          Bundle &amp; Save
+        </h2>
 
-          <h2
-            id="packs-title"
-            className="font-heading text-primary mt-1 text-[22px] font-medium tracking-tight"
-          >
-            Bundle & Save
-          </h2>
-        </div>
-
-        <span className="bg-primary rounded-full px-3 py-1.5 text-[11px] font-semibold text-white">
-          UP TO {maxDiscount}% OFF
-        </span>
+        {maxDiscount > 0 && (
+          <span className="pack-chip text-ng-label inline-flex items-center rounded-[999px] px-3.5 py-1.5 font-bold tracking-[0.14em] uppercase">
+            Up to {maxDiscount}% off
+          </span>
+        )}
       </div>
 
-      <div className="grid grid-cols-3 gap-2.5 pt-4 sm:gap-3">
-        {PACK_OPTIONS.map((pack, index) => {
-          const selected = selectedPack === pack.quantity;
-          const unavailable = pack.quantity > stock;
-          const bottleCount = Math.min(pack.quantity, 3);
-
-          const discountedUnitPrice =
-            Math.round(price * (1 - pack.discountPercent / 100) * 100) / 100;
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+        {tiers.map((tier, index) => {
+          const selected = (selectedPack ?? null) === tier.quantity;
+          const unavailable = (tier.quantity ?? 1) > stock;
+          const isBest = index === tiers.length - 1;
+          const unit =
+            Math.round(price * (1 - tier.discountPercent / 100) * 100) / 100;
 
           return (
             <button
-              key={pack.quantity}
+              key={tier.label}
               type="button"
               disabled={unavailable}
               aria-pressed={selected}
-              onClick={() => setSelectedPack(selected ? null : pack.quantity)}
-              className={`group relative flex min-w-0 flex-col items-center rounded-[16px] border px-2 pt-4 pb-3 text-center transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3 ${
+              onClick={() =>
+                setSelectedPack(selected || tier.quantity == null ? null : tier.quantity)
+              }
+              className={`pack-tier group relative flex min-w-0 flex-col items-center rounded-[16px] border px-1.5 pt-7 pb-4 text-center transition-[border-color,background-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3 ${
                 selected
-                  ? "border-secondary bg-secondary/5 ring-secondary shadow-[0_4px_16px_rgba(201,149,61,0.12)] ring-1"
-                  : "border-border hover:border-secondary/60 hover:bg-secondary/5 bg-white"
+                  ? "pack-tier--selected border-[var(--navy)] text-white"
+                  : "border-[var(--hairline)] bg-white text-primary hover:border-[#b9c9d6]"
               }`}
             >
               <span
-                className={`absolute -top-3 left-1/2 flex h-6 -translate-x-1/2 items-center justify-center rounded-full px-2.5 font-sans text-[8px] font-extrabold tracking-wide whitespace-nowrap shadow-sm sm:px-3 sm:text-[10px] ${
-                  index === 0
-                    ? "bg-accent text-white"
+                className={`text-ng-label absolute -top-3 left-1/2 flex h-6 -translate-x-1/2 items-center rounded-[999px] px-3 font-bold tracking-[0.12em] whitespace-nowrap uppercase ${
+                  isBest
+                    ? "pack-chip"
                     : index === 1
-                      ? "from-secondary-dark via-accent-light to-secondary-dark text-primary-dark bg-linear-to-r"
-                      : "bg-primary-dark text-white"
+                      ? "bg-primary text-white"
+                      : "border border-[var(--hairline)] bg-white text-[#3a4652]"
                 }`}
               >
-                {badges[index] ?? "SAVE MORE"}
+                {badges[index] ?? "Save more"}
               </span>
 
-              <span className="relative flex h-[70px] w-full items-center justify-center sm:h-[80px]">
-                {Array.from({ length: bottleCount }).map((_, index) => (
+              {selected && (
+                <span className="absolute top-2.5 right-2.5 grid size-5 place-items-center rounded-[999px] bg-[var(--gold-light)] text-[var(--navy-deep)]">
+                  <Check size={13} strokeWidth={3} aria-hidden="true" />
+                </span>
+              )}
+
+              <span className="relative flex h-[68px] w-full items-center justify-center sm:h-[84px]">
+                {Array.from({ length: tier.bottles }).map((_, i) => (
                   <span
-                    key={index}
-                    className="absolute bottom-0 h-full w-[32px] sm:w-[40px]"
+                    key={i}
+                    className="absolute bottom-0 h-full w-[30px] sm:w-[38px]"
                     style={{
-                      left: `calc(50% + ${
-                        (index - (bottleCount - 1) / 2) * 15
-                      }px)`,
+                      left: `calc(50% + ${(i - (tier.bottles - 1) / 2) * 11}px)`,
                       transform: "translateX(-50%)",
-                      zIndex: bottleCount - index,
+                      zIndex: tier.bottles - Math.abs(i - (tier.bottles - 1) / 2) * 2,
                     }}
                   >
                     <Image
@@ -247,22 +252,45 @@ function Packs({ product, price, selectedPack, setSelectedPack, stock }) {
                       alt=""
                       fill
                       sizes="40px"
-                      className="object-contain drop-shadow-[0_3px_4px_rgba(1,17,59,0.15)] transition-transform duration-300 group-hover:-translate-y-0.5"
+                      className="object-contain drop-shadow-[0_4px_5px_rgba(1,17,59,0.25)]"
                     />
                   </span>
                 ))}
               </span>
 
-              <span className="text-primary mt-2 font-sans text-[13px] leading-tight font-extrabold uppercase sm:text-[17px]">
-                {pack.label}
+              <span className="font-heading mt-3 text-ng-body leading-tight font-semibold sm:text-[17px]">
+                {tier.label}
               </span>
 
-              <span className="text-accent mt-2 font-sans text-[11px] font-extrabold tracking-wide sm:text-[13px]">
-                {pack.discountPercent}% OFF
+              <span
+                className={`text-ng-label mt-2 rounded-[999px] px-2.5 py-1 font-bold tracking-[0.06em] uppercase ${
+                  selected
+                    ? "bg-white/12 text-[var(--gold-light)]"
+                    : tier.discountPercent > 0
+                      ? "bg-[#e3f1fc] text-primary"
+                      : "bg-[var(--mist-light)] text-muted"
+                }`}
+              >
+                {tier.discountPercent > 0
+                  ? `Save ${tier.discountPercent}%`
+                  : "Regular price"}
               </span>
 
-              <span className="text-muted mt-1.5 font-sans text-[11px] font-medium sm:text-[12px]">
-                {formatMoney(discountedUnitPrice)} each
+              <span className="font-heading mt-3 text-[18px] leading-none font-bold tabular-nums sm:text-[22px]">
+                {formatMoney(unit)}
+              </span>
+
+              <span
+                className={`text-ng-label mt-1.5 ${selected ? "text-white/70" : "text-muted"}`}
+              >
+                {tier.discountPercent > 0 ? (
+                  <>
+                    per vial ·{" "}
+                    <s className="opacity-80">{formatMoney(price)}</s>
+                  </>
+                ) : (
+                  "per vial"
+                )}
               </span>
             </button>
           );
@@ -285,7 +313,7 @@ function Quantity({ value, onChange, max = 99 }) {
         <Minus size={14} />
       </button>
 
-      <span className="font-heading text-primary text-[13px] font-semibold">
+      <span className="font-heading text-primary text-ng-data font-semibold">
         {value}
       </span>
 
@@ -344,11 +372,11 @@ function Assurance({ product }) {
               </span>
 
               <div className="min-w-0 flex-1">
-                <h3 className="font-heading text-primary text-xs leading-5 font-semibold sm:text-sm">
+                <h3 className="font-heading text-primary text-ng-data leading-5 font-semibold">
                   {row.title}
                 </h3>
 
-                <p className="mt-0.5 text-[11px] leading-[1.5] text-[#68818D] sm:text-xs">
+                <p className="mt-0.5 text-ng-data leading-[1.5] text-[#68818D]">
                   {row.description}
                 </p>
               </div>
@@ -409,7 +437,7 @@ function ProductAccordion({ title, children }) {
         </span>
       </summary>
 
-      <div className="pb-6 text-sm leading-7 text-[#756B78]">{children}</div>
+      <div className="pb-6 text-ng-body leading-7 text-[#756B78]">{children}</div>
     </details>
   );
 }
@@ -583,8 +611,8 @@ export default function ProductDetails({ product }) {
 
   return (
     <main className="min-h-screen bg-white">
-      <section className="px-4 pt-28 pb-12 sm:px-6 sm:pt-32 lg:px-8 lg:pt-36 lg:pb-16">
-        <div className="mx-auto max-w-7xl">
+      <section className="pt-28 pb-12 sm:pt-32 lg:pt-36 lg:pb-16">
+        <div className="page-shell">
           <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-10">
             <div className="min-w-0 lg:sticky lg:top-[110px] lg:self-start">
               <Gallery product={product} />
@@ -594,7 +622,7 @@ export default function ProductDetails({ product }) {
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <span className="bg-secondary size-1.5 rounded-full" />
 
-                <span className="text-secondary-dark font-sans text-[11px] font-bold tracking-[0.15em] uppercase">
+                <span className="text-secondary-dark font-sans text-ng-label font-bold tracking-[0.15em] uppercase">
                   {product.category || "Research Compound"}
                 </span>
               </div>
@@ -603,68 +631,9 @@ export default function ProductDetails({ product }) {
                 <h1 className="font-heading text-primary text-[clamp(28px,3.2vw,45px)] leading-[1.12] font-semibold tracking-[-0.025em]">
                   {product.name}
                 </h1>
-
-                <div className="mt-4 flex flex-wrap items-end gap-3">
-                  <p className="font-heading text-primary text-[clamp(20px,2vw,28px)] leading-none font-semibold">
-                    {hasPrice ? money(totalPrice) : "Unavailable"}
-                  </p>
-                </div>
-
-                <p className="text-muted mt-4 max-w-xl font-sans text-[13px] leading-[1.8] sm:text-sm">
-                  {product.description ||
-                    `${product.name} is intended for appropriate scientific and laboratory research.`}
-                </p>
               </header>
 
-              <div className="group relative isolate mt-5 flex items-center gap-3 overflow-hidden rounded-full border border-[var(--gold)]/40 bg-[linear-gradient(120deg,var(--navy-soft)_0%,var(--navy)_55%,var(--navy-deep)_100%)] px-3 py-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_5px_20px_rgba(1,17,59,0.15)] sm:gap-5 sm:px-5 sm:py-4">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -z-10 bg-[repeating-linear-gradient(135deg,transparent_0px,transparent_24px,rgba(168,203,255,0.10)_24px,rgba(168,203,255,0.10)_25px)]"
-                />
-
-                <FlaskConical
-                  aria-hidden="true"
-                  size={120}
-                  strokeWidth={0.7}
-                  className="pointer-events-none absolute -right-3 -bottom-10 -z-10 rotate-[-15deg] text-white/10 transition-transform duration-500 group-hover:scale-110"
-                />
-
-                <div className="relative flex shrink-0 items-center gap-2 sm:gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[var(--gold-light)] shadow-sm sm:size-12">
-                    <FlaskConical
-                      size={25}
-                      strokeWidth={1.7}
-                      className="size-5 sm:size-6"
-                      aria-hidden="true"
-                    />
-                  </span>
-
-                  <span className="font-heading flex items-baseline gap-1 leading-none font-extrabold tracking-tight whitespace-nowrap text-white italic sm:gap-1.5">
-                    <span className="text-[24px] sm:text-[32px]">8×</span>
-
-                    <span className="text-[14px] text-[var(--gold-light)] sm:text-[20px]">
-                      TESTED
-                    </span>
-                  </span>
-                </div>
-
-                <span
-                  aria-hidden="true"
-                  className="h-9 w-px shrink-0 bg-linear-to-b from-transparent via-white/40 to-transparent sm:h-12"
-                />
-
-                <div className="relative min-w-0 flex-1">
-                  <p className="font-sans text-[11px] leading-tight font-bold text-white sm:text-[13px]">
-                    Precision Without Compromise
-                  </p>
-
-                  <p className="mt-1 font-sans text-[9px] leading-relaxed font-medium text-[var(--gold-light)] sm:text-[11px]">
-                    Independent Laboratory Analysis
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-2">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 {[
                   {
                     icon: FlaskConical,
@@ -687,7 +656,7 @@ export default function ProductDetails({ product }) {
                 ].map(({ icon: Icon, label, style }) => (
                   <span
                     key={label}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 font-sans text-[11px] font-semibold whitespace-nowrap shadow-sm transition-colors duration-300 sm:text-[12px] ${style}`}
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 font-sans text-ng-data font-semibold whitespace-nowrap shadow-sm transition-colors duration-300 ${style}`}
                   >
                     <Icon
                       size={15}
@@ -701,25 +670,18 @@ export default function ProductDetails({ product }) {
                 ))}
               </div>
 
+              <TestingBadge className="mt-6" />
+
               <div className="border-primary/10 mt-6 border-t pt-5">
                 <Strengths
                   variants={variants}
                   index={variantIndex}
                   setIndex={changeVariant}
+                  price={hasPrice ? money(totalPrice) : "Unavailable"}
                 />
               </div>
 
-              <div className="border-primary/10 from-surface to-primary-soft relative isolate mt-6 overflow-hidden rounded-[18px] border bg-linear-to-br via-white p-4 sm:p-5">
-                <div
-                  aria-hidden="true"
-                  className="border-primary/5 bg-primary-light/5 pointer-events-none absolute -top-16 -right-16 -z-10 size-40 rotate-45 rounded-[28px] border"
-                />
-
-                <div
-                  aria-hidden="true"
-                  className="via-secondary/60 pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent to-transparent"
-                />
-
+              <div className="pack-panel relative isolate mt-7 overflow-hidden rounded-[20px] border border-[var(--hairline)] px-3.5 pt-5 pb-5 sm:px-6 sm:pt-6 sm:pb-6">
                 <Packs
                   product={product}
                   price={unitPrice}
@@ -744,7 +706,7 @@ export default function ProductDetails({ product }) {
                     type="button"
                     disabled={!canAdd}
                     onClick={handleAddToCart}
-                    className="btn-primary h-10 min-w-0 flex-1 gap-2 px-3 text-[12px] whitespace-nowrap sm:h-[52px] sm:gap-3 sm:px-4 sm:text-[13px]"
+                    className="btn-primary h-10 min-w-0 flex-1 gap-2 px-3 text-ng-data whitespace-nowrap sm:h-[52px] sm:gap-3 sm:px-4"
                   >
                     <ShoppingBag size={17} strokeWidth={1.8} />
 
@@ -768,7 +730,7 @@ export default function ProductDetails({ product }) {
                 {cartMessage && (
                   <p
                     role="status"
-                    className="border-primary/10 bg-primary-soft text-primary mt-3 rounded-xl border px-4 py-3 font-sans text-[12px] font-semibold"
+                    className="border-primary/10 bg-primary-soft text-primary mt-3 rounded-xl border px-4 py-3 font-sans text-ng-data font-semibold"
                   >
                     {cartMessage}
                   </p>
@@ -799,7 +761,7 @@ export default function ProductDetails({ product }) {
       >
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-muted truncate font-sans text-[11px]">
+            <p className="text-muted truncate font-sans text-ng-data">
               {variant?.label} · {totalBottles} bottles
             </p>
 
@@ -812,7 +774,7 @@ export default function ProductDetails({ product }) {
             type="button"
             disabled={!canAdd}
             onClick={handleAddToCart}
-            className="btn-primary h-12 shrink-0 gap-2 px-4 text-xs sm:gap-3 sm:px-5"
+            className="btn-primary h-12 shrink-0 gap-2 px-4 text-ng-data sm:gap-3 sm:px-5"
           >
             <ShoppingBag size={17} strokeWidth={1.8} />
 

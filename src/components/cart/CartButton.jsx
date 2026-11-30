@@ -15,7 +15,7 @@ export default function CartButton({ className = "" }) {
       <ShoppingBag size={19} strokeWidth={1.6} />
 
       {hydrated && itemCount > 0 && (
-        <span className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-[#397fce] text-[10px] font-bold text-white ring-2 ring-white">
+        <span className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-[#397fce] text-ng-data font-bold text-white ring-2 ring-white">
           {itemCount > 99 ? "99+" : itemCount}
         </span>
       )}

@@ -97,12 +97,9 @@ export default function FAQsPage() {
     <main className="bg-surface min-h-screen">
       <PageHero
         breadcrumb="FAQs"
-        subtitle="We're Here to Help"
         title="Frequently Asked"
         highlight="Questions."
         description="Find answers to common questions about our research compounds, quality standards, shipping, and ordering process."
-        mobileImage="/assets-v/voltera-faqs-mobile.png"
-        desktopImage="/assets-v/voltera-faqs.png"
       />
 
       <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-14">
@@ -120,7 +117,7 @@ export default function FAQsPage() {
                 <a
                   key={title}
                   href={`#faq-${index}`}
-                  className="group bg-primary-soft/60 text-primary hover:border-secondary/30 hover:bg-primary-soft flex shrink-0 items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-sm font-semibold whitespace-nowrap transition-all duration-300 lg:whitespace-normal"
+                  className="group bg-primary-soft/60 text-primary hover:border-secondary/30 hover:bg-primary-soft flex shrink-0 items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-ng-data font-semibold whitespace-nowrap transition-all duration-300 lg:whitespace-normal"
                 >
                   <Icon
                     size={19}
@@ -155,14 +152,14 @@ export default function FAQsPage() {
               Need More Help?
             </h3>
 
-            <p className="mt-3 text-sm leading-7 text-white/85">
+            <p className="mt-3 text-ng-body leading-7 text-white/85">
               Can't find the answer you're looking for? Our support team is here
               to help.
             </p>
 
             <Link
               href="/contact"
-              className="group text-accent-light mt-5 inline-flex items-center gap-2 text-sm font-bold"
+              className="group text-accent-light mt-5 inline-flex items-center gap-2 text-ng-data font-bold"
             >
               Contact Support
               <ArrowUpRight
@@ -233,7 +230,7 @@ export default function FAQsPage() {
 
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-accent-light mb-2 text-xs font-bold tracking-widest uppercase">
+                <p className="text-accent-light mb-2 text-ng-label font-bold tracking-widest uppercase">
                   We're Here to Help
                 </p>
 
@@ -241,7 +238,7 @@ export default function FAQsPage() {
                   Still Have Questions?
                 </h2>
 
-                <p className="mt-3 max-w-md text-[15px] leading-7 text-white/85">
+                <p className="mt-3 max-w-md text-ng-body leading-7 text-white/85">
                   Get in touch with our team for help with product information,
                   orders, or general inquiries.
                 </p>
@@ -249,7 +246,7 @@ export default function FAQsPage() {
 
               <Link
                 href="/contact"
-                className="btn-hero-primary h-12 shrink-0 px-6 text-sm"
+                className="btn-hero-primary h-12 shrink-0 px-6 text-ng-data"
               >
                 Contact Us
                 <ArrowUpRight size={18} />

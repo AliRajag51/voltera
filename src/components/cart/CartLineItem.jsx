@@ -32,13 +32,13 @@ export default function CartLineItem({ item, onNavigate }) {
             <Link
               href={`/products/${item.slug}`}
               onClick={onNavigate}
-              className="font-heading text-[15px] font-bold text-[var(--navy)] hover:text-[#347ec8]"
+              className="font-heading text-ng-body font-bold text-[var(--navy)] hover:text-[#347ec8]"
             >
               {item.name}
             </Link>
-            <p className="mt-1 text-xs text-[#788aa0]">{item.variantLabel}</p>
+            <p className="mt-1 text-ng-data text-[#788aa0]">{item.variantLabel}</p>
           </div>
-          <span className="shrink-0 text-[13px] font-bold text-[var(--navy)]">
+          <span className="shrink-0 text-ng-data font-bold text-[var(--navy)]">
             {formatCartMoney(item.price * item.quantity)}
           </span>
         </div>
@@ -53,7 +53,7 @@ export default function CartLineItem({ item, onNavigate }) {
               <Minus size={14} />
             </button>
             <span
-              className="min-w-6 text-center text-xs font-semibold text-[var(--navy)]"
+              className="min-w-6 text-center text-ng-data font-semibold text-[var(--navy)]"
               aria-live="polite"
             >
               {item.quantity}
@@ -71,7 +71,7 @@ export default function CartLineItem({ item, onNavigate }) {
           <button
             type="button"
             onClick={() => removeItem(item.key)}
-            className="inline-flex items-center gap-1 text-[11px] text-[#8c9aac] underline-offset-2 hover:text-red-500 hover:underline"
+            className="inline-flex items-center gap-1 text-ng-data text-[#8c9aac] underline-offset-2 hover:text-red-500 hover:underline"
           >
             <Trash2 size={13} /> Remove
           </button>

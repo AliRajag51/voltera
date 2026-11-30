@@ -27,21 +27,18 @@ export default function ProductGrid() {
   return (
     <section
       id="shop"
-      className="scroll-mt-24 bg-white px-4 py-12 sm:px-6 md:py-16 lg:px-8"
+      className="scroll-mt-24 bg-white px-2.5 py-12 sm:px-6 md:py-16 lg:px-8"
     >
       <div className="mx-auto max-w-7xl">
-        <div className="mb-10 text-center sm:mb-14">
-          <h2 className="section-heading">Explore Collection</h2>
-
-          <p className="text-muted text-md mx-auto mt-5 max-w-2xl font-sans leading-7">
-            Discover research peptides and blends in multiple strengths for
-            laboratory applications.
-          </p>
+        <div className="mb-5 md:mb-8 text-left">
+          <h2 className="section-heading">
+            <span className="hero-gradient-text inline-block">Bestsellers.</span>
+          </h2>
         </div>
 
         {activeProducts.length > 0 ? (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-[15px] lg:grid-cols-3 xl:grid-cols-4">
               {visibleProducts.map((product) => (
                 <ProductCard
                   key={product.id}

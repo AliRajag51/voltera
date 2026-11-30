@@ -45,7 +45,7 @@ function FooterBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,var(--navy-soft),transparent_75%),linear-gradient(180deg,var(--navy)_0%,var(--navy-deep)_100%)]"
+      className="pointer-events-none absolute inset-0 footer-band"
     />
   );
 }
@@ -63,18 +63,18 @@ function FooterNavigation() {
             {column.title}
           </h3>
 
-          <span className="bg-secondary mt-3 block h-[2px] w-8 rounded-full" />
+          <span className="bg-[var(--gold-light)] mt-3 block h-[2px] w-8 rounded-full" />
 
           <ul className="mt-6 space-y-4">
             {column.links.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="group hover:text-accent-light inline-flex items-start gap-2 font-sans text-[12px] leading-[1.6] text-white transition-colors duration-300 sm:text-sm"
+                  className="group hover:text-[var(--gold-light)] inline-flex items-start gap-2 font-sans text-[12px] leading-[1.6] text-white/85 transition-colors duration-300 sm:text-sm"
                 >
                   <ArrowRight
                     size={13}
-                    className="text-secondary mt-1 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
+                    className="text-[var(--gold-light)] mt-1 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
                   />
 
                   <span>{link.label}</span>
@@ -90,9 +90,9 @@ function FooterNavigation() {
 
 function FooterPayments() {
   return (
-    <div className="flex flex-col items-center gap-5 border-t border-white/15 py-7 md:flex-row md:justify-between">
+    <div className="flex flex-col items-center gap-5 border-t border-white/10 py-7 md:flex-row md:justify-between">
       <div className="flex items-center gap-3">
-        <span className="border-secondary/30 bg-secondary/10 text-accent-light flex size-11 shrink-0 items-center justify-center rounded-xl border">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-[var(--gold-light)]">
           <LockKeyhole size={20} strokeWidth={1.7} />
         </span>
 
@@ -101,7 +101,7 @@ function FooterPayments() {
             Secure Payment Options
           </h3>
 
-          <p className="mt-1 font-sans text-[11px] text-white/60 sm:text-[12px]">
+          <p className="mt-1 font-sans text-[11px] text-white/85 sm:text-[12px]">
             Available payment methods are confirmed at checkout.
           </p>
         </div>
@@ -175,7 +175,7 @@ function FooterPayments() {
             role="img"
             aria-label={name}
             title={name}
-            className="hover:border-accent-light flex h-[40px] w-[61px] shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/80 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_5px_18px_rgba(214,166,79,0.25)] motion-reduce:transform-none motion-reduce:transition-none sm:h-[46px] sm:w-[80px]"
+            className="hover:border-[#b9c9d6] flex h-[40px] w-[61px] shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_18px_-12px_rgba(21,46,77,0.35)] motion-reduce:transform-none motion-reduce:transition-none sm:h-[46px] sm:w-[80px]"
           >
             {logo}
           </div>
@@ -188,6 +188,7 @@ function FooterPayments() {
 export default function Footer() {
   return (
     <footer className="relative isolate w-full overflow-hidden text-white">
+      <span aria-hidden="true" className="pidx-top-rule z-10" />
       <FooterBackground />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20">
@@ -201,13 +202,13 @@ export default function Footer() {
               <Image
                 src="/assets-v/voltera-logo.png"
                 alt="Voltera Sciences"
-                width={230}
-                height={100}
-                className="h-auto w-[175px] object-contain sm:w-[205px]"
+                width={430}
+                height={340}
+                className="h-auto w-[130px] object-contain sm:w-[150px]"
               />
             </Link>
 
-            <p className="mt-6 max-w-[355px] font-sans text-[13px] leading-[1.9] text-white/65">
+            <p className="mt-6 max-w-[355px] font-sans text-[13px] leading-[1.9] text-white/85">
               Built for precision-driven research. Explore laboratory compounds
               with clear product information and accessible quality
               documentation.
@@ -219,10 +220,10 @@ export default function Footer() {
 
         <section
           aria-labelledby="footer-disclaimer-heading"
-          className="border-t border-white/15 py-7"
+          className="border-t border-white/10 py-7"
         >
           <div className="flex items-start gap-3 sm:gap-4">
-            <span className="text-accent-light flex size-10 shrink-0 items-center justify-center">
+            <span className="text-[var(--gold-light)] flex size-10 shrink-0 items-center justify-center">
               <ShieldAlert size={23} strokeWidth={1.6} />
             </span>
 
@@ -234,7 +235,7 @@ export default function Footer() {
                 Research Use Disclaimer
               </h3>
 
-              <p className="mt-2 max-w-[1050px] font-sans text-[12px] leading-[1.85] text-white/55 sm:text-[13px]">
+              <p className="mt-2 max-w-[1050px] font-sans text-[12px] leading-[1.85] text-white/85 sm:text-[13px]">
                 All products offered by Voltera Sciences are intended strictly
                 for laboratory and in-vitro research purposes. They are not
                 intended for human or animal consumption, medical treatment,
@@ -250,20 +251,20 @@ export default function Footer() {
 
         <FooterPayments />
 
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/15 py-5 text-center sm:flex-row sm:text-left">
-          <p className="font-sans text-[11px] leading-relaxed text-white/60 sm:text-[12px]">
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-5 text-center sm:flex-row sm:text-left">
+          <p className="font-sans text-[11px] leading-relaxed text-white/85 sm:text-[12px]">
             © {new Date().getFullYear()} Voltera Sciences. All rights reserved.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-end sm:gap-4">
-            <span className="text-accent-light inline-flex items-center gap-2 font-sans text-[11px] font-medium sm:text-[12px]">
+            <span className="text-[var(--gold-light)] inline-flex items-center gap-2 font-sans text-[11px] font-medium sm:text-[12px]">
               <FlaskConical size={16} strokeWidth={1.7} />
               Research Focused
             </span>
 
-            <span aria-hidden="true" className="bg-accent-light/25 h-4 w-px" />
+            <span aria-hidden="true" className="h-4 w-px bg-white/15" />
 
-            <span className="text-accent-light inline-flex items-center gap-2 font-sans text-[11px] font-medium sm:text-[12px]">
+            <span className="text-[var(--gold-light)] inline-flex items-center gap-2 font-sans text-[11px] font-medium sm:text-[12px]">
               <ShieldCheck size={16} strokeWidth={1.7} />
               Quality Focused
             </span>

@@ -103,7 +103,7 @@ export default function CartDrawer() {
                 Research Cart
               </h2>
 
-              <p className="text-muted mt-1 font-sans text-[10px] sm:text-xs">
+              <p className="text-muted mt-1 font-sans text-ng-data">
                 {itemCount} {itemCount === 1 ? "item" : "items"} in your cart
               </p>
             </div>
@@ -119,7 +119,7 @@ export default function CartDrawer() {
                     clearCart();
                   }}
                   aria-label="Clear all cart items"
-                  className="group border-primary/10 text-muted inline-flex h-8 items-center justify-center gap-1.5 rounded-full border bg-white px-2.5 font-sans text-[10px] font-semibold whitespace-nowrap transition-all duration-300 hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:h-9 sm:px-3 sm:text-[11px]"
+                  className="group border-primary/10 text-muted inline-flex h-8 items-center justify-center gap-1.5 rounded-full border bg-white px-2.5 font-sans text-ng-data font-semibold whitespace-nowrap transition-all duration-300 hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:h-9 sm:px-3"
                 >
                   <Trash2
                     size={14}
@@ -154,7 +154,7 @@ export default function CartDrawer() {
             className="border-border from-primary-soft/70 hidden min-h-0 overflow-y-auto border-r bg-linear-to-b to-white p-3.5 lg:block"
           >
             <div className="mb-4 px-1">
-              <h3 className="font-heading text-primary mt-1.5 text-[13px] leading-tight">
+              <h3 className="font-heading text-primary mt-1.5 text-ng-data leading-tight">
                 You May Also Like
               </h3>
 
@@ -177,7 +177,7 @@ export default function CartDrawer() {
                     Your Cart Is Empty
                   </h3>
 
-                  <p className="text-muted mt-2 max-w-xs font-sans text-[13px] leading-[1.8]">
+                  <p className="text-muted mt-2 max-w-xs font-sans text-ng-body leading-[1.8]">
                     Discover our collection of premium research compounds and
                     find the right products for your next project.
                   </p>
@@ -185,7 +185,7 @@ export default function CartDrawer() {
                   <button
                     type="button"
                     onClick={closeCart}
-                    className="btn-primary mt-5 h-11 px-6 text-[13px]"
+                    className="btn-primary mt-5 h-11 px-6 text-ng-data"
                   >
                     Continue Shopping
                     <ArrowRight size={17} strokeWidth={1.8} />
@@ -208,11 +208,11 @@ export default function CartDrawer() {
               <footer className="border-border shrink-0 border-t bg-white px-3.5 py-4 shadow-[0_-12px_24px_rgba(1,17,59,0.04)] sm:px-5">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <span className="text-primary font-sans text-[13px] font-bold">
+                    <span className="text-primary font-sans text-ng-data font-bold">
                       Cart Subtotal
                     </span>
 
-                    <p className="text-muted mt-1 font-sans text-[10px]">
+                    <p className="text-muted mt-1 font-sans text-ng-data">
                       Shipping & taxes calculated at checkout.
                     </p>
                   </div>
@@ -231,7 +231,7 @@ export default function CartDrawer() {
                   <Link
                     href="/cart"
                     onClick={closeCart}
-                    className="group border-primary/20 text-primary hover:border-secondary hover:bg-secondary/5 flex h-12 min-w-0 items-center justify-center gap-2 rounded-full border bg-white px-3 font-sans text-[12px] font-bold whitespace-nowrap transition-all duration-300 active:scale-[0.98]"
+                    className="group border-primary/20 text-primary hover:border-secondary hover:bg-secondary/5 flex h-12 min-w-0 items-center justify-center gap-2 rounded-full border bg-white px-3 font-sans text-ng-data font-bold whitespace-nowrap transition-all duration-300 active:scale-[0.98]"
                   >
                     View Cart
                     <ArrowRight
@@ -243,7 +243,7 @@ export default function CartDrawer() {
                   <Link
                     href="/checkout"
                     onClick={closeCart}
-                    className="btn-primary h-12 min-w-0 gap-2 px-3 text-[12px] whitespace-nowrap"
+                    className="btn-primary h-12 min-w-0 gap-2 px-3 text-ng-data whitespace-nowrap"
                   >
                     Checkout
                     <ArrowRight size={16} strokeWidth={1.8} />

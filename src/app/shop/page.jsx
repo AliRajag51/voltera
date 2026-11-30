@@ -8,5 +8,11 @@ export const metadata = {
 
 export default async function ShopPage({ searchParams }) {
   const params = await searchParams;
-  return <ShopClient initialSearch={params?.search || ""} />;
+  return (
+    <ShopClient
+      key={JSON.stringify([params?.category || "all", params?.search || ""])}
+      initialSearch={params?.search || ""}
+      initialCategory={params?.category || "all"}
+    />
+  );
 }

@@ -17,77 +17,68 @@ gsap.registerPlugin(ScrollTrigger);
 const features = [
   {
     title: "Premium Quality Standards",
+    highlight: "99%+ purity",
     description:
       "99%+ purity and uncompromising standards, with every batch 8x tested.",
     icon: BadgeCheck,
   },
   {
     title: "Verified USA Lab Reports",
+    highlight: "8X tested per batch",
     description:
       "Transparent COAs, independently tested by accredited US labs.",
     icon: FileCheck2,
   },
   {
     title: "Consistent Results",
+    highlight: "COA on every batch",
     description:
       "The same testing and documentation for every batch, every single time.",
     icon: FlaskConical,
   },
   {
     title: "Fast Same-Day Shipping",
+    highlight: "Free shipping $150+",
     description:
       "Eligible orders ship the same day. Free ground shipping at $150+.",
     icon: Truck,
   },
   {
     title: "Real People, Here to Help",
+    highlight: "Human support",
     description:
       "Questions about a product, an order or a COA? Talk to our support team.",
     icon: Headset,
   },
   {
     title: "Payment You Can Trust",
+    highlight: "Zelle · Venmo · Cards",
     description:
       "Secure payment options, including Zelle, Venmo and major cards.",
     icon: LockKeyhole,
   },
 ];
 
-function FeatureCard({ feature, number }) {
+function FeatureCard({ feature }) {
   const Icon = feature.icon;
 
   return (
-    <article
-      data-feature-card
-      className="why-card group relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] p-5 sm:p-7"
-    >
-      <Icon
-        aria-hidden="true"
-        strokeWidth={1.5}
-        className="pointer-events-none absolute -right-5 -bottom-7 -z-10 size-28 -rotate-12 text-primary opacity-15 transition-transform duration-500 group-hover:-rotate-6 sm:size-36"
-      />
-
-      <div className="flex items-start justify-between">
-        <span className="why-icon grid size-13 place-items-center rounded-[15px] text-[var(--navy)] sm:size-14">
-          <Icon aria-hidden="true" strokeWidth={1.8} className="size-6" />
+    <li data-feature-card className="why-card-box group">
+      <div className="flex items-center justify-between gap-3">
+        <span className="why-row-icon">
+          <Icon aria-hidden="true" strokeWidth={1.6} className="size-5" />
         </span>
-
-        <span
-          aria-hidden="true"
-          className="bg-primary rounded-full px-3 py-1.5 text-xs leading-none font-bold text-white tabular-nums"
-        >
-          {String(number).padStart(2, "0")}
-        </span>
+        <span className="why-card-highlight">{feature.highlight}</span>
       </div>
 
-      <h3 className="font-heading text-primary mt-6 text-lg leading-snug font-semibold tracking-[-0.02em] sm:text-xl">
+      <h3 className="font-heading text-text mt-4 text-[16px] leading-snug font-medium tracking-[-0.015em] sm:text-[17px]">
         {feature.title}
       </h3>
 
-      <p className="text-primary-dark/80 mt-2 max-w-[36ch] text-[15px] leading-relaxed">
+      <p className="text-muted mt-1.5 text-[13px] leading-relaxed sm:text-[14px]">
         {feature.description}
       </p>
-    </article>
+    </li>
   );
 }
 
@@ -116,15 +107,13 @@ export default function WhyChooseUs() {
         cards,
         {
           opacity: 0,
-          y: 40,
-          scale: 0.96,
+          y: 24,
         },
         {
           opacity: 1,
           y: 0,
-          scale: 1,
-          duration: 0.65,
-          stagger: 0.12,
+          duration: 0.64,
+          stagger: 0.08,
           ease: "power2.out",
           scrollTrigger: {
             trigger: section,
@@ -143,44 +132,29 @@ export default function WhyChooseUs() {
       ref={sectionRef}
       id="why"
       aria-labelledby="why-title"
-      className="bg-primary-soft relative isolate overflow-hidden px-4 py-14 sm:px-6 md:py-20 lg:px-8"
+      className="why-band relative isolate overflow-hidden px-4 py-14 sm:px-6 md:py-20 lg:px-8"
     >
-      <div
-        aria-hidden="true"
-        className="bg-primary-soft/70 pointer-events-none absolute top-0 -left-40 h-[400px] w-[400px] rounded-full blur-[100px]"
-      />
-
-      <div
-        aria-hidden="true"
-        className="bg-primary-soft/70 pointer-events-none absolute -right-40 bottom-0 h-[400px] w-[400px] rounded-full blur-[100px]"
-      />
-
       <div className="relative mx-auto w-full max-w-7xl">
-        <header className="mx-auto mb-10 max-w-[750px] text-center sm:mb-14">
+        <header className="mx-auto mb-5 max-w-[760px] text-center md:mb-8">
           <h2 id="why-title" className="section-heading">
-            Why Choose
-            <br />
-            <span className="text-secondary">Voltera Sciences?</span>
+            Why choose{" "}
+            <span className="hero-gradient-text inline-block">
+              Voltera Sciences.
+            </span>
           </h2>
-
-          <p className="text-muted mx-auto mt-5 max-w-[580px] font-sans text-[13px] leading-[1.8] sm:text-[15px]">
-            Quality isn't just a promise. It's the standard behind every
-            research compound, every batch, and every order.
-          </p>
         </header>
 
-        <div
+        <ul
           ref={gridRef}
-          className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+          className="mx-auto grid max-w-6xl gap-2.5 sm:grid-cols-2 sm:gap-[15px] lg:grid-cols-3"
         >
-          {features.map((feature, index) => (
+          {features.map((feature) => (
             <FeatureCard
               key={feature.title}
               feature={feature}
-              number={index + 1}
             />
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

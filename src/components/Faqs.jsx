@@ -38,15 +38,10 @@ export default function FAQ() {
       className="bg-white px-4 py-14 sm:px-6 md:py-20"
     >
       <div className="mx-auto max-w-[816px]">
-        <header className="mb-9 text-center sm:mb-12">
+        <header className="mb-5 text-center md:mb-8">
           <h2 id="faq-heading" className="section-heading">
             Frequently Asked <span className="text-secondary">Questions</span>
           </h2>
-
-          <p className="text-primary-dark/75 mx-auto mt-4 max-w-[560px] text-[15px] leading-[1.7] sm:text-base">
-            Find answers to common questions about our research compounds,
-            product storage, shipping, and ordering policies.
-          </p>
         </header>
 
         <div className="border-primary/15 border-t">

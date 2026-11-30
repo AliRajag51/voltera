@@ -1,271 +1,198 @@
-"use client";
+﻿import Image from "next/image";
+import { ArrowUpRight, Check, QrCode, Search, ShieldCheck } from "lucide-react";
 
-import { useEffect, useRef } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import {
-  ArrowUpRight,
-  QrCode,
-  Hash,
-} from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+const certificatePage = "/pngs/vials/rt10-coa-page-1.png";
 
-gsap.registerPlugin(ScrollTrigger);
+const steps = ["Scan label", "Match lot", "Verified"];
 
-const features = [
-  {
-    number: "01",
-    title: "Find the Laboratory Report",
-    description:
-      "Open the laboratory report library and search for your product or batch number.",
-    icon: QrCode,
-  },
-  {
-    number: "02",
-    title: "Verify the Batch Details",
-    description:
-      "Compare the batch number printed on your vial with the information listed on the certificate.",
-    icon: Hash,
-  },
+const PURITY = 99.9;
+const RING_RADIUS = 52;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+const checks = [
+  { label: "Identity (HPLC)", value: "Confirmed" },
+  { label: "Net peptide content", value: "10.56 mg" },
+  { label: "Fentanyl screen", value: "Not detected" },
 ];
 
-// Fixed values (not random) so server and client render the same dots.
-const particles = Array.from({ length: 60 }, (_, index) => ({
-  left: `${(index * 37 + 3) % 100}.${index % 10}%`,
-  "--particle-size": `${index % 5 === 0 ? 5 : index % 2 === 0 ? 3 : 2}px`,
-  "--particle-duration": `${14 + ((index * 7) % 23) / 2}s`,
-  "--particle-delay": `-${((index * 13) % 47) / 2}s`,
-}));
-
-function VerificationPattern() {
-  const ref = useRef(null);
-
-  // Rest the dots while the section is off screen.
-  useEffect(() => {
-    const element = ref.current;
-    const observer = new IntersectionObserver(([entry]) => {
-      element.dataset.paused = String(!entry.isIntersecting);
-    });
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
+function PurityRing() {
   return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      data-paused="true"
-      className="sale-particles overflow-hidden"
-    >
-      {particles.map((style, index) => (
-        <span key={index} style={style} />
-      ))}
+    <div className="verify-ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true" className="size-full -rotate-90">
+        <defs>
+          <linearGradient id="verify-ring-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#ffecac" />
+            <stop offset="55%" stopColor="#eac46e" />
+            <stop offset="100%" stopColor="#ca8b30" />
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r={RING_RADIUS} fill="none" stroke="rgb(255 255 255 / 12%)" strokeWidth="9" />
+        <circle
+          cx="60"
+          cy="60"
+          r={RING_RADIUS}
+          fill="none"
+          stroke="url(#verify-ring-gold)"
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeDasharray={RING_LENGTH}
+          strokeDashoffset={RING_LENGTH * (1 - PURITY / 100)}
+          className="verify-ring-arc"
+        />
+      </svg>
+
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className="font-heading text-[26px] leading-none font-semibold tracking-[-0.03em] text-white sm:text-[30px]">
+          99.90<span className="text-[15px] text-[var(--gold-light)]">%</span>
+        </span>
+        <span className="mt-1 text-[10px] font-semibold tracking-[0.14em] text-white/60 uppercase">
+          Purity
+        </span>
+      </div>
     </div>
   );
 }
 
-function VerificationCard({ feature }) {
-  const Icon = feature.icon;
-
-  return (
-    <article
-      data-verification-card
-      className="group border-secondary/30 bg-primary-dark/30 hover:border-accent-light/60 hover:bg-primary-dark/45 hover:shadow-primary-dark/10 relative flex min-w-0 items-center gap-4 overflow-hidden rounded-[16px] border p-4 shadow-sm backdrop-blur-md transition-all duration-300 hover:shadow-lg sm:gap-6 sm:rounded-[20px] sm:px-7 sm:py-7"
-    >
-      <span
-        aria-hidden="true"
-        className="from-secondary-dark via-accent-light to-secondary-dark pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-linear-to-b opacity-70 transition-opacity duration-300 group-hover:opacity-100"
-      />
-
-      <span
-        aria-hidden="true"
-        className="text-accent-light/[0.07] pointer-events-none absolute -right-6 -bottom-8 rotate-[-15deg] transition-transform duration-500 group-hover:scale-110"
-      >
-        <Icon size={130} strokeWidth={0.8} />
-      </span>
-
-      <div className="relative shrink-0">
-        <span className="border-secondary/35 from-primary-light/60 to-primary-dark/50 text-accent-light group-hover:border-accent-light/60 relative flex size-11 items-center justify-center rounded-[12px] border bg-linear-to-br transition-colors duration-300 group-hover:text-white sm:size-14 sm:rounded-[16px]">
-          <Icon strokeWidth={1.8} className="size-5 sm:size-6" />
-        </span>
-
-        <span className="border-accent-light from-accent-light via-secondary to-secondary-dark text-primary-dark absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full border bg-linear-to-br font-sans text-[9px] font-extrabold shadow-sm sm:size-6 sm:text-[10px]">
-          {feature.number}
-        </span>
-      </div>
-
-      <div className="relative min-w-0 flex-1">
-        <h3 className="font-heading text-[16px] leading-[1.35] font-semibold text-white sm:text-[20px]">
-          {feature.title}
-        </h3>
-
-        <p className="mt-1.5 font-sans text-[14px] leading-[1.6] text-white/85 sm:text-[16px]">
-          {feature.description}
-        </p>
-      </div>
-    </article>
-  );
-}
-
 export default function ProductVerification() {
-  const sectionRef = useRef(null);
-  const imageRef = useRef(null);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    const image = imageRef.current;
-
-    if (!section || !image) return;
-
-    const ctx = gsap.context(() => {
-      const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-
-      if (reducedMotion) return;
-
-      const timeline = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: "top 80%",
-          once: true,
-        },
-      });
-
-      timeline
-        .fromTo(
-          "[data-verification-heading]",
-          { autoAlpha: 0, y: 25 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.6,
-            ease: "power2.out",
-          },
-        )
-        .fromTo(
-          image,
-          { autoAlpha: 0, y: 30, scale: 0.9 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.75,
-            ease: "power2.out",
-          },
-          "-=0.35",
-        )
-        .fromTo(
-          "[data-verification-card]",
-          { autoAlpha: 0, x: 25 },
-          {
-            autoAlpha: 1,
-            x: 0,
-            duration: 0.5,
-            stagger: 0.12,
-            ease: "power2.out",
-          },
-          "-=0.4",
-        );
-
-      timeline.add(() => {
-        gsap.to(image, {
-          y: -10,
-          duration: 3,
-          ease: "sine.inOut",
-          repeat: -1,
-          yoyo: true,
-        });
-      });
-    }, section);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
     <section
-      ref={sectionRef}
       id="product-verification"
       aria-labelledby="verification-heading"
-      className="border-secondary/30 relative isolate overflow-hidden border-y bg-[radial-gradient(60%_80%_at_25%_50%,var(--navy-soft),transparent_75%),linear-gradient(180deg,var(--navy),var(--navy-deep))] px-4 py-12 sm:px-6 md:py-16 lg:px-8 lg:py-20"
+      className="verify-band relative isolate overflow-hidden px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
     >
-      <VerificationPattern />
-
-      <div className="relative mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[320px_minmax(0,1fr)] xl:gap-16">
-        <figure className="relative mx-auto flex w-full max-w-[280px] flex-col items-center lg:max-w-none">
-          <div
-            ref={imageRef}
-            className="relative flex h-[300px] w-full items-center justify-center sm:h-[360px] lg:h-[450px]"
-          >
-            <Image
-              src="/pngs/vials/qr-demo.png"
-              alt="Voltera Sciences vial demonstrating QR and batch verification"
-              width={522}
-              height={1151}
-              sizes="260px"
-              className="h-full w-auto object-contain drop-shadow-[0_24px_28px_rgba(0,0,0,0.45)]"
-            />
-          </div>
-
-          <figcaption className="relative mt-5 font-sans text-[13px] text-white/80 italic">
-            *For demonstration purposes.
-          </figcaption>
-        </figure>
-
+      <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
+        {/* Left: a live-style batch lookup console */}
         <div className="min-w-0">
-          <header
-            data-verification-heading
-            className="mb-6 text-center lg:mb-8 lg:text-left"
-          >
-            <span className="border-secondary/40 bg-primary-dark/25 text-accent-light mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 font-sans text-[9px] font-extrabold tracking-[0.16em] uppercase backdrop-blur-sm sm:text-[10px]">
-              <QrCode size={14} strokeWidth={2} />
-              Product Verification
+          <h2 id="verification-heading" className="section-heading">
+            Scan the vial.{" "}
+            <span className="hero-gradient-text inline-block">
+              Check the results.
             </span>
+          </h2>
 
-            <h2 id="verification-heading" className="section-heading !text-white">
-              How to verify{" "}
-              <span className="via-accent-light to-secondary bg-linear-to-b from-[#fff0bb] bg-clip-text text-transparent">
-                each product.
+          <article className="verify-console mt-5 md:mt-8" aria-label="Sample batch verification for lot RT10-11032026">
+            {/* Top bar */}
+            <header className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
+              <span className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-white/70 uppercase">
+                <span className="verify-live-dot" aria-hidden="true" />
+                Batch lookup
               </span>
-            </h2>
+              <span className="font-mono text-[11px] text-white/50">
+                ILS Laboratories
+              </span>
+            </header>
 
-            <div
-              aria-hidden="true"
-              className="from-secondary-dark via-accent-light to-secondary-dark mx-auto mt-4 h-[3px] w-24 rounded-full bg-linear-to-r lg:mx-0"
-            />
+            <div className="grid gap-5 p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6 sm:p-5">
+              {/* Scanner */}
+              <div className="flex items-center gap-4 sm:flex-col sm:items-start">
+                <div className="verify-scanner" aria-hidden="true">
+                  <QrCode size={46} strokeWidth={1.4} />
+                  <span className="verify-scan-line" />
+                  <span className="verify-corner verify-corner--tl" />
+                  <span className="verify-corner verify-corner--tr" />
+                  <span className="verify-corner verify-corner--bl" />
+                  <span className="verify-corner verify-corner--br" />
+                </div>
 
-            <p className="mx-auto mt-4 max-w-[680px] font-sans text-[15px] leading-[1.7] text-white/90 sm:text-[17px] lg:mx-0">
-              Search our laboratory reports by product or batch number. Check the
-              matching report for its testing information.
-            </p>
-          </header>
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-semibold tracking-[0.14em] text-white/50 uppercase">
+                    Lot number
+                  </span>
+                  <span className="verify-lot mt-1 block font-mono text-[15px] text-white sm:text-base">
+                    RT10-11032026
+                  </span>
+                </div>
+              </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:gap-3.5">
-            {features.map((feature) => (
-              <VerificationCard key={feature.number} feature={feature} />
-            ))}
-          </div>
+              {/* Steps + result */}
+              <div className="min-w-0">
+                <ol className="verify-stepper">
+                  {steps.map((step, index) => (
+                    <li key={step} className={index === steps.length - 1 ? "is-final" : ""}>
+                      <span className="verify-stepper-dot">
+                        <Check size={12} strokeWidth={3} aria-hidden="true" />
+                      </span>
+                      <span className="mt-1.5 block text-[10px] font-semibold tracking-[0.08em] text-white/70 uppercase sm:text-[11px]">
+                        {step}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
 
-          <div className="mt-6 flex justify-center lg:mt-7 lg:justify-start">
-            <Link href="/coa" className="btn-hero-primary">
-              View Full COA Archive
-              <ArrowUpRight size={18} strokeWidth={1.8} />
-            </Link>
-          </div>
+                <div className="mt-5 flex items-center gap-4 sm:gap-5">
+                  <PurityRing />
+
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-heading flex items-center gap-2 text-[16px] font-medium text-white sm:text-lg">
+                      Retatrutide 10 mg
+                      <ShieldCheck size={17} className="shrink-0 text-[#6fd3a2]" aria-hidden="true" />
+                    </h3>
+
+                    <dl className="mt-2 space-y-1.5">
+                      {checks.map(({ label, value }) => (
+                        <div key={label} className="flex items-baseline justify-between gap-3 border-b border-dashed border-white/10 pb-1.5 text-[12px] sm:text-[13px]">
+                          <dt className="text-white/60">{label}</dt>
+                          <dd className="font-semibold text-white">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <footer className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3 text-[11px] text-white/50 sm:px-5">
+              <span>Analysed November 10, 2026</span>
+              <span className="verify-verified">
+                <Check size={12} strokeWidth={3} aria-hidden="true" />
+                Verified
+              </span>
+            </footer>
+          </article>
+
+          <form action="/coa" className="mt-5">
+            <label
+              htmlFor="verification-batch"
+              className="text-text font-sans text-sm font-semibold"
+            >
+              Have a different lot?
+            </label>
+            <div className="verify-search mt-2">
+              <Search
+                aria-hidden="true"
+                size={18}
+                className="ml-3 shrink-0 text-[#9fb3c4]"
+              />
+              <input
+                id="verification-batch"
+                name="q"
+                placeholder="Enter your batch number"
+                className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base outline-none"
+              />
+              <button type="submit" className="btn-primary h-11 shrink-0 gap-1.5 px-4 text-sm sm:px-5">
+                Find report
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+          </form>
         </div>
+
+        {/* Right: vial and certificate image */}
+        <a
+          href={certificatePage}
+          aria-label="Open the full first page of the RT10-11032026 certificate"
+          className="block rounded-xl focus-visible:outline-2"
+        >
+          <Image
+            src="/pngs/vials/rt10-verification.png"
+            width={950}
+            height={1080}
+            sizes="(min-width: 1024px) 550px, 95vw"
+            alt="Voltera VLS-3RT vial beside a phone with an enlarged detail of its certificate of analysis"
+            className="mx-auto h-auto w-full max-w-[550px]"
+          />
+        </a>
       </div>
-
-      <div
-        aria-hidden="true"
-        className="from-secondary-dark via-accent-light to-secondary-dark absolute inset-x-0 top-0 h-[2px] bg-linear-to-r"
-      />
-
-      <div
-        aria-hidden="true"
-        className="from-secondary-dark via-accent-light to-secondary-dark absolute inset-x-0 bottom-0 h-[3px] bg-linear-to-r"
-      />
     </section>
   );
 }

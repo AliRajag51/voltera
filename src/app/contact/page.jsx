@@ -24,7 +24,7 @@ const subjects = [
 ];
 const fieldClass =
   "w-full rounded-xl border border-primary/15 bg-primary-soft/40 px-4 text-base text-primary outline-none transition-colors placeholder:text-muted focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10";
-const labelClass = "mb-2 block text-sm font-semibold text-primary";
+const labelClass = "mb-2 block text-ng-data font-semibold text-primary";
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -53,29 +53,29 @@ export default function ContactPage() {
 
   return (
     <main className="bg-surface min-h-screen">
-      <header className="relative isolate overflow-hidden border-b border-[var(--navy-soft)]/30 bg-[linear-gradient(115deg,var(--navy)_0%,var(--navy)_45%,var(--navy-soft)_100%)] px-4 pt-28 pb-10 sm:px-6 sm:pt-32 lg:px-8 lg:pt-36 lg:pb-12">
+      <header className="relative isolate overflow-hidden border-b border-border page-hero-background pt-28 pb-10 sm:pt-32 lg:pt-36 lg:pb-12">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_50%,rgba(61,117,216,0.35),transparent_55%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_50%,rgba(214,166,79,0.12),transparent_55%)]" />
 
-          <div className="absolute inset-0 bg-linear-to-b from-white/5 via-transparent to-[var(--navy-deep)]/20" />
+          <div className="absolute inset-0 bg-linear-to-b from-white/5 via-transparent to-transparent" />
 
           <Headphones
             strokeWidth={0.7}
-            className="absolute -right-10 -bottom-20 size-72 rotate-[-15deg] text-[var(--gold-light)]/15 sm:right-12 sm:size-96"
+            className="absolute -right-10 -bottom-20 size-72 rotate-[-15deg] text-[var(--gold-deep)]/15 sm:right-12 sm:size-96"
           />
         </div>
 
-        <div className="relative mx-auto max-w-7xl">
+        <div className="page-shell relative">
           <nav
             aria-label="Breadcrumb"
-            className="mb-5 flex items-center gap-2 text-sm text-white/80"
+            className="mb-5 flex items-center gap-2 text-ng-data text-muted"
           >
             <Link
               href="/"
-              className="transition-colors duration-300 hover:text-[var(--gold-light)]"
+              className="transition-colors duration-300 hover:text-[var(--gold-deep)]"
             >
               Home
             </Link>
@@ -83,30 +83,22 @@ export default function ContactPage() {
             <ChevronRight
               size={15}
               aria-hidden="true"
-              className="text-[var(--gold-light)]/80"
+              className="text-[var(--gold-deep)]/80"
             />
 
-            <span aria-current="page" className="font-semibold text-[var(--gold-light)]">
+            <span aria-current="page" className="font-semibold text-[var(--gold-deep)]">
               Contact
             </span>
           </nav>
 
-          <p className="mb-3 flex items-center gap-3 font-sans text-xs font-bold tracking-[0.15em] text-[var(--gold-light)] uppercase">
-            <span
-              aria-hidden="true"
-              className="size-2 rounded-full bg-[var(--gold-light)]"
-            />
-            Customer Support
-          </p>
-
-          <h1 className="section-heading text-white">
+          <h1 className="section-heading text-primary">
             We're Here to{" "}
-            <span className="bg-linear-to-b from-[var(--ivory)] via-[var(--gold-light)] to-[var(--gold)] bg-clip-text text-transparent">
+            <span className="text-[var(--gold-deep)]">
               Help.
             </span>
           </h1>
 
-          <p className="mt-5 max-w-xl font-sans text-base leading-[1.8] text-white/90 sm:text-[17px]">
+          <p className="mt-5 max-w-xl font-sans text-base leading-[1.8] text-muted sm:text-[17px]">
             Have a question about our research products, an order, or product
             documentation? Get in touch with our team.
           </p>
@@ -218,13 +210,13 @@ export default function ContactPage() {
                   {notice && (
                     <p
                       role="status"
-                      className="border-primary/10 bg-primary-soft text-primary mt-4 flex items-start gap-2 rounded-xl border p-4 text-sm leading-relaxed"
+                      className="border-primary/10 bg-primary-soft text-primary mt-4 flex items-start gap-2 rounded-xl border p-4 text-ng-body leading-relaxed"
                     >
                       <CheckCircle2 size={18} className="shrink-0" />
                       {notice}
                     </p>
                   )}
-                  <p className="text-muted mt-4 text-sm leading-6">
+                  <p className="text-muted mt-4 text-ng-body leading-6">
                     This form opens your email application. Messages are not
                     sent directly through the website.
                   </p>
@@ -241,7 +233,7 @@ export default function ContactPage() {
                   strokeWidth={0.8}
                   className="pointer-events-none absolute -right-5 -bottom-12 -z-10 size-44 text-white/10"
                 />
-                <p className="text-accent-light mb-2 text-xs font-bold tracking-widest uppercase">
+                <p className="text-accent-light mb-2 text-ng-label font-bold tracking-widest uppercase">
                   Contact Information
                 </p>
                 <h2 className="font-heading text-2xl text-white">
@@ -271,7 +263,7 @@ export default function ContactPage() {
                     >
                       {email}
                     </a>
-                    <p className="text-muted mt-1 text-sm">
+                    <p className="text-muted mt-1 text-ng-body">
                       Product and order inquiries
                     </p>
                   </div>
@@ -290,19 +282,19 @@ export default function ContactPage() {
                     >
                       {phone}
                     </a>
-                    <p className="text-muted mt-1 text-sm">
+                    <p className="text-muted mt-1 text-ng-body">
                       Connect with our support team.
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
                       <a
                         href={`tel:${phoneNumber}`}
-                        className="btn-primary h-10 gap-2 px-4 text-sm"
+                        className="btn-primary h-10 gap-2 px-4 text-ng-data"
                       >
                         <Phone size={16} /> Call Us
                       </a>
                       <a
                         href={`sms:${phoneNumber}`}
-                        className="border-primary/20 text-primary hover:border-secondary hover:bg-primary-soft inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors"
+                        className="border-primary/20 text-primary hover:border-secondary hover:bg-primary-soft inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-ng-data font-semibold transition-colors"
                       >
                         <MessageCircle size={16} /> Text Us
                       </a>
@@ -321,7 +313,7 @@ export default function ContactPage() {
               </p>
               <Link
                 href="/faqs"
-                className="text-primary hover:text-secondary-dark mt-4 inline-flex items-center gap-2 text-sm font-bold transition-colors"
+                className="text-primary hover:text-secondary-dark mt-4 inline-flex items-center gap-2 text-ng-data font-bold transition-colors"
               >
                 View FAQs <ArrowUpRight size={17} />
               </Link>

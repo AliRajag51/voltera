@@ -65,7 +65,7 @@ function Field({
   autoComplete,
 }) {
   return (
-    <label className="text-primary block text-[14px] font-semibold">
+    <label className="text-primary block text-ng-data font-semibold">
       {label}
       <input
         name={name}
@@ -85,7 +85,7 @@ function Button({ children, busy = false }) {
     <button
       type="submit"
       disabled={busy}
-      className="btn-primary h-12 px-7 text-sm"
+      className="btn-primary h-12 px-7 text-ng-data"
     >
       <span className="relative z-10">
         {busy ? "Please wait..." : children}
@@ -113,7 +113,7 @@ function Panel({ title, subtitle, children, action }) {
             {title}
           </h2>
           {subtitle && (
-            <p className="text-muted mt-2 text-[14px] leading-6">{subtitle}</p>
+            <p className="text-muted mt-2 text-ng-body leading-6">{subtitle}</p>
           )}
         </div>
         {action}
@@ -129,11 +129,11 @@ function Empty({ icon: Icon, title, description, href, action }) {
       <h3 className="font-heading text-primary mt-4 text-[22px] font-bold">
         {title}
       </h3>
-      <p className="text-muted mx-auto mt-2 max-w-md text-[14px] leading-7">
+      <p className="text-muted mx-auto mt-2 max-w-md text-ng-body leading-7">
         {description}
       </p>
       {href && (
-        <Link href={href} className="btn-primary mt-5 h-11 px-6 text-sm">
+        <Link href={href} className="btn-primary mt-5 h-11 px-6 text-ng-data">
           <span className="relative z-10">{action}</span>
 
           <ArrowUpRight
@@ -192,17 +192,17 @@ function AuthForms({ section, onSuccess }) {
           </form>
           <Link
             href="/account"
-            className="text-primary hover:text-secondary-dark mt-5 inline-block text-sm font-semibold"
+            className="text-primary hover:text-secondary-dark mt-5 inline-block text-ng-data font-semibold"
           >
             Back to sign in
           </Link>
           {message && (
-            <p role="status" className="text-primary mt-4 text-[14px]">
+            <p role="status" className="text-primary mt-4 text-ng-body">
               {message}
             </p>
           )}
           {error && (
-            <p role="alert" className="mt-4 text-[14px] text-red-600">
+            <p role="alert" className="mt-4 text-ng-body text-red-600">
               {error}
             </p>
           )}
@@ -215,7 +215,7 @@ function AuthForms({ section, onSuccess }) {
         <h2 className="font-heading text-primary text-[25px] sm:text-[32px]">
           Welcome back.
         </h2>
-        <p className="text-muted mt-2 text-[15px]">
+        <p className="text-muted mt-2 text-ng-body">
           Sign in with the email you order with.
         </p>
         <form onSubmit={(e) => submit(e, "login")} className="mt-7 space-y-5">
@@ -239,7 +239,7 @@ function AuthForms({ section, onSuccess }) {
             <Button busy={busy}>Sign in</Button>
             <Link
               href="/account/lost-password"
-              className="text-primary hover:text-secondary-dark text-sm font-semibold"
+              className="text-primary hover:text-secondary-dark text-ng-data font-semibold"
             >
               Forgot password?
             </Link>
@@ -250,7 +250,7 @@ function AuthForms({ section, onSuccess }) {
         <h2 className="font-heading text-primary text-[25px] sm:text-[32px]">
           Open an Account.
         </h2>
-        <p className="text-muted mt-2 text-[15px] leading-7">
+        <p className="text-muted mt-2 text-ng-body leading-7">
           Order history and batch certificates, filed under one address.
         </p>
         <form
@@ -290,12 +290,12 @@ function AuthForms({ section, onSuccess }) {
             onChange={change}
             autoComplete="new-password"
           />
-          <p className="text-muted text-[14px]">At least 8 characters.</p>
+          <p className="text-muted text-ng-body">At least 8 characters.</p>
           <Button busy={busy}>Open an Account</Button>
         </form>
       </section>
       {error && (
-        <p role="alert" className="text-[14px] text-red-600 lg:col-span-2">
+        <p role="alert" className="text-ng-body text-red-600 lg:col-span-2">
           {error}
         </p>
       )}
@@ -313,7 +313,7 @@ function Orders({ orders }) {
           {orders.map((o) => (
             <div
               key={o.id}
-              className="flex justify-between gap-4 py-4 text-[15px]"
+              className="flex justify-between gap-4 py-4 text-ng-body"
             >
               <div>
                 <p className="text-primary font-semibold">{o.order_number}</p>
@@ -430,7 +430,7 @@ function Addresses({ addresses, reload }) {
           <button
             type="button"
             onClick={() => edit(null)}
-            className="btn-primary h-11 px-5 text-sm"
+            className="btn-primary h-11 px-5 text-ng-data"
           >
             <Plus size={17} /> Add address
           </button>
@@ -491,7 +491,7 @@ function Addresses({ addresses, reload }) {
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="border-border text-primary hover:bg-primary-soft rounded-full border px-5 text-sm font-semibold"
+              className="border-border text-primary hover:bg-primary-soft rounded-full border px-5 text-ng-data font-semibold"
             >
               Cancel
             </button>
@@ -505,7 +505,7 @@ function Addresses({ addresses, reload }) {
               className="border-border bg-surface rounded-xl border p-5"
             >
               <strong className="text-primary">{a.label}</strong>
-              <address className="text-muted mt-3 text-[14px] leading-7 not-italic">
+              <address className="text-muted mt-3 text-ng-body leading-7 not-italic">
                 {a.full_name}
                 <br />
                 {a.address1} {a.address2}
@@ -516,14 +516,14 @@ function Addresses({ addresses, reload }) {
                 <button
                   type="button"
                   onClick={() => edit(a)}
-                  className="text-primary hover:text-secondary-dark text-sm font-semibold"
+                  className="text-primary hover:text-secondary-dark text-ng-data font-semibold"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => remove(a.id)}
-                  className="flex items-center gap-1 text-[14px] text-red-600"
+                  className="flex items-center gap-1 text-ng-data text-red-600"
                 >
                   <Trash2 size={15} /> Remove
                 </button>
@@ -539,7 +539,7 @@ function Addresses({ addresses, reload }) {
         />
       )}
       {error && (
-        <p role="alert" className="mt-4 text-[14px] text-red-600">
+        <p role="alert" className="mt-4 text-ng-body text-red-600">
           {error}
         </p>
       )}
@@ -599,7 +599,7 @@ function Details({ user, reload }) {
         />
         <Button busy={busy}>Save changes</Button>
         {notice && (
-          <p role="status" className="text-primary text-[14px]">
+          <p role="status" className="text-primary text-ng-body">
             {notice}
           </p>
         )}
@@ -671,7 +671,7 @@ function Password({ resetToken, onSuccess }) {
         />
         <Button busy={busy}>Update password</Button>
         {notice && (
-          <p role="status" className="text-primary text-[14px]">
+          <p role="status" className="text-primary text-ng-body">
             {notice}
           </p>
         )}
@@ -707,29 +707,29 @@ export default function AccountClient({ section = "dashboard" }) {
   const active = nav.find((n) => n.slug === section) || nav[0];
   return (
     <main className="bg-surface min-h-screen">
-      <header className="relative isolate overflow-hidden border-b border-[var(--navy-soft)]/30 bg-[linear-gradient(115deg,var(--navy)_0%,var(--navy)_45%,var(--navy-soft)_100%)] px-4 pt-28 pb-8 sm:px-6 sm:pt-32 lg:px-8 lg:pt-36 lg:pb-10">
+      <header className="relative isolate overflow-hidden border-b border-border page-hero-background pt-28 pb-8 sm:pt-32 lg:pt-36 lg:pb-10">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_50%,rgba(61,117,216,0.35),transparent_55%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_50%,rgba(214,166,79,0.12),transparent_55%)]" />
 
-          <div className="absolute inset-0 bg-linear-to-b from-white/5 via-transparent to-[var(--navy-deep)]/20" />
+          <div className="absolute inset-0 bg-linear-to-b from-white/5 via-transparent to-transparent" />
 
           <UserRound
             strokeWidth={0.7}
-            className="absolute -right-10 -bottom-20 size-72 rotate-[-15deg] text-[var(--gold-light)]/15 sm:right-12 sm:size-96"
+            className="absolute -right-10 -bottom-20 size-72 rotate-[-15deg] text-[var(--gold-deep)]/15 sm:right-12 sm:size-96"
           />
         </div>
 
-        <div className="relative mx-auto max-w-7xl">
+        <div className="page-shell relative">
           <nav
             aria-label="Breadcrumb"
-            className="mb-5 flex items-center gap-2 text-sm text-white/80"
+            className="mb-5 flex items-center gap-2 text-ng-data text-muted"
           >
             <Link
               href="/"
-              className="transition-colors duration-300 hover:text-[var(--gold-light)]"
+              className="transition-colors duration-300 hover:text-[var(--gold-deep)]"
             >
               Home
             </Link>
@@ -737,28 +737,20 @@ export default function AccountClient({ section = "dashboard" }) {
             <ChevronRight
               size={15}
               aria-hidden="true"
-              className="text-[var(--gold-light)]/80"
+              className="text-[var(--gold-deep)]/80"
             />
 
-            <span aria-current="page" className="font-semibold text-[var(--gold-light)]">
+            <span aria-current="page" className="font-semibold text-[var(--gold-deep)]">
               My Account
             </span>
           </nav>
 
-          <p className="mb-3 flex items-center gap-3 font-sans text-xs font-bold tracking-[0.15em] text-[var(--gold-light)] uppercase">
-            <span
-              aria-hidden="true"
-              className="size-2 rounded-full bg-[var(--gold-light)]"
-            />
-            Your Personal Dashboard
-          </p>
-
-          <h1 className="section-heading text-white!">
+          <h1 className="section-heading text-primary!">
             {user && section !== "dashboard" ? active.label : "My Account"}
-            <span className="text-[var(--gold-light)]">.</span>
+            <span className="text-[var(--gold-deep)]">.</span>
           </h1>
 
-          <p className="mt-5 max-w-xl font-sans text-base leading-[1.8] text-white/90 sm:text-[17px]">
+          <p className="mt-5 max-w-xl font-sans text-base leading-[1.8] text-muted sm:text-[17px]">
             {user
               ? "Manage your profile, orders and documents."
               : "Sign in or create your account."}
@@ -767,7 +759,7 @@ export default function AccountClient({ section = "dashboard" }) {
       </header>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {!ready ? (
-          <p role="status" className="text-muted py-16 text-[15px]">
+          <p role="status" className="text-muted py-16 text-ng-body">
             Loading account...
           </p>
         ) : section === "reset-password" && token ? (
@@ -792,7 +784,7 @@ export default function AccountClient({ section = "dashboard" }) {
                 <p className="text-primary text-[16px] font-bold">
                   {user.first_name} {user.last_name}
                 </p>
-                <p className="text-muted mt-1 truncate text-[13px]">
+                <p className="text-muted mt-1 truncate text-ng-body">
                   {user.email}
                 </p>
               </div>
@@ -806,7 +798,7 @@ export default function AccountClient({ section = "dashboard" }) {
                     href={
                       slug === "dashboard" ? "/account" : `/account/${slug}`
                     }
-                    className={`flex items-center gap-2 rounded-xl px-3 py-3 text-[14px] font-semibold ${active.slug === slug ? "from-primary-light via-accent to-primary bg-linear-to-r text-white shadow-sm" : "hover:text-primary hover:bg-primary-soft text-charcoal"}`}
+                    className={`flex items-center gap-2 rounded-xl px-3 py-3 text-ng-data font-semibold ${active.slug === slug ? "from-primary-light via-accent to-primary bg-linear-to-r text-white shadow-sm" : "hover:text-primary hover:bg-primary-soft text-charcoal"}`}
                   >
                     <Icon
                       size={18}
@@ -819,7 +811,7 @@ export default function AccountClient({ section = "dashboard" }) {
               <button
                 type="button"
                 onClick={logout}
-                className="border-border text-muted mt-3 flex w-full items-center gap-3 border-t px-3 py-4 text-sm font-semibold transition-colors hover:text-red-600"
+                className="border-border text-muted mt-3 flex w-full items-center gap-3 border-t px-3 py-4 text-ng-data font-semibold transition-colors hover:text-red-600"
               >
                 <LogOut size={18} /> Sign out
               </button>
@@ -840,7 +832,7 @@ export default function AccountClient({ section = "dashboard" }) {
                     <h2 className="font-heading mt-3 text-[26px] sm:text-[34px]">
                       Welcome, {user.first_name}.
                     </h2>
-                    <p className="mt-2 text-[15px] text-white/80">
+                    <p className="mt-2 text-ng-body text-white/80">
                       Your research account and documentation in one place.
                     </p>
                   </div>

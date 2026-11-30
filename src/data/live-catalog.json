@@ -1,0 +1,560 @@
+{
+  "source": "https://volterasciences.com/wp-json/wc/store/v1/products (public Store API)",
+  "scrapedAt": "2026-11-30T13:46:53.412Z",
+  "notes": [
+    "Prices are the WooCommerce regular prices. A sitewide Black Friday extra 10% (ending Nov 30) was showing on the storefront and is not included.",
+    "Product pages and the COA library are behind the member login (redirect to ?catalog=locked), so COAs and member-only products were not collected.",
+    "Homepage price ranges (regular) for member-only products: VLS-3RT $64.99–$199.99, VLS-2TRZ $69.99–$169.99."
+  ],
+  "memberOnlySlugs": [
+    "semax-10mg",
+    "tesamorelin-10mg",
+    "ghk-cu",
+    "nad",
+    "ipamorelin-10mg",
+    "bpc157-10mg",
+    "bpc-157-tb-500",
+    "selank-10mg",
+    "cjc-1295-without-dac-5mg-ipamorelin-5mg",
+    "vls-2-trz",
+    "klow-80mg",
+    "mots-c",
+    "kpv-10mg",
+    "vls-3rt"
+  ],
+  "products": [
+    {
+      "id": 4675,
+      "slug": "cjc-1295-no-dac",
+      "name": "CJC-1295 (No DAC)",
+      "url": "https://volterasciences.com/product/cjc-1295-no-dac/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 49.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "CJC-1295 (No DAC) 10MG is a synthetic peptide supplied by Voltera Sciences exclusively for laboratory research and analytical applications. Intended for use by qualified research professionals in controlled laboratory environments. This product is not intended for human or veterinary use, consumption, administration, or any diagnostic or therapeutic application. It is not FDA-approved for human or veterinary use.",
+      "descriptionHtml": "<h2>CJC-1295 (No DAC) 10MG</h2>\n<p>CJC-1295 (No DAC) 10MG is a synthetic peptide supplied by Voltera Sciences exclusively for laboratory research and analytical applications. Intended for use by qualified research professionals in controlled laboratory environments.</p>\n<p><strong>Research Use Only:</strong> This product is not intended for human or veterinary use, consumption, administration, or any diagnostic or therapeutic application. It is not FDA-approved for human or veterinary use.</p>"
+    },
+    {
+      "id": 4622,
+      "slug": "lipo-c-blend-526mg",
+      "name": "Lipo-C Blend (FB526)",
+      "url": "https://volterasciences.com/product/lipo-c-blend-526mg/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 79,
+      "inStock": true,
+      "variations": [],
+      "summary": "For research purposes only. Not for human or animal use & not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.",
+      "descriptionHtml": "<div class=\"woocommerce-product-details__short-description\">\n<p>For research purposes only. Not for human or animal use &amp; not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.</p>\n</div>\n<form action=\"https://shop.ionpeptide.com/product/lcb526/\" enctype=\"multipart/form-data\" method=\"post\">\n<div class=\"ionpd-buy-controls\">\n<section class=\"ionpd-pack-section\" aria-label=\"Pack size\">\n<div class=\"ionpd-pack-head\"></div>\n</section>\n</div>\n</form>"
+    },
+    {
+      "id": 4583,
+      "slug": "ghk-cu-spiral-syringe-serum",
+      "name": "GHK-Cu Spiral Syringe Serum",
+      "url": "https://volterasciences.com/product/ghk-cu-spiral-syringe-serum/",
+      "category": "complex-elixirs",
+      "categoryName": "Complex / Elixirs",
+      "tags": [],
+      "type": "simple",
+      "price": 14.95,
+      "inStock": true,
+      "variations": [],
+      "summary": "For research purposes only. Not for human or animal use & not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.",
+      "descriptionHtml": "<div class=\"woocommerce-product-details__short-description\">\n<p><em>For research purposes only. Not for human or animal use &amp; not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.</em></p>\n</div>\n<form action=\"https://shop.ionpeptide.com/product/gcsss/\" enctype=\"multipart/form-data\" method=\"post\">\n<div class=\"ionpd-buy-controls\">\n<section class=\"ionpd-pack-section\" aria-label=\"Pack size\">\n<div class=\"ionpd-pack-head\"></div>\n</section>\n</div>\n</form>"
+    },
+    {
+      "id": 4581,
+      "slug": "pdrn-spiral-syringe-serum",
+      "name": "PDRN Spiral Syringe Serum",
+      "url": "https://volterasciences.com/product/pdrn-spiral-syringe-serum/",
+      "category": "complex-elixirs",
+      "categoryName": "Complex / Elixirs",
+      "tags": [],
+      "type": "simple",
+      "price": 14.95,
+      "inStock": true,
+      "variations": [],
+      "summary": "For research purposes only. Not for human or animal use & not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.",
+      "descriptionHtml": "<div class=\"woocommerce-product-details__short-description\">\n<p><em>For research purposes only. Not for human or animal use &amp; not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.</em></p>\n</div>\n<form action=\"https://shop.ionpeptide.com/product/psss/\" enctype=\"multipart/form-data\" method=\"post\">\n<div class=\"ionpd-buy-controls\">\n<section class=\"ionpd-pack-section\" aria-label=\"Pack size\">\n<div class=\"ionpd-pack-head\"></div>\n</section>\n</div>\n</form>"
+    },
+    {
+      "id": 4580,
+      "slug": "copper-peptide-tallow-lip-balm",
+      "name": "Copper Peptide Tallow Lip Balm",
+      "url": "https://volterasciences.com/product/copper-peptide-tallow-lip-balm/",
+      "category": "complex-elixirs",
+      "categoryName": "Complex / Elixirs",
+      "tags": [],
+      "type": "simple",
+      "price": 12.95,
+      "inStock": true,
+      "variations": [],
+      "summary": "For research purposes only. Not for human or animal use & not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.",
+      "descriptionHtml": "<div class=\"woocommerce-product-details__short-description\">\n<p><em>For research purposes only. Not for human or animal use &amp; not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.</em></p>\n</div>\n<form action=\"https://shop.ionpeptide.com/product/cptlb/\" enctype=\"multipart/form-data\" method=\"post\">\n<div class=\"ionpd-buy-controls\">\n<section class=\"ionpd-pack-section\" aria-label=\"Pack size\">\n<div class=\"ionpd-pack-head\"></div>\n</section>\n</div>\n</form>"
+    },
+    {
+      "id": 4579,
+      "slug": "snap-8-ghk-serum",
+      "name": "Snap-8 + GHK Serum",
+      "url": "https://volterasciences.com/product/snap-8-ghk-serum/",
+      "category": "complex-elixirs",
+      "categoryName": "Complex / Elixirs",
+      "tags": [],
+      "type": "simple",
+      "price": 49.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "For research purposes only. Not for human or animal use & not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.",
+      "descriptionHtml": "<div class=\"woocommerce-product-details__short-description\">\n<p><em>For research purposes only. Not for human or animal use &amp; not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.</em></p>\n</div>"
+    },
+    {
+      "id": 4518,
+      "slug": "vls-3rt-elora",
+      "name": "VLS-3RT 10MG / Eloralintide 2.5MG",
+      "url": "https://volterasciences.com/product/vls-3rt-elora/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 119.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "For research purposes only. Not for human or animal use & not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.",
+      "descriptionHtml": "<div class=\"woocommerce-product-details__short-description\">\n<p>For research purposes only. Not for human or animal use &amp; not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.</p>\n</div>\n<form action=\"https://shop.ionpeptide.com/product/elora-10mg/\" enctype=\"multipart/form-data\" method=\"post\">\n<div class=\"ionpd-buy-controls\">\n<section class=\"ionpd-pack-section\" aria-label=\"Pack size\">\n<div class=\"ionpd-pack-head\"></div>\n</section>\n</div>\n</form>"
+    },
+    {
+      "id": 3645,
+      "slug": "dsip",
+      "name": "DSIP 10MG",
+      "url": "https://volterasciences.com/product/dsip/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 49.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "DSIP is primarily employed in laboratory-based research involving peptide characterization, biochemical analysis, molecular interactions, and cellular research. Researchers may utilize it in controlled studies examining peptide stability, analytical properties, molecular pathways, and behavior under defined laboratory conditions.",
+      "descriptionHtml": "<h2>DSIP</h2>\n<p>DSIP is a synthetic research peptide intended for academic, institutional, and laboratory research applications. It is commonly used in controlled experimental settings involving peptide characterization, biochemical analysis, cellular research, and investigations of peptide stability and molecular interactions.</p>\n<h2>Research Use</h2>\n<p>Researchers may use DSIP in laboratory studies examining peptide behavior, chemical stability, molecular pathways, analytical characterization, and interactions within controlled in vitro research models.</p>\n<h2>Important Safety Information</h2>\n<p>This product is intended strictly for controlled laboratory research by qualified personnel. Follow appropriate storage, handling, protective equipment, and disposal procedures.</p>\n<p>No therapeutic, medical, cosmetic, diagnostic, or safety claims are made.</p>\n<p><strong>For research use only. Not for human or animal consumption.</strong></p>"
+    },
+    {
+      "id": 3624,
+      "slug": "sermolin-acetate",
+      "name": "Sermorelin Acetate",
+      "url": "https://volterasciences.com/product/sermolin-acetate/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 62.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "Sermorelin Acetate is primarily employed in laboratory-based research involving peptide characterization, biochemical analysis, molecular interactions, and cellular research. Researchers may utilize it in controlled studies examining peptide stability, analytical properties, molecular pathways, and behavior under defined laboratory conditions.",
+      "descriptionHtml": "<h2>Sermorelin Acetate</h2>\n<p>Sermorelin Acetate is a synthetic research peptide intended for academic, institutional, and laboratory research applications. It is commonly used in controlled experimental settings involving peptide characterization, biochemical analysis, cellular research, and investigations of peptide stability and molecular interactions.</p>\n<h2>Research Use</h2>\n<p>Researchers may use Sermorelin Acetate in laboratory studies examining peptide behavior, chemical stability, molecular pathways, analytical characterization, and interactions within controlled in vitro research models.</p>\n<h2>Important Safety Information</h2>\n<p>This product is intended strictly for controlled laboratory research by qualified personnel. Follow appropriate storage, handling, protective equipment, and disposal procedures.</p>\n<p>No therapeutic, medical, cosmetic, diagnostic, or safety claims are made.</p>\n<p><strong>For research use only. Not for human or animal consumption.</strong></p>"
+    },
+    {
+      "id": 3426,
+      "slug": "epithalon-50mg",
+      "name": "Epithalon 50MG",
+      "url": "https://volterasciences.com/product/epithalon-50mg/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 110.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "Epithalon is primarily employed in laboratory-based research involving peptide characterization, biochemical analysis, molecular interactions, and cellular research. Researchers may utilize it in controlled studies examining peptide stability, analytical properties, molecular pathways, and behavior under defined laboratory conditions.",
+      "descriptionHtml": "<h2>Epithalon 50 MG</h2>\n<p>Epithalon is a synthetic research peptide intended for academic, institutional, and laboratory research applications. It is commonly used in controlled experimental settings involving peptide characterization, biochemical analysis, cellular research, and investigations of peptide stability and molecular interactions.</p>\n<h2>Research Use</h2>\n<p>Researchers may use Epithalon in laboratory studies examining peptide behavior, chemical stability, molecular pathways, analytical characterization, and interactions within controlled in vitro research models.</p>\n<h2>Important Safety Information</h2>\n<p>This product is intended strictly for controlled laboratory research by qualified personnel. Follow appropriate storage, handling, protective equipment, and disposal procedures.</p>\n<p>No therapeutic, medical, cosmetic, diagnostic, or safety claims are made.</p>\n<p><strong>For research use only. Not for human or animal consumption.</strong></p>"
+    },
+    {
+      "id": 2933,
+      "slug": "semax-5mg-selank-5mg",
+      "name": "Semax 5mg / Selank 5mg",
+      "url": "https://volterasciences.com/product/semax-5mg-selank-5mg/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 65.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "Semax 5MG / Selank 5MG is primarily employed in preclinical and laboratory-based studies investigating neurological signaling, neuropeptide activity, and neurochemical response mechanisms. Research models commonly examine its relevance to cognitive-function pathways, neurotransmitter regulation, adaptive biological processes, and central nervous system signaling under controlled conditions.",
+      "descriptionHtml": "<h2>Semax 5MG / Selank 5MG</h2>\n<p>Semax 5MG / Selank 5MG is a combined synthetic peptide material containing 5 mg of each peptide. It is intended exclusively for controlled laboratory research and analytical testing.</p>\n<h3>Research Overview</h3>\n<p>This combination may be studied in non-clinical laboratory models involving peptide characterization, molecular interactions, biochemical signaling, comparative analysis, stability, and degradation. It may also support the development and validation of analytical research methods.</p>\n<h3>Key Research Focus Areas</h3>\n<ul>\n<li>Peptide identity and characterization</li>\n<li>Molecular and biochemical interactions</li>\n<li>Comparative peptide analysis</li>\n<li>Stability and degradation testing</li>\n<li>Analytical method development</li>\n</ul>\n<h3>Compliance and Safety</h3>\n<ul>\n<li>For research use only.</li>\n<li>Not for human or animal administration or consumption.</li>\n<li>Not intended for therapeutic, diagnostic, cosmetic, or veterinary use.</li>\n<li>Not intended to diagnose, treat, cure, mitigate, or prevent any disease.</li>\n<li>No claims are made regarding safety, effectiveness, or medical utility.</li>\n<li>Handle only by qualified laboratory personnel.</li>\n</ul>\n<p><strong>FOR RESEARCH USE ONLY. NOT FOR HUMAN OR ANIMAL CONSUMPTION.</strong></p>"
+    },
+    {
+      "id": 2869,
+      "slug": "sleep-rem",
+      "name": "Sleep REM",
+      "url": "https://volterasciences.com/product/sleep-rem/",
+      "category": "sprays",
+      "categoryName": "Sprays",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 79.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "For research purposes only. Not for human or animal use & not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.",
+      "descriptionHtml": "<p><em>For research purposes only. Not for human or animal use &amp; not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.</em></p>"
+    },
+    {
+      "id": 2736,
+      "slug": "pt-141-10ml",
+      "name": "PT-141 10MG",
+      "url": "https://volterasciences.com/product/pt-141-10ml/",
+      "category": "sprays",
+      "categoryName": "Sprays",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 69.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "For research purposes only. Not for human or animal use & not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.",
+      "descriptionHtml": ""
+    },
+    {
+      "id": 2734,
+      "slug": "na-semax-amidate-10ml",
+      "name": "NA-SEMAX Amidate 10MG",
+      "url": "https://volterasciences.com/product/na-semax-amidate-10ml/",
+      "category": "sprays",
+      "categoryName": "Sprays",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 79.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "For research purposes only. Not for human or animal use & not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.",
+      "descriptionHtml": "<p><em>For research purposes only. Not for human or animal use &amp; not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.</em></p>"
+    },
+    {
+      "id": 2725,
+      "slug": "mt-2-10ml",
+      "name": "MT-2 10MG",
+      "url": "https://volterasciences.com/product/mt-2-10ml/",
+      "category": "sprays",
+      "categoryName": "Sprays",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 69.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "For research purposes only. Not for human or animal use & not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.",
+      "descriptionHtml": "<p><em>For research purposes only. Not for human or animal use &amp; not FDA-approved. By purchasing, you confirm you are 21 or older and qualified researcher.</em></p>"
+    },
+    {
+      "id": 2460,
+      "slug": "acetic-acid-10ml",
+      "name": "Acetic Acid 10ML",
+      "url": "https://volterasciences.com/product/acetic-acid-10ml/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [],
+      "type": "simple",
+      "price": 14.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "Acetic Acid is primarily employed in laboratory-based research involving solution preparation, pH adjustment, acid-base reactions, and analytical testing. Researchers frequently utilize it in controlled studies examining chemical stability, reagent formulation, titration processes, and material compatibility under defined laboratory conditions.",
+      "descriptionHtml": "<h2>Acetic Acid 10ml</h2>\n<p>Acetic Acid is a laboratory reagent intended for academic, institutional, and industrial research applications. It is commonly used in controlled studies involving solution preparation, pH adjustment, acid-base reactions, reagent formulation, and analytical testing.</p>\n<h2>Research Use</h2>\n<p>Researchers may use Acetic Acid in experiments examining chemical stability, material compatibility, titration processes, and pH-dependent reactions.</p>\n<h2>Important Safety Information</h2>\n<p>This product is intended strictly for controlled laboratory research by qualified personnel. Follow appropriate storage, handling, protective equipment, and disposal procedures.</p>\n<p>No therapeutic, medical, cosmetic, or safety claims are made.</p>\n<p><strong>For research use only. Not for human or animal consumption.</strong></p>"
+    },
+    {
+      "id": 1750,
+      "slug": "pt-141",
+      "name": "PT-141 10MG",
+      "url": "https://volterasciences.com/product/pt-141/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 55.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "PT-141 is primarily employed in preclinical and laboratory-based studies investigating neurological physiology, melanocortin signaling pathways, and central response mechanisms. Research models frequently evaluate its role in receptor-mediated signaling studies, behavioral-response pathways, neuroendocrine regulation, and adaptive biological processes under controlled conditions. Ongoing investigations continue to assess its potential relevance in neuroscience, behavioral research applications, and melanocortin-receptor signaling studies.",
+      "descriptionHtml": "<h2>PT-141 10MG</h2>\n<p>PT-141 (Bremelanotide) is a synthetic peptide developed for academic and industrial research applications. Commonly investigated in preclinical settings, this peptide is utilized in studies examining melanocortin signaling, central nervous system pathways, and receptor-mediated communication mechanisms. Due to its interaction with melanocortin receptor signaling networks, PT-141 remains a valuable compound in controlled laboratory research environments.</p>\n<h3>Research Context</h3>\n<p>PT-141 has been widely studied for its involvement in melanocortin-receptor activity, central signaling regulation, and adaptive biological processes. Research has expanded into areas involving neurological signaling pathways, behavioral-response mechanisms, appetite and energy-regulation communication, and neuroendocrine adaptation processes. Its activity across multiple melanocortin receptor subtypes has made it a subject of interest across multiple areas of neuroscience and physiological research.</p>\n<h3>Research Overview</h3>\n<p>PT-141 is primarily employed in preclinical and laboratory-based studies investigating neurological physiology, melanocortin signaling pathways, and central response mechanisms. Researchers frequently utilize PT-141 in experimental models examining receptor-mediated signaling, behavioral-response pathways, neuroendocrine regulation, and central communication systems. Ongoing investigations continue to assess its relevance in neuroscience, behavioral research, and receptor-signaling studies.</p>\n<h3>Key Research Focus Areas</h3>\n<h4>Melanocortin Signaling</h4>\n<p>Research explores its interaction with melanocortin-receptor pathways, central signaling networks, and adaptive neurological processes.</p>\n<h4>Central Nervous System Research</h4>\n<p>Experimental studies examine mechanisms associated with central signaling pathways, neurological-response activity, and CNS-mediated adaptation responses.</p>\n<h4>Receptor Activity</h4>\n<p>Investigations evaluate signaling pathways related to receptor-subtype communication, melanocortin-receptor binding, and associated biological response mechanisms.</p>\n<h4>Behavioral-Response Research</h4>\n<p>Studies assess its potential involvement in adaptive signaling pathways associated with behavioral-response and central regulation mechanisms.</p>\n<h4>Neuroendocrine Communication</h4>\n<p>Research models investigate interactions between melanocortin signaling pathways and neuroendocrine communication systems to better understand complex biological regulatory processes.</p>\n<h3>Important Compliance and Safety Remarks</h3>\n<p>This peptide is intended solely for use in academic, institutional, or industrial research environments. The following warnings apply:</p>\n<ul>\n<li>No claims regarding therapeutic efficacy, human or animal safety, or cosmetic utility are made.</li>\n<li>Researchers must adhere to institutional review board (IRB) requirements and all applicable regulatory guidelines governing peptide handling and testing protocols.</li>\n<li>All experimental procedures should be conducted under sterile, controlled laboratory conditions by qualified personnel.</li>\n</ul>\n<p>Due to its biological activity, PT-141 should be handled using appropriate laboratory safety standards, storage procedures, and containment protocols.</p>\n<p><strong>For research use only. Not for human or animal consumption.</strong></p>"
+    },
+    {
+      "id": 1749,
+      "slug": "igf-lr3-1mg",
+      "name": "IGF- LR3 1MG",
+      "url": "https://volterasciences.com/product/igf-lr3-1mg/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 95.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "IGF-1 LR3 is primarily employed in preclinical and laboratory-based studies investigating cellular physiology, growth-factor signaling pathways, and metabolic response mechanisms. Research models frequently evaluate its role in cellular-proliferation studies, receptor-mediated signaling, anabolic pathway regulation, and adaptive biological processes under controlled conditions. Ongoing investigations continue to assess its potential relevance in cell biology, metabolic research applications, and growth-factor signaling studies.",
+      "descriptionHtml": "<h2>IGF-1 LR3 1MG</h2>\n<p>IGF-1 LR3 (Long R3 Insulin-like Growth Factor-1) is a synthetic analog peptide developed for academic and industrial research applications. Commonly investigated in preclinical settings, this peptide is utilized in studies examining cellular growth signaling, metabolic pathways, and receptor-binding communication mechanisms. Due to its modified structure and extended signaling activity, IGF-1 LR3 remains a valuable compound in controlled laboratory research environments.</p>\n<h3>Research Context</h3>\n<p>IGF-1 LR3 has been widely studied for its involvement in growth-factor signaling, cellular proliferation pathways, and adaptive biological processes. Research has expanded into areas involving anabolic signaling mechanisms, metabolic regulation, cellular differentiation pathways, and tissue-development communication systems. Its extended half-life relative to native IGF-1, resulting from reduced binding-protein affinity, has made it a subject of interest across multiple areas of cellular and physiological research.</p>\n<h3>Research Overview</h3>\n<p>IGF-1 LR3 is primarily employed in preclinical and laboratory-based studies investigating cellular physiology, growth-factor signaling pathways, and metabolic response mechanisms. Researchers frequently utilize IGF-1 LR3 in experimental models examining cellular proliferation, receptor-mediated signaling, anabolic pathway regulation, and growth-related communication systems. Ongoing investigations continue to assess its relevance in cell biology, metabolic research, and signaling-pathway studies.</p>\n<h3>Key Research Focus Areas</h3>\n<h4>Growth-Factor Signaling</h4>\n<p>Research explores its interaction with IGF-receptor pathways, growth-factor signaling networks, and adaptive cellular processes.</p>\n<h4>Cellular Proliferation Research</h4>\n<p>Experimental studies examine mechanisms associated with cell-cycle activity, proliferation-related signaling pathways, and cellular differentiation responses.</p>\n<h4>Metabolic Regulation</h4>\n<p>Investigations evaluate signaling pathways related to metabolic communication, glucose-handling mechanisms, and associated biological response mechanisms.</p>\n<h4>Anabolic Signaling Research</h4>\n<p>Studies assess its potential involvement in adaptive signaling pathways associated with protein synthesis and tissue-development mechanisms.</p>\n<h4>Receptor-Binding Communication</h4>\n<p>Research models investigate interactions between growth-factor signaling pathways and receptor-binding systems to better understand complex biological regulatory processes.</p>\n<h3>Important Compliance and Safety Remarks</h3>\n<p>This peptide is intended solely for use in academic, institutional, or industrial research environments. The following warnings apply:</p>\n<ul>\n<li>No claims regarding therapeutic efficacy, human or animal safety, or cosmetic utility are made.</li>\n<li>Researchers must adhere to institutional review board (IRB) requirements and all applicable regulatory guidelines governing peptide handling and testing protocols.</li>\n<li>All experimental procedures should be conducted under sterile, controlled laboratory conditions by qualified personnel.</li>\n</ul>\n<p>Due to its biological activity, IGF-1 LR3 should be handled using appropriate laboratory safety standards, storage procedures, and containment protocols.</p>\n<p><strong>For research use only. Not for human or animal consumption.</strong></p>"
+    },
+    {
+      "id": 1747,
+      "slug": "kisspeptin-10mg",
+      "name": "Kisspeptin 10mg",
+      "url": "https://volterasciences.com/product/kisspeptin-10mg/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 49.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "Kisspeptin is primarily employed in preclinical and laboratory-based studies investigating neuroendocrine physiology, hormonal signaling pathways, and reproductive response mechanisms. Research models frequently evaluate its role in gonadotropin-regulation studies, hypothalamic-pituitary-gonadal axis activity, neuropeptide signaling, and adaptive biological processes under controlled conditions. Ongoing investigations continue to assess its potential relevance in neuroendocrinology, reproductive biology applications, and central neuroendocrine signaling studies.",
+      "descriptionHtml": "<h2>Kisspeptin 10MG</h2>\n<p>Kisspeptin is a neuropeptide developed for academic and industrial research applications. Commonly investigated in preclinical settings, this peptide is utilized in studies examining reproductive signaling, neuroendocrine regulation, and hypothalamic communication mechanisms. Due to its interaction with central neuroendocrine signaling networks, Kisspeptin remains a valuable compound in controlled laboratory research environments.</p>\n<h3>Research Context</h3>\n<p>Kisspeptin has been widely studied for its involvement in neuroendocrine activity, hormonal signaling regulation, and adaptive biological processes. Research has expanded into areas involving the hypothalamic-pituitary-gonadal axis, gonadotropin-releasing signaling pathways, metabolic communication mechanisms, and reproductive adaptation processes. Its broad range of biological interactions has made it a subject of interest across multiple areas of neuroendocrinology and physiological research.</p>\n<h3>Research Overview</h3>\n<p>Kisspeptin is primarily employed in preclinical and laboratory-based studies investigating neuroendocrine physiology, hormonal signaling pathways, and reproductive response mechanisms. Researchers frequently utilize Kisspeptin in experimental models examining gonadotropin regulation, neuropeptide-mediated signaling, metabolic-reproductive interactions, and hypothalamic communication systems. Ongoing investigations continue to assess its relevance in neuroendocrinology, reproductive biology, and cellular signaling studies.</p>\n<h3>Key Research Focus Areas</h3>\n<h4>Neuroendocrine Signaling</h4>\n<p>Research explores its interaction with hypothalamic communication pathways, neuropeptide signaling networks, and adaptive neuroendocrine processes.</p>\n<h4>Reproductive Signaling Research</h4>\n<p>Experimental studies examine mechanisms associated with the hypothalamic-pituitary-gonadal axis, gonadotropin-releasing signaling pathways, and reproductive regulation responses.</p>\n<h4>Hormonal Regulation</h4>\n<p>Investigations evaluate signaling pathways related to hormonal communication, gonadotropin regulation, and associated biological response mechanisms.</p>\n<h4>Metabolic-Reproductive Research</h4>\n<p>Studies assess its potential involvement in adaptive signaling pathways linking metabolic state and reproductive communication mechanisms.</p>\n<h4>Hypothalamic Communication</h4>\n<p>Research models investigate interactions between central neuroendocrine signaling pathways and downstream hormonal communication systems to better understand complex biological regulatory processes.</p>\n<h3>Important Compliance and Safety Remarks</h3>\n<p>This peptide is intended solely for use in academic, institutional, or industrial research environments. The following warnings apply:</p>\n<ul>\n<li>No claims regarding therapeutic efficacy, human or animal safety, or cosmetic utility are made.</li>\n<li>Researchers must adhere to institutional review board (IRB) requirements and all applicable regulatory guidelines governing peptide handling and testing protocols.</li>\n<li>All experimental procedures should be conducted under sterile, controlled laboratory conditions by qualified personnel.</li>\n</ul>\n<p>Due to its biological activity, Kisspeptin should be handled using appropriate laboratory safety standards, storage procedures, and containment protocols.</p>\n<p><strong>For research use only. Not for human or animal consumption.</strong></p>"
+    },
+    {
+      "id": 883,
+      "slug": "ss-31",
+      "name": "SS-31",
+      "url": "https://volterasciences.com/product/ss-31/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "variable",
+      "price": 49.99,
+      "inStock": true,
+      "variations": [
+        {
+          "id": 884,
+          "label": "10MG",
+          "price": 49.99,
+          "inStock": true
+        },
+        {
+          "id": 886,
+          "label": "50MG",
+          "price": 139.99,
+          "inStock": true
+        }
+      ],
+      "summary": "SS-31 is a potent pentapeptide under investigation for its potential biochemical effects in research settings. Known for its antioxidant and anti-inflammatory properties, it holds promise in laboratory-use studies exploring cardiovascular and metabolic health mechanisms. For research use only.",
+      "descriptionHtml": "<h1>SS-31</h1>\n<p>SS-31 is a synthetic peptide composed of a sequence derived from the mitochondrial protein <strong>survivin</strong>. Originally identified for its potential protective effects against mitochondrial dysfunction, SS-31 has emerged as a subject of interest in academic research due to its putative role in preserving cellular health and combating oxidative stress. This peptide is intended for use solely within the framework of scientific investigations and does not possess therapeutic applications for humans or animals.</p>\n<h2>Research Context</h2>\n<p>SS-31 was first synthesized in 2008 by a team of researchers studying its impact on mitochondrial integrity. The peptide has since been studied in vitro and in animal models for its capacity to mitigate damage associated with oxidative stress, aging, and neurodegenerative conditions. Its potential mechanisms of action include stabilization of mitochondrial membranes and enhancement of cellular resilience against metabolic stressors.</p>\n<h2>Research Overview</h2>\n<p>Research involving SS-31 has predominantly focused on its pre-clinical applications, primarily in rodent models. Studies have explored its effects on:</p>\n<ul>\n<li>Cellular senescence and aging</li>\n<li>Cardioprotection under ischemic conditions</li>\n<li>Neuroprotective effects in neurodegenerative disease models</li>\n<li>Preservation of mitochondrial function in metabolic disorders</li>\n</ul>\n<p>While results have shown promising preliminary findings, additional translational research is required before any definitive conclusions can be drawn regarding its efficacy or safety in human applications. This peptide remains a tool for further exploration within biomedical science.</p>\n<h2>Key Research Focus Areas</h2>\n<ul>\n<li><strong>Mitochondrial Protective Effects</strong>: SS-31&#8217;s primary mechanism of action centers on the protection of mitochondrial membranes, reducing permeability transition pore (PTP) opening and associated cellular apoptosis.</li>\n<li><strong>Antioxidant and Anti-Apoptotic Activity</strong>: Preliminary studies indicate its ability to modulate redox balance and inhibit oxidative damage pathways within cells.</li>\n<li><strong>Neuroprotection</strong>: Investigations in animal models suggest potential benefits in reducing neurodegeneration, particularly in conditions involving mitochondrial dysfunction such as Parkinson’s disease.</li>\n<li><strong>Cardioprotection</strong>: Research has examined its role in reducing cardiomyocyte damage following ischemia-reperfusion injury, though long-term cardiac outcomes remain underexplored.</li>\n<li><strong>Metabolic Health</strong>: Explorations into its influence on insulin sensitivity and metabolic syndrome-related mitochondrial dysfunction are ongoing in preclinical settings.</li>\n</ul>\n<h2>Important Disclaimer</h2>\n<p>The information provided herein is for academic and research purposes only. This product is not intended for human or animal consumption. SS-31 is a research-use-only (RUO) peptide and should be handled with the same precautions as any other laboratory reagent. Users must comply with all applicable regulatory guidelines and ethical standards for its use in research environments. Any experimentation must be conducted under the supervision of qualified personnel adhering to institutional review protocols. For research use only. Not for human or animal consumption.</p>"
+    },
+    {
+      "id": 856,
+      "slug": "bw",
+      "name": "Bac Water",
+      "url": "https://volterasciences.com/product/bw/",
+      "category": "bac-water",
+      "categoryName": "Bac Water",
+      "tags": [
+        "coa"
+      ],
+      "type": "variable",
+      "price": 8.99,
+      "inStock": true,
+      "variations": [
+        {
+          "id": 858,
+          "label": "10ML",
+          "price": 14.99,
+          "inStock": true
+        },
+        {
+          "id": 861,
+          "label": "3ML",
+          "price": 8.99,
+          "inStock": true
+        }
+      ],
+      "summary": "BW is a research-use-only peptide designed for laboratory exploration. It is a potential scaffold for targeted biochemical studies. This compound is intended exclusively for research purposes and not for human, animal, or commercial use. For research use only.",
+      "descriptionHtml": "<blockquote><p>&nbsp;</p></blockquote>\n<h1>BW Peptide</h1>\n<p>BW is a synthetic peptide used in academic and industrial research for its potential applications in biochemical and cellular studies. This peptide has been explored for its role in modulating cellular signaling pathways, often associated with investigations into neuroendocrine, metabolic, and immune response mechanisms. Its relevance stems from its structural similarity to naturally occurring bioactive peptides and its ability to interact with specific receptor systems in experimental models.</p>\n<h2>Research Context</h2>\n<p>BW peptides are frequently utilized in laboratory settings to investigate mechanisms underlying hormone action, particularly those involving the brain-gut axis, stress responses, and energy homeostasis. Research involving BW peptides often employs cell-based assays, mammalian tissue cultures, and animal models to explore its effects on signal transduction, gene expression, and physiological responses. Due to its potential for modulating endogenous signaling, BW peptides are frequently used in conjunction with other experimental reagents to dissect complex biological interactions.</p>\n<h2>Research Overview</h2>\n<p>BW peptides have been studied extensively within the scope of research aimed at understanding the regulation of growth hormone release and its downstream effects on tissue metabolism. Their design often mimics the active sequences of naturally occurring hormones, enabling targeted interactions with corresponding receptors. In preclinical research, BW peptides have been utilized to elucidate mechanisms by which certain hormones influence body composition, insulin sensitivity, and cellular proliferation. Their utility extends to investigations of neuroendocrine feedback loops, particularly in contexts involving stress-related hormone secretion.</p>\n<h2>Key Research Focus Areas</h2>\n<ul>\n<li><strong>Neuroendocrine Signaling:</strong> Investigation of BW peptide interactions with receptors in the hypothalamus and pituitary gland to study growth hormone and IGF-1 signaling pathways.</li>\n<li><strong>Metabolic Regulation:</strong> Exploration of BW peptide effects on energy balance, fat metabolism, and muscle protein synthesis in experimental models.</li>\n<li><strong>Stress Response Mechanisms:</strong> Examination of how BW peptides modulate the hypothalamic-pituitary-adrenal (HPA) axis and related stress hormone cascades.</li>\n<li><strong>Cellular Signaling:</strong> Analysis of BW peptide-mediated activation of intracellular kinase cascades, including MAPK and AKT pathways, within cultured cells.</li>\n<li><strong>Receptor Pharmacology:</strong> Characterization of BW peptide binding affinity and specificity for hypothalamic and somatotropic receptors.</li>\n</ul>\n<h2>Important Compliance Statements</h2>\n<p>This BW peptide is intended solely for academic and research purposes. It is not approved for therapeutic use, human consumption, or veterinary application. Any use in non-research settings, including personal or commercial applications, is strictly prohibited and may violate applicable laws and regulations. Researchers are advised to adhere to institutional guidelines and ethical standards governing the use of biological materials.</p>\n<p>For research use only. Not for human or animal consumption.</p>"
+    },
+    {
+      "id": 854,
+      "slug": "thymosin-alpha-1-10mg",
+      "name": "Thymosin Alpha-1 10MG",
+      "url": "https://volterasciences.com/product/thymosin-alpha-1-10mg/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 59.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "Thymosin alpha-1 (10MG) is a research-use-only peptide under investigation for its potential biological properties in controlled laboratory settings. This product is intended for research purposes only, not for human or veterinary medical use. For research use only.",
+      "descriptionHtml": "<h1>Thymosin alpha-1 (Tα-1) 10 mg</h1>\n<p>Thymosin alpha-1 (Tα-1) is a synthetic peptide derived from the natural thymosin fraction found in bovine thymus glands. This product is intended solely for academic, scientific, and laboratory research applications where controlled experimentation is conducted in accordance with established protocols. Tα-1 has been extensively studied in vitro and in animal models for its potential immunomodulatory, antiviral, and anticancer properties. Due to its biological activity, Tα-1 is a regulated compound under many jurisdictions and must be handled with strict adherence to laboratory safety and regulatory guidelines.</p>\n<h2>Research Context</h2>\n<p>Thymosin alpha-1 was first isolated in the 1960s from calf thymus glands and subsequently synthesized in the 1980s. The peptide comprises 14 amino acids and shares structural homology with other thymosin family members, though it exhibits distinct biological functions. Early research emphasized its role in modulating cell-mediated immunity by enhancing the activity of natural killer (NK) cells—a critical component of the innate immune response. Subsequent studies expanded its characterization into areas beyond immunity, including potential antiviral effects, tumor cell suppression, and modulation of inflammation.</p>\n<h2>Research Overview</h2>\n<p>Tα-1 has been evaluated in a wide range of in vitro and in vivo studies, primarily within animal models and cell cultures. Its mechanisms of action remain multifaceted, though the primary focus has historically been on enhancing NK cell function. This peptide is often used to investigate immune responses, viral susceptibility, tumor metastasis, and regenerative processes. While human clinical data are not applicable to this product due to its classification as a research reagent, peer-reviewed studies provide foundational insights into its biochemical and pharmacological properties.</p>\n<h2>Key Research Focus Areas</h2>\n<ul>\n<li><strong>Immunomodulation:</strong> Tα-1 has been studied for its capacity to enhance NK cell activity, which may influence responses to infections, vaccines, and immune-compromised conditions in experimental settings.</li>\n<li><strong>Antiviral Activity:</strong> Research indicates that Tα-1 may interfere with viral replication in certain cell types, including those infected with herpesviruses, influenza, and HIV. This property has been explored in pre-clinical contexts, though human applications are beyond the scope of this product.</li>\n<li><strong>Antitumor Effects:</strong> Studies in animal models have demonstrated that Tα-1 may suppress tumor growth and metastasis by modulating immune surveillance mechanisms, including the recruitment of cytotoxic lymphocytes.</li>\n<li><strong>Inflammatory Response Regulation:</strong> Investigations suggest Tα-1 may mitigate excessive inflammation in certain pathological states, including autoimmune responses and ischemic injury.</li>\n<li><strong>Regenerative Biology:</strong> Emerging research explores Tα-1’s potential role in tissue repair, particularly in contexts where immune responses must be finely tuned to support regenerative processes without inducing chronic inflammation.</li>\n</ul>\n<h2>Safety and Compliance</h2>\n<p>Due to its biological activity, Tα-1 is a controlled substance under many national and international regulations. This product must be handled only in licensed research facilities under the supervision of qualified personnel. Users are responsible for ensuring compliance with all applicable laws, including those governing the possession, storage, and distribution of bioactive compounds. Misuse or unauthorized human/animal exposure can result in severe health risks and legal consequences.</p>\n<p>For research use only. Not for human or animal consumption.</p>"
+    },
+    {
+      "id": 850,
+      "slug": "tb-500-thymosin-b4-acetate-10mg",
+      "name": "TB-500 10MG",
+      "url": "https://volterasciences.com/product/tb-500-thymosin-b4-acetate-10mg/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 50.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "TB-500 (Thymosin B4 Acetate) 10MG is a research-use-only peptide derived from bovine thymus, containing thymosin B4 in its acetate form. This compound is under investigation in laboratory settings for its potential biological effects on cell regeneration and recovery processes. For research use only.",
+      "descriptionHtml": "<div class=\"product-content\">\n<h1>TB-500 (Thymosin B4 Acetate) 10MG</h1>\n<p>TB-500 (Thymosin B4 Acetate) is a biologically active peptide derived from the thymic hormone thymosin β4, a key component of the immune system&#8217;s cellular matrix. This peptide is utilized in research settings for its potential roles in tissue regeneration, wound healing, and cellular repair mechanisms.</p>\n<h2>Research Context</h2>\n<p>Thymosin β4 has been extensively studied for its role in promoting tissue regeneration, acting as a potent bioactive molecule that can influence cell behavior, migration, and extracellular matrix remodeling. Research has primarily focused on its applications in wound healing, muscle regeneration, and neural repair, often utilizing animal models to explore its mechanistic effects.</p>\n<h2>Research Overview</h2>\n<p>TB-500 (thymosin β4) was first identified in the early 1960s as a thymic hormone involved in immune development. Later studies expanded its investigation into its potential regenerative and reparative properties. Its mechanism of action involves the suppression of pro-inflammatory cytokines while enhancing cellular proliferation and extracellular matrix deposition, making it a subject of interest in preclinical research for its potential therapeutic benefits in tissue regeneration.</p>\n<h2>Key Research Focus Areas</h2>\n<ul>\n<li><strong>Wound Healing and Tissue Repair:</strong> Research in animal models has demonstrated TB-500&#8217;s ability to accelerate wound healing by promoting cell migration and extracellular matrix synthesis.</li>\n<li><strong>Muscle Regeneration:</strong> Studies have shown promising results in enhancing muscle repair following injury, particularly in skeletal muscle regeneration research.</li>\n<li><strong>Neural Repair and Neuroprotection:</strong> Investigations into its potential neuroprotective effects, particularly in models of spinal cord injury and neurodegenerative conditions, have been explored.</li>\n<li><strong>Inflammatory Modulation:</strong> Research indicates TB-500 may modulate inflammatory responses, reducing cytokine release and promoting a pro-regenerative environment.</li>\n<li><strong>Cardiovascular Applications:</strong> Emerging studies in preclinical research have examined its effects on cardiac tissue regeneration and vascular repair.</li>\n</ul>\n<h2>Final Compliance Disclaimer</h2>\n<p>This product is intended solely for use in research settings and is not approved for human or animal consumption. It is not intended to diagnose, treat, cure, or prevent any disease. Always follow the guidelines provided by qualified researchers or institutions for proper handling and usage of research chemicals. Proper storage, labeling, and disposal procedures must be adhered to in compliance with relevant regulatory requirements.</p>\n<p>For research use only. Not for human or animal consumption.</p>\n</div>"
+    },
+    {
+      "id": 846,
+      "slug": "mt-2-10mg",
+      "name": "MT-2 10MG",
+      "url": "https://volterasciences.com/product/mt-2-10mg/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 49.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "MT-2 is a research-use-only peptide under investigation for its potential role in laboratory studies. This 10 mg formulation is designed for academic and scientific research applications only. For research use only.",
+      "descriptionHtml": "<p>&nbsp;</p>\n<div class=\"product-description\">\n<h1>MT-2 10MG</h1>\n<p>MT-2 is a synthetic peptide sequence derived from the human melanocyte-stimulating hormone (MSH) family. This peptide is primarily studied in preclinical research for its potential biological interactions, though it does not carry documented therapeutic applications in humans or animals. Below are key details regarding its research context and considerations.</p>\n<h2>Research Context</h2>\n<p>Peptides like MT-2 have emerged as interesting subjects in biochemical and pharmacological research due to their potential roles in cellular signaling pathways. In animal models, MT-2 has been examined for its effects on pigmentation, immune modulation, and endocrine regulation, though human studies remain limited. As a research-use-only product, MT-2 is intended for academic or institutional investigations within controlled laboratory settings.</p>\n<h2>Research Overview</h2>\n<p>MT-2 shares structural homology with endogenous melanocortins, allowing it to interact with melanocortin receptors (MC1R, MC3R, MC4R, MC5R). While its precise mechanisms in animal models have been explored, its direct applications in human biology are not validated through clinical data. This peptide is offered solely for research purposes under strict adherence to ethical and regulatory guidelines.</p>\n<h2>Key Research Focus Areas</h2>\n<ul>\n<li><strong>Biochemical Interaction Studies:</strong> Exploration of MT-2’s affinity for melanocortin receptors and potential downstream signaling pathways in cell culture and animal models.</li>\n<li><strong>Pigmentary Effects:</strong> Investigation of MT-2’s role in melanin synthesis or distribution in melanocytes, particularly in comparison to natural MSH variants.</li>\n<li><strong>Endocrine and Immune Modulation:</strong> Assessment of MT-2’s influence on hormone release and immune cell activation in controlled laboratory settings.</li>\n<li><strong>Preclinical Toxicology:</strong> Safety evaluations conducted via dose-response studies in animal models, focusing on metabolic and systemic effects.</li>\n</ul>\n<h2>Safety and Compliance Statement</h2>\n<p>This peptide is provided strictly for academic or research institutions adhering to approved protocols. Any use outside of research settings—including human or animal experimentation—is prohibited by law and may constitute illegal activity. Users must ensure compliance with local regulations governing peptide synthesis and distribution.</p>\n<p><strong>For research use only. Not for human or animal consumption.</strong></p>\n</div>"
+    },
+    {
+      "id": 840,
+      "slug": "glow-10ml",
+      "name": "Glutathione",
+      "url": "https://volterasciences.com/product/glow-10ml/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 72.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "Glutathione is a high-purity research-use-only peptide designed for laboratory applications. Derived from natural sources, it provides a controlled formulation for biochemical studies. This product is intended solely for scientific exploration and experimentation in a research setting. For research use only.",
+      "descriptionHtml": "<h1>Glutathione</h1>\n<p>This product is a research-use-only formulation of glutathione, a naturally occurring tripeptide composed of glutamic acid, cysteine, and glycine. The bottle contains a purified powder or concentrated liquid solution designed for scientific applications in biochemical, pharmacological, or biochemical research settings. This material is intended for use in controlled laboratory environments by trained professionals.</p>\n<h2>Research Context</h2>\n<p>GLOW serves as a crucial endogenous antioxidant in various biological systems. Its primary roles include detoxification of reactive oxygen species (ROS), regulation of redox balance, and support of cellular defense mechanisms. In academic and industrial research, GLOWis often utilized to study its biochemical properties, mechanisms of action in antioxidant pathways, and its potential in experimental models. Due to its stability and versatility, this product is commonly employed in studies related to oxidative stress, cell culture experiments, enzymatic assays, and biochemical characterization.</p>\n<h2>Research Overview</h2>\n<p>Glow&#8217;s chemical structure and functional properties make it a fundamental reagent in molecular biology and biochemistry research. Its use spans from large-scale biochemical assays to detailed molecular investigations. Researchers in fields such as toxicology, pharmacology, and cell biology often incorporate GLOW to investigate its effects under varied experimental conditions. This formulation is prepared under stringent quality control measures to ensure consistency with established research standards.</p>\n<h2>Key Research Focus Areas</h2>\n<ul>\n<li><strong>Antioxidant Mechanisms</strong>:\n<ul>\n<li>Investigating GLOW’s role in detoxifying free radicals and reactive oxygen species.</li>\n<li>Studying its interaction with GLOW peroxidases and GLOW transferases.</li>\n</ul>\n</li>\n<li><strong>Redox Biology</strong>:\n<ul>\n<li>Exploring GLOW&#8217;s role in maintaining cellular redox homeostasis.</li>\n<li>Analyzing its effects in conditions of oxidative stress, such as in cell culture models.</li>\n</ul>\n</li>\n<li><strong>Biochemical Assays</strong>:\n<ul>\n<li>Utilization in enzyme-linked assays, including GLOW-S-transferase activity assays.</li>\n<li>Application in spectrophotometric and fluorometric detection methods.</li>\n</ul>\n</li>\n<li><strong>Model Systems</strong>:\n<ul>\n<li>Involvement in experimental toxicology studies to assess detoxification pathways.</li>\n<li>Use in pharmacology research for drug metabolism and clearance studies.</li>\n</ul>\n</li>\n<li><strong>Protein Interaction Studies</strong>:\n<ul>\n<li>Investigating GLOW&#8217;s interactions with other biomolecules via pull-down assays or co-immunoprecipitation.</li>\n<li>Role in studying disulfide bond formation and regulation.</li>\n</ul>\n</li>\n</ul>\n<h2>Product Information</h2>\n<p><strong>Storage Conditions:</strong> Store at room temperature in a dry, cool environment. Avoid exposure to light and moisture. Do not freeze unless specifically required for stability. Ensure proper labeling and tracking for experimental traceability.</p>\n<p><strong>Safety Precautions:</strong> Use only in a well-ventilated fume hood or under controlled laboratory conditions. Wear appropriate personal protective equipment (PPE), such as gloves, goggles, and lab coat, to minimize exposure. Handle with care to prevent contamination and ensure sterility. Dispose of any waste according to institutional guidelines.</p>\n<p>For research use only. Not for human or animal consumption.</p>"
+    },
+    {
+      "id": 832,
+      "slug": "bw-h-30ml",
+      "name": "BW-eBAC 30ML",
+      "url": "https://volterasciences.com/product/bw-h-30ml/",
+      "category": "bac-water",
+      "categoryName": "Bac Water",
+      "tags": [],
+      "type": "simple",
+      "price": 25.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "BW-eBAC is a research-use-only peptide designed for laboratory and academic applications in biochemical and pharmacological studies. This high-purity compound is synthesized for research investigations requiring precise molecular characterization. For research use only .",
+      "descriptionHtml": "<p>&nbsp;</p>\n<p>&nbsp;</p>"
+    },
+    {
+      "id": 826,
+      "slug": "bpc-157-10mg-ghk-cu-50mg-tb-500",
+      "name": "GLOW 70MG",
+      "url": "https://volterasciences.com/product/bpc-157-10mg-ghk-cu-50mg-tb-500/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "simple",
+      "price": 89.99,
+      "inStock": true,
+      "variations": [],
+      "summary": "A peptide blend combining BPC-157, GHK-Cu, and TB-500 in a 70mg formulation designed for laboratory and research use. This research-use-only product contains 10mg BPC-157, 50mg GHK-CU, and 10mg TB-500 to explore potential biological interactions in controlled settings. For research use only.",
+      "descriptionHtml": "<h2>Research-Use-Only Peptides: BPC-157 10MG + GHK-CU 50MG + TB-500 10MG &amp; 70MG</h2>\n<div class=\"product-description\">\n<p>This product is designed for research purposes only and contains a combination of biologically active peptides. BPC-157, GHK-Copper, and TB-500 are non-pathogenic, naturally occurring sequences derived from biological sources. These peptides have been studied in various preclinical models for their potential effects on tissue repair, regenerative processes, and cellular functions. This combination aims to support exploration in scientific and academic settings.</p>\n<h2>Research Context</h2>\n<p>Peptides, particularly those derived from endogenous biological sources, have emerged as a promising area of study in biomedical research. These molecules are short chains of amino acids that can modulate cellular and physiological responses. Research involving peptides often focuses on understanding their biochemical interactions, mechanisms of action, and potential applications in regenerative medicine, wound healing, and other fields. The peptides presented in this product are non-toxic and are commonly used in experimental settings to study biological processes.</p>\n<h2>Research Overview</h2>\n<p>Preclinical studies have investigated the effects of peptides like BPC-157, GHK-Copper, and TB-500 in various biological systems. BPC-157 is a synthetic version of a peptide originally found in bovine colostrum and has shown potential in promoting tissue repair and reducing inflammation in animal models. GHK-Copper, a copper-containing peptide, is known for its role in extracellular matrix remodeling and wound healing. TB-500, another synthetic peptide, has been examined for its impact on cellular proliferation, migration, and extracellular matrix production. Together, these peptides may offer insights into mechanisms of tissue regeneration and repair under controlled research conditions.</p>\n<h2>Key Research Focus Areas</h2>\n<ul>\n<li><strong>Tissue Regeneration:</strong> BPC-157 and TB-500 have been studied for their roles in accelerating wound healing and repairing damaged tissues, including those in the gastrointestinal and musculoskeletal systems.</li>\n<li><strong>Extracellular Matrix Remodeling:</strong> GHK-Copper is well-documented for its involvement in extracellular matrix synthesis and remodeling, potentially influencing healing processes.</li>\n<li><strong>Biochemical Signaling:</strong> Research has explored how these peptides interact with cellular receptors and signaling pathways, contributing to processes such as inflammation modulation and cellular repair mechanisms.</li>\n<li><strong>Experimental Models:</strong> These peptides are often used in animal studies to evaluate their effects on healing, regeneration, and overall physiological functions in a controlled scientific environment.</li>\n</ul>\n<h2>Important Safety and Compliance Information</h2>\n<p>It is crucial to note that the administration of peptides in research settings requires strict adherence to ethical guidelines, safety protocols, and regulatory standards. Any research involving these compounds must be conducted by qualified personnel in accredited laboratories with appropriate safety measures. This product is intended solely for academic and scientific exploration and should not be used for therapeutic, diagnostic, or cosmetic purposes. Users are responsible for ensuring compliance with all applicable laws, regulations, and institutional policies.</p>\n<table border=\"1\" cellspacing=\"0\" cellpadding=\"5\">\n<thead>\n<tr>\n<th>Peptide</th>\n<th>Source</th>\n<th>Potential Research Applications</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>BPC-157</strong></td>\n<td>Synthetic (derived from bovine colostrum)</td>\n<td>Wound healing, tissue repair, reduction of inflammation</td>\n</tr>\n<tr>\n<td><strong>GHK-Copper</strong></td>\n<td>Synthetic (copper-containing peptide)</td>\n<td>Extracellular matrix remodeling, skin healing, tissue regeneration</td>\n</tr>\n<tr>\n<td><strong>TB-500</strong></td>\n<td>Synthetic (thymosin beta-4)</td>\n<td>Cellular proliferation, wound healing, extracellular matrix production</td>\n</tr>\n</tbody>\n</table>\n<p>For research use only. Not for human or animal consumption. Always consult with a qualified research advisor or regulatory authority before conducting any research involving these materials.</p>\n</div>"
+    },
+    {
+      "id": 822,
+      "slug": "aod-9604",
+      "name": "AOD-9604",
+      "url": "https://volterasciences.com/product/aod-9604/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "variable",
+      "price": 49.99,
+      "inStock": true,
+      "variations": [
+        {
+          "id": 1208,
+          "label": "5MG",
+          "price": 49.99,
+          "inStock": true
+        },
+        {
+          "id": 1207,
+          "label": "10MG",
+          "price": 69.99,
+          "inStock": true
+        }
+      ],
+      "summary": "AOD-9604 is a research-use-only peptide designed for laboratory and academic investigation. This compound is a small-molecule modulator with potential structural and functional applications in biological research. Always intended for use in controlled research environments. For research use only.",
+      "descriptionHtml": "<div class=\"product-description\">\n<h1>AOD-9604</h1>\n<p>AOD-9604 is a potent and selective agonist of the GPR54 receptor, originally identified through screening efforts aimed at understanding its pharmacological effects and potential research applications in neuroscientific studies. Its structure has been explored in various preclinical studies to elucidate its mechanisms of action, particularly concerning its interaction with G protein-coupled receptors (GPCRs).</p>\n<h2>Research Context</h2>\n<p>GPR54 (G protein-coupled receptor 49B) is a receptor known for its involvement in the development of the mammalian brain, particularly during neurogenesis and the maturation of neuronal circuits. Early research has suggested that GPR54 plays a role in social behavior, memory formation, and synaptic plasticity, making it a relevant target for studying fundamental neurobiological processes. AOD-9604 has been used in preclinical models to explore these functions under controlled experimental conditions.</p>\n<h2>Research Overview</h2>\n<p>AOD-9604 has been extensively characterized in vitro and in vivo to assess its receptor-binding affinity, efficacy, and downstream signaling effects. Its structure has been studied in animal models to evaluate its potential impact on receptor desensitization, receptor internalization, and subsequent physiological responses, particularly those mediated by GPCR pathways. Given its selectivity, AOD-9604 has been useful in differentiating its effects from those of non-selective agonists, facilitating a clearer understanding of GPR54-specific mechanisms.</p>\n<h2>Key Research Focus Areas</h2>\n<ul>\n<li><strong>GPCR Signaling Studies:</strong> Exploration of how AOD-9604 modulates GPR54-mediated intracellular signaling cascades, including calcium mobilization, cAMP dynamics, and phosphorylation events.</li>\n<li><strong>Neurodevelopmental Research:</strong> Investigation of its role in neurogenesis, neuronal differentiation, and the formation of synaptic connections in developing neural tissues.</li>\n<li><strong>Behavioral Pharmacology:</strong> Assessment of its effects on social interaction, memory retention, and cognitive function in animal models, particularly in contexts where GPR54 has been implicated.</li>\n<li><strong>Receptor Selectivity and Off-Target Effects:</strong> Characterization of AOD-9604’s binding affinity for GPR54 compared to other related receptors, alongside its potential for non-specific binding or secondary interactions.</li>\n</ul>\n<h2>Caution and Compliance Notice</h2>\n<p>This product is intended solely for research purposes and is not authorized for human or animal consumption. It should be handled with care, adhering to all applicable laboratory safety protocols. Users are responsible for ensuring compliance with all relevant regulatory guidelines governing research chemicals, including storage, disposal, and documentation requirements. Misuse or unauthorized distribution is strictly prohibited and may have legal consequences. Always consult with qualified professionals before conducting experiments involving AOD-9604.</p>\n</div>"
+    },
+    {
+      "id": 818,
+      "slug": "5-amino-1mq-10mg",
+      "name": "5-Amino-1MQ",
+      "url": "https://volterasciences.com/product/5-amino-1mq-10mg/",
+      "category": "lyophilized",
+      "categoryName": "Lyophilized",
+      "tags": [
+        "coa"
+      ],
+      "type": "variable",
+      "price": 52.99,
+      "inStock": true,
+      "variations": [
+        {
+          "id": 3620,
+          "label": "10MG",
+          "price": 52.99,
+          "inStock": true
+        },
+        {
+          "id": 3621,
+          "label": "50MG",
+          "price": 105.99,
+          "inStock": true
+        }
+      ],
+      "summary": "5-amino-1mq is a research-use-only peptide designed for laboratory applications. This compound demonstrates potential in targeted biological studies but is strictly not intended for human consumption or therapeutic use. For research use only.",
+      "descriptionHtml": "<h1>5-amino-1MQ (1-Methyl-6-Quinolyl) Decarboxylated Peptide</h1>\n<p><strong>5-amino-1MQ (1-methyl-6-quinolyl decarboxylated) is a modified analog of the endogenous neuromodulator 1-methyl-6-quinolylamine (1MQ).</strong> This peptide represents a synthetic derivative designed for use in biochemical, pharmacological, and biochemical research applications. It is a research-use-only compound, intended for laboratory experimentation and academic inquiry only.</p>\n<h2>Research Context</h2>\n<p>1MQ and its derivatives have garnered interest due to their potential role in synaptic modulation, particularly in the modulation of glutamate and related neurotransmitter pathways. The decarboxylated form of 1MQ, such as 5-amino-1MQ, may influence neuronal activity through interactions with monoamine oxidase (MAO) and other enzymatic systems. Researchers explore these compounds for insights into neurodegenerative processes, synaptic plasticity, and neurochemical mechanisms.</p>\n<h2>Research Overview</h2>\n<p>1MQ and its analogs have been investigated as potential tools for studying mitochondrial and neuronal health. While 5-amino-1MQ is not directly associated with known clinical applications, it serves as a synthetic probe for studying the biochemical properties of 1MQ and its analogs. Its structural modifications may impact its stability, uptake, and metabolic fate within cellular systems, making it valuable for biochemical studies.</p>\n<h2>Key Research Focus Areas</h2>\n<ul>\n<li><strong>Neurochemical Modulation:</strong> Exploration of interactions with monoamine oxidase (MAO) and potential effects on neurotransmitter metabolism, including glutamate and dopamine pathways.</li>\n<li><strong>Synthetic Analog Stability:</strong> Analysis of structural stability and metabolic processing in vitro and in vivo models to inform future research design.</li>\n<li><strong>Biochemical Characterization:</strong> Investigation of enzymatic activity, substrate affinity, and cellular localization within experimental systems.</li>\n<li><strong>Comparative Studies:</strong> Comparative analysis of 5-amino-1MQ with other 1MQ analogs to evaluate structural-activity relationships in biochemical assays.</li>\n</ul>\n<h2>Research Use Only Disclaimer</h2>\n<p>This product is intended solely for use in academic and research institutions. It is not intended for therapeutic, diagnostic, or cosmetic applications. Handling, storage, and disposal must adhere to institutional safety protocols, including proper labeling and containment measures. The compound should be used in accordance with established laboratory guidelines and regulatory compliance for research materials. <strong>Users must confirm compliance with local legal and institutional requirements before acquisition.</strong></p>\n<p>For research use only. Not for human or animal consumption.</p>"
+    }
+  ]
+}

@@ -46,7 +46,7 @@
 //         aria-expanded={open}
 //         aria-controls={`${id}-options`}
 //         onClick={() => setOpen(!open)}
-//         className={`text-primary focus-visible:ring-primary/30 flex h-11 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3 text-left text-sm font-semibold transition-all outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 ${
+//         className={`text-primary focus-visible:ring-primary/30 flex h-11 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3 text-left text-ng-data font-semibold transition-all outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 ${
 //           open ? "border-primary" : "hover:border-primary/50 border-[#E8DCEA]"
 //         }`}
 //       >
@@ -74,7 +74,7 @@
 //                 role="option"
 //                 aria-selected={active}
 //                 onClick={() => handleSelect(option)}
-//                 className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-left text-[13px] transition-colors sm:text-sm ${
+//                 className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-left text-ng-data transition-colors ${
 //                   active
 //                     ? "text-primary bg-primary-soft font-semibold"
 //                     : "text-[#29232D] hover:bg-primary-soft"
@@ -164,8 +164,8 @@ export default function CustomSelect({
         onClick={() => setOpen((previous) => !previous)}
         className={`text-primary focus-visible:ring-primary/30 flex w-full items-center justify-between border text-left font-semibold transition-all outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 ${
           compact
-            ? "gap-1 rounded-full bg-[#FAF7FB] px-3 py-1.5 text-[11px]"
-            : "h-11 gap-2 rounded-xl bg-white px-3 text-sm sm:px-4"
+            ? "gap-1 rounded-full bg-[#FAF7FB] px-3 py-1.5 text-ng-data"
+            : "h-11 gap-2 rounded-xl bg-white px-3 text-ng-data sm:px-4"
         } ${
           open ? "border-primary" : "hover:border-primary/50 border-[#E8DCEA]"
         } ${triggerClassName}`}
@@ -200,7 +200,7 @@ export default function CustomSelect({
                 role="option"
                 aria-selected={active}
                 onClick={() => handleSelect(option)}
-                className={`focus-visible:ring-primary/30 flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset ${
+                className={`focus-visible:ring-primary/30 flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-ng-data transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset ${
                   active
                     ? "text-primary bg-primary-soft font-semibold"
                     : "hover:bg-primary-soft text-[#29232D]"

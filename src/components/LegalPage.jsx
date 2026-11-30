@@ -23,7 +23,7 @@ export default function LegalPage({ title, sections }) {
           key={index}
           href={`#${getSectionId(index)}`}
           onClick={() => setMobileNavOpen(false)}
-          className="group text-charcoal/80 hover:bg-primary-soft hover:text-primary flex items-start gap-3 rounded-lg px-3 py-3 text-sm leading-relaxed transition-colors duration-300"
+          className="group text-charcoal/80 hover:bg-primary-soft hover:text-primary flex items-start gap-3 rounded-lg px-3 py-3 text-ng-body leading-relaxed transition-colors duration-300"
         >
           <span className="text-secondary-dark shrink-0 font-bold">
             {String(index + 1).padStart(2, "0")}
@@ -37,11 +37,11 @@ export default function LegalPage({ title, sections }) {
 
   return (
     <main className="bg-surface min-h-screen">
-      <header className="border-border from-primary-soft to-primary-soft border-b bg-linear-to-r via-white px-4 pt-28 pb-10 sm:px-6 sm:pt-32 lg:px-8 lg:pt-36 lg:pb-12">
-        <div className="mx-auto max-w-7xl">
+      <header className="border-border page-hero-background border-b pt-28 pb-10 sm:pt-32 lg:pt-36 lg:pb-12">
+        <div className="page-shell">
           <nav
             aria-label="Breadcrumb"
-            className="text-muted mb-5 flex flex-wrap items-center gap-2 text-sm"
+            className="text-muted mb-5 flex flex-wrap items-center gap-2 text-ng-data"
           >
             <Link href="/" className="hover:text-primary transition-colors">
               Home
@@ -54,21 +54,11 @@ export default function LegalPage({ title, sections }) {
             </span>
           </nav>
 
-          <p className="text-secondary-dark mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.15em] uppercase">
-            <span className="bg-secondary size-1.5 rounded-full" />
-            Policies & Information
-          </p>
-
           <h1 className="font-heading text-primary text-[clamp(28px,5vw,48px)] leading-tight tracking-tight">
             {title}
           </h1>
 
-          <div
-            aria-hidden="true"
-            className="from-secondary-dark via-accent-light to-secondary-dark my-4 h-[3px] w-24 rounded-full bg-linear-to-r"
-          />
-
-          <p className="text-muted max-w-2xl text-[15px] leading-relaxed sm:text-base">
+          <p className="mt-4 text-muted max-w-2xl text-ng-body leading-relaxed sm:text-base">
             Important information about our policies, research products, and
             customer guidelines.
           </p>
@@ -101,7 +91,7 @@ export default function LegalPage({ title, sections }) {
               aria-controls="mobile-policy-navigation"
               className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left"
             >
-              <span className="text-primary flex items-center gap-3 font-sans text-sm font-bold">
+              <span className="text-primary flex items-center gap-3 font-sans text-ng-data font-bold">
                 <FileText size={19} className="text-secondary-dark" />
                 Jump to Section
               </span>
@@ -130,14 +120,14 @@ export default function LegalPage({ title, sections }) {
               Need Assistance?
             </h3>
 
-            <p className="text-muted mt-2 text-sm leading-relaxed">
+            <p className="text-muted mt-2 text-ng-body leading-relaxed">
               Have questions about our policies? Our support team is here to
               help.
             </p>
 
             <Link
               href="/contact"
-              className="group text-primary hover:text-secondary-dark mt-4 inline-flex items-center gap-2 text-sm font-semibold transition-colors"
+              className="group text-primary hover:text-secondary-dark mt-4 inline-flex items-center gap-2 text-ng-data font-semibold transition-colors"
             >
               Contact Support
               <ArrowUpRight
@@ -157,7 +147,7 @@ export default function LegalPage({ title, sections }) {
               className="border-border scroll-mt-32 border-b py-7 last:border-b-0 sm:py-9"
             >
               <div className="mb-5 flex items-center gap-3 sm:gap-4">
-                <span className="border-secondary/25 bg-primary-soft font-heading text-primary flex size-9 shrink-0 items-center justify-center rounded-lg border text-sm sm:size-10">
+                <span className="border-secondary/25 bg-primary-soft font-heading text-primary flex size-9 shrink-0 items-center justify-center rounded-lg border text-ng-data sm:size-10">
                   {String(index + 1).padStart(2, "0")}
                 </span>
 
@@ -173,7 +163,7 @@ export default function LegalPage({ title, sections }) {
                 {section.paragraphs?.map((paragraph, index) => (
                   <p
                     key={index}
-                    className="text-charcoal/80 font-sans text-[15px] leading-[1.9] sm:text-base"
+                    className="text-charcoal/80 font-sans text-ng-body leading-[1.9] sm:text-base"
                   >
                     {paragraph}
                   </p>
@@ -184,7 +174,7 @@ export default function LegalPage({ title, sections }) {
                     {section.items.map((item, index) => (
                       <li
                         key={index}
-                        className="text-charcoal/80 flex items-start gap-3 font-sans text-[15px] leading-[1.8] sm:text-base"
+                        className="text-charcoal/80 flex items-start gap-3 font-sans text-ng-body leading-[1.8] sm:text-base"
                       >
                         <span
                           aria-hidden="true"
@@ -207,7 +197,7 @@ export default function LegalPage({ title, sections }) {
               Still Have Questions?
             </h2>
 
-            <p className="mt-2 text-sm leading-relaxed text-white/85">
+            <p className="mt-2 text-ng-body leading-relaxed text-white/85">
               Contact our team for assistance with our policies and customer
               guidelines.
             </p>

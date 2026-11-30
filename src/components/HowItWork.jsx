@@ -59,8 +59,8 @@ function StepCard({ step, index, activeStep }) {
   const reached = index <= activeStep;
 
   return (
-    <li className="relative flex min-w-0 items-start gap-4 lg:flex-col lg:gap-5">
-      <div className="relative z-10 flex size-[50px] shrink-0 items-center justify-center">
+    <li className="relative flex min-w-0 items-start gap-3 sm:gap-4 lg:flex-col lg:gap-5">
+      <div className="relative z-10 flex size-10 sm:size-[50px] shrink-0 items-center justify-center">
         {active && (
           <>
             <span
@@ -76,7 +76,7 @@ function StepCard({ step, index, activeStep }) {
         )}
 
         <span
-          className={`relative flex size-[50px] items-center justify-center rounded-full border transition-all duration-500 ${
+          className={`relative flex size-10 sm:size-[50px] items-center justify-center rounded-full border transition-all duration-500 ${
             reached
               ? "border-primary-light/30 from-accent to-primary ring-primary-light/10 bg-linear-to-br text-white shadow-[0_5px_18px_rgba(1,17,59,0.3)] ring-4"
               : "border-border text-primary/40 bg-white"
@@ -87,7 +87,7 @@ function StepCard({ step, index, activeStep }) {
       </div>
 
       <article
-        className={`relative flex min-h-[125px] w-full min-w-0 flex-1 flex-col rounded-[18px] border p-4 transition-all duration-500 sm:p-5 ${
+        className={`relative grid w-full min-w-0 flex-1 grid-cols-[auto_1fr] items-center gap-x-2 sm:flex sm:min-h-[125px] sm:flex-col sm:items-stretch rounded-[18px] border p-3 transition-all duration-500 sm:p-5 ${
           active
             ? "border-secondary bg-white shadow-[0_12px_30px_rgba(1,17,59,0.12)] lg:-translate-y-1"
             : completed
@@ -111,7 +111,7 @@ function StepCard({ step, index, activeStep }) {
         </span>
 
         <span
-          className={`mt-2 w-fit rounded-full border px-2.5 py-1 font-sans text-[10px] leading-none font-semibold transition-colors duration-500 ${
+          className={`w-fit sm:mt-2 rounded-full border px-2.5 py-1 font-sans text-[10px] leading-none font-semibold transition-colors duration-500 ${
             active
               ? "border-secondary/30 bg-secondary/10 text-secondary-dark"
               : reached
@@ -122,11 +122,11 @@ function StepCard({ step, index, activeStep }) {
           {step.label}
         </span>
 
-        <h3 className="text-primary mt-3 font-sans text-[15px] leading-[1.35] font-extrabold sm:text-[16px]">
+        <h3 className="text-primary col-span-2 mt-1.5 sm:mt-3 font-sans text-[15px] leading-[1.35] font-extrabold sm:text-[16px]">
           {step.title}
         </h3>
 
-        <p className="text-muted mt-1.5 font-sans text-[12px] leading-[1.6]">
+        <p className="text-muted col-span-2 mt-1 sm:mt-1.5 font-sans text-[12px] leading-[1.6]">
           {step.description}
         </p>
       </article>
@@ -211,7 +211,7 @@ export default function HowItWork() {
       />
 
       <div className="relative mx-auto max-w-7xl">
-        <header className="mx-auto mb-10 max-w-[700px] text-center lg:mb-14">
+        <header className="mx-auto mb-5 md:mb-8 max-w-[700px] text-center">
           <h2 id="how-it-works-heading" className="section-heading">
             From Order to <span className="text-secondary">Delivery.</span>
           </h2>
@@ -238,17 +238,17 @@ export default function HowItWork() {
               }}
             >
               {activeStep > 0 && (
-                <span className="bg-secondary absolute top-1/2 right-0 size-3 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_10px_rgba(214,166,79,0.6)]" />
+                <span className="bg-secondary absolute top-1/2 right-0 size-3 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_10px_rgba(43,76,116,0.4)]" />
               )}
             </div>
           </div>
 
           <div
             aria-hidden="true"
-            className="bg-primary/10 absolute top-[25px] bottom-20 left-[24px] w-[2px] rounded-full lg:hidden"
+            className="bg-primary/10 absolute top-[25px] bottom-20 left-[19px] sm:left-[24px] w-[2px] rounded-full lg:hidden"
           />
 
-          <ol className="relative grid grid-cols-1 gap-4 lg:grid-cols-5 lg:gap-4 xl:gap-5">
+          <ol className="relative grid grid-cols-1 gap-2.5 sm:gap-[15px] lg:grid-cols-5">
             {steps.map((step, index) => (
               <StepCard
                 key={step.number}

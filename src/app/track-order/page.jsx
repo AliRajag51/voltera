@@ -135,7 +135,7 @@ function TrackingPhone({ phase, order }) {
             </Link>
 
             <div className="mt-3 flex items-center justify-between gap-3">
-              <p className="text-charcoal font-sans text-xs font-semibold">
+              <p className="text-charcoal font-sans text-ng-data font-semibold">
                 Your Order. Every Step.
               </p>
 
@@ -160,7 +160,7 @@ function TrackingPhone({ phase, order }) {
                   )}
                 </span>
 
-                <p className="mt-4 font-sans text-[10px] font-bold tracking-[0.16em] text-[var(--navy-soft)] uppercase">
+                <p className="mt-4 font-sans text-ng-label font-bold tracking-[0.16em] text-[var(--navy-soft)] uppercase">
                   Order Tracking
                 </p>
 
@@ -168,7 +168,7 @@ function TrackingPhone({ phase, order }) {
                   {state?.title}
                 </h3>
 
-                <p className="text-muted mt-3 max-w-[300px] font-sans text-[14px] leading-6">
+                <p className="text-muted mt-3 max-w-[300px] font-sans text-ng-body leading-6">
                   {state?.description}
                 </p>
 
@@ -180,11 +180,11 @@ function TrackingPhone({ phase, order }) {
                           key={label}
                           className="flex items-center gap-3 py-3 text-left"
                         >
-                          <span className="border-primary/20 text-primary flex size-6 shrink-0 items-center justify-center rounded-full border bg-white font-sans text-[10px] font-semibold">
+                          <span className="border-primary/20 text-primary flex size-6 shrink-0 items-center justify-center rounded-full border bg-white font-sans text-ng-data font-semibold">
                             {index + 1}
                           </span>
 
-                          <span className="text-charcoal/80 font-sans text-[12px] font-medium">
+                          <span className="text-charcoal/80 font-sans text-ng-data font-medium">
                             {label}
                           </span>
                         </div>
@@ -197,7 +197,7 @@ function TrackingPhone({ phase, order }) {
               order && (
                 <div className="max-h-[570px] overflow-y-auto px-5 py-6">
                   <div className="text-center">
-                    <span className="border-secondary/30 bg-secondary/10 text-secondary-dark inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold">
+                    <span className="border-secondary/30 bg-secondary/10 text-secondary-dark inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-ng-data font-bold">
                       <span className="bg-secondary size-2 rounded-full" />
                       Shipment Status
                     </span>
@@ -206,12 +206,12 @@ function TrackingPhone({ phase, order }) {
                       {STEPS[currentStep]?.label}
                     </h3>
 
-                    <p className="text-muted mt-2 text-sm">Order #{order.id}</p>
+                    <p className="text-muted mt-2 text-ng-body">Order #{order.id}</p>
                   </div>
 
                   <div className="border-border bg-primary-soft/60 mt-6 rounded-2xl border p-4">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-primary text-sm font-semibold">
+                      <span className="text-primary text-ng-data font-semibold">
                         Shipment Progress
                       </span>
 
@@ -240,9 +240,9 @@ function TrackingPhone({ phase, order }) {
                         ["Delivery", order.eta],
                       ].map(([label, value]) => (
                         <div key={label}>
-                          <p className="text-muted text-xs">{label}</p>
+                          <p className="text-muted text-ng-data">{label}</p>
 
-                          <p className="text-primary mt-1 text-sm font-semibold">
+                          <p className="text-primary mt-1 text-ng-body font-semibold">
                             {value}
                           </p>
                         </div>
@@ -291,18 +291,18 @@ function TrackingPhone({ phase, order }) {
 
                           <div className="min-w-0 flex-1 pt-1 pb-5">
                             <div className="flex flex-wrap items-center gap-2">
-                              <p className="text-primary text-sm font-bold">
+                              <p className="text-primary text-ng-body font-bold">
                                 {step.label}
                               </p>
 
                               {current && (
-                                <span className="bg-secondary/15 text-secondary-dark rounded-full px-2 py-0.5 text-xs font-semibold">
+                                <span className="bg-secondary/15 text-secondary-dark rounded-full px-2 py-0.5 text-ng-data font-semibold">
                                   {last ? "Completed" : "Current"}
                                 </span>
                               )}
                             </div>
 
-                            <p className="text-muted mt-1 text-xs leading-relaxed">
+                            <p className="text-muted mt-1 text-ng-data leading-relaxed">
                               {step.description}
                             </p>
                           </div>
@@ -312,7 +312,7 @@ function TrackingPhone({ phase, order }) {
                   </ol>
 
                   <div className="border-border bg-surface mt-4 rounded-xl border p-4">
-                    <h4 className="text-primary mb-3 flex items-center gap-2 text-sm font-bold">
+                    <h4 className="text-primary mb-3 flex items-center gap-2 text-ng-data font-bold">
                       <Package size={18} className="text-secondary-dark" />
                       Order Items
                     </h4>
@@ -320,18 +320,18 @@ function TrackingPhone({ phase, order }) {
                     {order.items.map((item) => (
                       <div
                         key={item.name}
-                        className="border-border flex items-center justify-between gap-3 border-t py-2 text-sm"
+                        className="border-border flex items-center justify-between gap-3 border-t py-2 text-ng-data"
                       >
                         <span className="text-charcoal">{item.name}</span>
 
                         <span className="text-primary font-semibold">
-                          ×{item.qty}
+                          Ã—{item.qty}
                         </span>
                       </div>
                     ))}
                   </div>
 
-                  <p className="text-muted mt-4 text-center text-xs leading-relaxed">
+                  <p className="text-muted mt-4 text-center text-ng-data leading-relaxed">
                     Demonstration tracking only. Not live carrier information.
                   </p>
                 </div>
@@ -392,7 +392,7 @@ export default function OrderTracker() {
 
   return (
     <main className="bg-surface min-h-screen">
-      <section className="via-primary-soft/60 relative isolate overflow-hidden bg-linear-to-br from-white to-white px-4 pt-28 pb-12 sm:px-6 sm:pt-32 lg:px-8 lg:pt-36 lg:pb-16">
+      <section className="page-hero-background relative isolate overflow-hidden pt-28 pb-12 sm:pt-32 lg:pt-36 lg:pb-16">
         <div
           aria-hidden="true"
           className="bg-primary-light/10 pointer-events-none absolute -top-40 -right-40 -z-10 size-[500px] rounded-full blur-[100px]"
@@ -403,21 +403,20 @@ export default function OrderTracker() {
           className="bg-secondary/10 pointer-events-none absolute -bottom-40 -left-40 -z-10 size-[500px] rounded-full blur-[100px]"
         />
 
-        <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="page-shell grid items-start gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16">
           <div className="min-w-0">
             <header>
-              <span className="border-secondary/30 bg-secondary/10 text-secondary-dark mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold tracking-wider uppercase">
-                <Truck size={16} strokeWidth={1.8} />
-                Shipment Tracking
-              </span>
+            <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-ng-data text-muted">
+              <Link href="/" className="hover:text-primary">Home</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page" className="font-semibold text-primary">Track Order</span>
+            </nav>
 
-              <h1 className="section-heading">
+            <h1 className="section-heading">
                 Track Your <span className="text-secondary">Order.</span>
               </h1>
 
-              <div className="from-secondary-dark via-accent-light to-secondary-dark my-5 h-[3px] w-24 rounded-full bg-linear-to-r" />
-
-              <p className="text-muted max-w-xl text-base leading-8">
+              <p className="mt-4 text-muted max-w-xl text-base leading-8">
                 Stay informed throughout your shipment journey. Enter your order
                 number and billing email to view your order details.
               </p>
@@ -436,7 +435,7 @@ export default function OrderTracker() {
                     Find Your Order
                   </h2>
 
-                  <p className="text-muted mt-1 text-sm">
+                  <p className="text-muted mt-1 text-ng-body">
                     Enter the details used at checkout.
                   </p>
                 </div>
@@ -447,7 +446,7 @@ export default function OrderTracker() {
                   <div>
                     <label
                       htmlFor="order-number"
-                      className="text-primary mb-2 block text-sm font-semibold"
+                      className="text-primary mb-2 block text-ng-data font-semibold"
                     >
                       Order Number
                     </label>
@@ -474,7 +473,7 @@ export default function OrderTracker() {
                   <div>
                     <label
                       htmlFor="billing-email"
-                      className="text-primary mb-2 block text-sm font-semibold"
+                      className="text-primary mb-2 block text-ng-data font-semibold"
                     >
                       Billing Email
                     </label>
@@ -520,7 +519,7 @@ export default function OrderTracker() {
                 {phase === "missing" && (
                   <p
                     role="alert"
-                    className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-relaxed text-red-600"
+                    className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-ng-body leading-relaxed text-red-600"
                   >
                     No matching demo order was found. Please check your order
                     number and email address.
@@ -533,7 +532,7 @@ export default function OrderTracker() {
                     className="text-secondary-dark mt-0.5 shrink-0"
                   />
 
-                  <p className="text-muted text-sm leading-relaxed">
+                  <p className="text-muted text-ng-body leading-relaxed">
                     Your details are used for this lookup and are not saved on
                     this page.
                   </p>
@@ -541,7 +540,7 @@ export default function OrderTracker() {
               </form>
             </div>
 
-            <p className="text-muted mt-5 text-sm leading-6">
+            <p className="text-muted mt-5 text-ng-body leading-6">
               Demo tracking: Try{" "}
               <strong className="text-primary">ORD-1042</strong> with{" "}
               <strong className="text-primary">demo@yourshop.com</strong>.

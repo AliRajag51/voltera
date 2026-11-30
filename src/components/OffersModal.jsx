@@ -75,7 +75,7 @@ export default function OffersModal({ onClose }) {
           </h2>
           <time
             dateTime={new Date(SALE_ENDS).toISOString()}
-            className="text-primary/80 mt-2 block text-sm"
+            className="text-primary/80 mt-2 block text-ng-data"
           >
             Ends Nov 30 · 11:59 PM PST
           </time>
@@ -86,7 +86,7 @@ export default function OffersModal({ onClose }) {
             {offers.map(({ term, text }) => (
               <div key={term} className="py-3 first:pt-0">
                 <dt className="font-heading text-base font-semibold">{term}</dt>
-                <dd className="text-primary/85 mt-1 text-sm leading-relaxed">
+                <dd className="text-primary/85 mt-1 text-ng-body leading-relaxed">
                   {text}
                 </dd>
               </div>
@@ -96,13 +96,13 @@ export default function OffersModal({ onClose }) {
           <Link
             href="/shop"
             onClick={closeDialog}
-            className="navy-cta mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-bold text-white transition-colors"
+            className="navy-cta mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-ng-data font-bold text-white transition-colors"
           >
             Shop the sale
             <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
 
-          <p className="text-primary/75 mt-4 text-xs">
+          <p className="text-primary/75 mt-4 text-ng-data">
             For laboratory research use only.
           </p>
         </div>

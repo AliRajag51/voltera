@@ -7,7 +7,7 @@ import ResearcherGate from "@/components/ResearcherGate";
 
 import "@/styles/globals.css";
 
-import { DM_Sans, Poppins } from "next/font/google";
+import localFont from "next/font/local";
 const SITE_URL = "https://voltera-iota.vercel.app";
 const OG_IMAGE = `${SITE_URL}/brand/og-image-v3.png`;
 
@@ -84,16 +84,21 @@ export const metadata = {
     icon: "/favicon.ico",
   },
 };
-const headingFont = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const headingFont = localFont({
+  src: [
+    { path: "./fonts/poppins-400.woff2", weight: "400" },
+    { path: "./fonts/poppins-500.woff2", weight: "500" },
+    { path: "./fonts/poppins-600.woff2", weight: "600" },
+    { path: "./fonts/poppins-700.woff2", weight: "700" },
+    { path: "./fonts/poppins-800.woff2", weight: "800" },
+  ],
   variable: "--font-poppins",
   display: "swap",
 });
 
-const bodyFont = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const bodyFont = localFont({
+  src: "./fonts/dm-sans.woff2",
+  weight: "100 1000",
   variable: "--font-dm-sans",
   display: "swap",
 });

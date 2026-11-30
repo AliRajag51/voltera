@@ -23,12 +23,12 @@ function EmptyCart() {
           <ShoppingBag size={42} strokeWidth={1.4} />
         </span>
 
-        <span className="border-accent-light from-accent-light to-secondary-dark text-primary-dark absolute -top-2 -right-2 flex size-9 items-center justify-center rounded-full border bg-linear-to-br shadow-md">
+        <span className="border-white bg-white text-primary absolute -top-2 -right-2 flex size-9 items-center justify-center rounded-full border bg-linear-to-br shadow-md">
           <Sparkles size={18} />
         </span>
       </div>
 
-      <p className="text-secondary-dark mb-3 text-xs font-bold tracking-widest uppercase">
+      <p className="text-secondary-dark mb-3 text-ng-label font-bold tracking-widest uppercase">
         Your Research Collection Awaits
       </p>
 
@@ -68,7 +68,7 @@ export default function CartPageClient() {
 
   return (
     <main className="bg-surface min-h-screen">
-      <header className="border-secondary/40 from-primary via-primary-light to-primary relative isolate overflow-hidden border-b bg-linear-to-r px-4 pt-28 pb-8 sm:px-6 sm:pt-32 lg:px-8 lg:pt-36 lg:pb-10">
+      <header className="border-secondary/40 page-hero-background relative isolate overflow-hidden border-b pt-28 pb-8 sm:pt-32 lg:pt-36 lg:pb-10">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -77,7 +77,7 @@ export default function CartPageClient() {
 
           <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0px,transparent_148px,rgba(239,210,141,0.30)_148px,rgba(239,210,141,0.30)_150px)]" />
 
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_center,rgba(10,34,80,0.9),transparent_75%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_center,rgba(255,255,255,0.85),transparent_75%)]" />
 
           <div className="border-secondary/30 absolute -right-28 -bottom-48 size-[450px] rounded-full border" />
 
@@ -87,18 +87,18 @@ export default function CartPageClient() {
 
           <ShoppingBag
             strokeWidth={0.6}
-            className="text-accent-light/10 absolute -right-10 -bottom-20 size-72 rotate-[-15deg] sm:right-12 sm:size-96"
+            className="text-[var(--gold-deep)]/10 absolute -right-10 -bottom-20 size-72 rotate-[-15deg] sm:right-12 sm:size-96"
           />
         </div>
 
-        <div className="relative mx-auto max-w-7xl">
+        <div className="page-shell relative">
           <nav
             aria-label="Breadcrumb"
-            className="mb-5 flex items-center gap-2 text-sm text-white/85"
+            className="mb-5 flex items-center gap-2 text-ng-data text-muted"
           >
             <Link
               href="/"
-              className="hover:text-accent-light transition-colors duration-300"
+              className="hover:text-[var(--gold-deep)] transition-colors duration-300"
             >
               Home
             </Link>
@@ -106,12 +106,12 @@ export default function CartPageClient() {
             <ChevronRight
               size={15}
               aria-hidden="true"
-              className="text-accent-light/80"
+              className="text-[var(--gold-deep)]/80"
             />
 
             <span
               aria-current="page"
-              className="text-accent-light font-semibold"
+              className="text-[var(--gold-deep)] font-semibold"
             >
               Shopping Cart
             </span>
@@ -119,27 +119,14 @@ export default function CartPageClient() {
 
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
-              <p className="text-accent-light mb-3 flex items-center gap-3 font-sans text-xs font-bold tracking-[0.15em] uppercase">
-                <span
-                  aria-hidden="true"
-                  className="from-secondary-dark via-accent-light to-secondary h-[2px] w-8 rounded-full bg-linear-to-r"
-                />
-                Voltera Sciences
-              </p>
-
-              <h1 className="font-heading text-[clamp(32px,5vw,48px)] leading-[1.15] tracking-tight text-white">
+              <h1 className="font-heading text-[clamp(32px,5vw,48px)] leading-[1.15] tracking-tight text-primary">
                 Shopping Cart
-                <span className="text-accent-light">.</span>
+                <span className="text-[var(--gold-deep)]">.</span>
               </h1>
-
-              <div
-                aria-hidden="true"
-                className="from-secondary-dark via-accent-light to-secondary-dark my-5 h-[3px] w-24 rounded-full bg-linear-to-r"
-              />
 
               <p
                 aria-live="polite"
-                className="font-sans text-base leading-[1.8] text-white/95 sm:text-[17px]"
+                className="mt-4 font-sans text-base leading-[1.8] text-muted sm:text-[17px]"
               >
                 {!hydrated
                   ? "Loading your cart..."
@@ -153,11 +140,11 @@ export default function CartPageClient() {
 
             <Link
               href="/shop"
-              className="group border-accent-light/50 hover:border-accent-light hover:bg-accent-light hover:text-primary-dark inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 rounded-full border bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300"
+              className="group border-accent-light/50 hover:border-accent-light hover:bg-accent-light hover:text-primary-dark inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 rounded-full border bg-white/10 px-5 text-ng-data font-semibold text-primary backdrop-blur-sm transition-all duration-300"
             >
               <ArrowLeft
                 size={17}
-                className="text-accent-light group-hover:text-primary-dark transition-all duration-300 group-hover:-translate-x-1"
+                className="text-[var(--gold-deep)] group-hover:text-primary-dark transition-all duration-300 group-hover:-translate-x-1"
               />
               Continue Shopping
             </Link>
@@ -185,7 +172,7 @@ export default function CartPageClient() {
                 <button
                   type="button"
                   onClick={clearCart}
-                  className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-100"
+                  className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-ng-data font-semibold text-red-600 transition-colors hover:bg-red-100"
                 >
                   <Trash2 size={16} />
                   Clear Cart
@@ -233,7 +220,7 @@ export default function CartPageClient() {
                       Order Summary
                     </h2>
 
-                    <p className="mt-1 text-sm text-white/85">
+                    <p className="mt-1 text-ng-body text-white/85">
                       Review products before payment
                     </p>
                   </div>
@@ -254,12 +241,12 @@ export default function CartPageClient() {
 
                   {bundleSavings > 0 && (
                     <div className="border-secondary/25 bg-secondary/10 flex items-center justify-between gap-3 rounded-xl border px-3 py-3">
-                      <dt className="text-secondary-dark flex items-center gap-2 text-sm font-semibold">
+                      <dt className="text-secondary-dark flex items-center gap-2 text-ng-data font-semibold">
                         <Sparkles size={17} />
                         Bundle Savings
                       </dt>
 
-                      <dd className="text-secondary-dark text-sm font-bold">
+                      <dd className="text-secondary-dark text-ng-body font-bold">
                         -{formatCartMoney(bundleSavings)}
                       </dd>
                     </div>
@@ -270,9 +257,9 @@ export default function CartPageClient() {
                       key={label}
                       className="flex items-start justify-between gap-4"
                     >
-                      <dt className="text-muted text-[15px]">{label}</dt>
+                      <dt className="text-muted text-ng-body">{label}</dt>
 
-                      <dd className="text-muted text-right text-sm">
+                      <dd className="text-muted text-right text-ng-body">
                         Calculated at checkout
                       </dd>
                     </div>
@@ -300,7 +287,7 @@ export default function CartPageClient() {
                   <ArrowUpRight size={19} />
                 </Link>
 
-                <p className="text-muted flex items-center justify-center gap-2 text-center text-xs font-medium sm:text-sm">
+                <p className="text-muted flex items-center justify-center gap-2 text-center text-ng-data font-medium">
                   <LockKeyhole
                     size={15}
                     className="text-secondary-dark shrink-0"
@@ -312,7 +299,7 @@ export default function CartPageClient() {
 
             <Link
               href="/shop"
-              className="group text-primary hover:text-secondary-dark mt-5 flex items-center justify-center gap-2 text-sm font-semibold transition-colors"
+              className="group text-primary hover:text-secondary-dark mt-5 flex items-center justify-center gap-2 text-ng-data font-semibold transition-colors"
             >
               <ArrowLeft
                 size={17}

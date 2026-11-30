@@ -5,6 +5,8 @@ export const metadata = {
   description:
     "Explore batch-specific Certificates of Analysis, laboratory testing documentation, and analytical results for Voltera Sciences research compounds.",
 };
-export default function CoAPage() {
-  return <CoALibrary />;
+export default async function CoAPage({ searchParams }) {
+  const { q } = await searchParams;
+  const query = typeof q === "string" ? q.trim() : "";
+  return <CoALibrary key={query} initialQuery={query} />;
 }

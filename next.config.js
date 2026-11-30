@@ -3,6 +3,7 @@
  * This is especially useful for Docker builds.
  */
 import "./src/env.js";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 
 /** @type {import("next").NextConfig} */
 const config = {
@@ -17,4 +18,7 @@ const config = {
   },
 };
 
-export default config;
+export default (phase) => ({
+  ...config,
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
+});

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -147,60 +148,18 @@ const steps = [
   },
 ];
 
-function SectionHeading({ eyebrow, title, highlight, description, dark }) {
+function SectionHeading({ title, highlight, description }) {
   return (
-    <div className="mx-auto max-w-3xl text-center">
-      <p
-        className={`mb-4 flex items-center justify-center gap-3 text-xs font-bold tracking-[0.15em] uppercase ${
-          dark ? "text-accent-light" : "text-secondary-dark"
-        }`}
-      >
-        <span className="bg-secondary h-px w-8" />
-        {eyebrow}
-        <span className="bg-secondary h-px w-8" />
-      </p>
-
-      <h2 className={`section-heading ${dark ? "text-white!" : ""}`}>
+    <div className="mx-auto mb-6 max-w-[720px] text-center md:mb-8">
+      <h2 className="font-heading text-primary text-[clamp(24px,2.6vw,36px)] leading-[1.12] font-semibold tracking-[-0.025em]">
         {title}{" "}
-        <span className={dark ? "text-accent-light" : "text-secondary-dark"}>
-          {highlight}
-        </span>
+        <span className="hero-gradient-text inline">{highlight}</span>
       </h2>
 
-      <p
-        className={`mt-5 font-sans text-base leading-[1.85] sm:text-[17px] ${
-          dark ? "text-white/90" : "text-charcoal/75"
-        }`}
-      >
-        {description}
-      </p>
-    </div>
-  );
-}
-
-function GoldenPattern({ icon: Icon }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-    >
-      <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0px,transparent_48px,rgba(214,166,79,0.22)_48px,rgba(214,166,79,0.22)_49px)]" />
-
-      <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0px,transparent_148px,rgba(239,210,141,0.30)_148px,rgba(239,210,141,0.30)_150px)]" />
-
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_center,rgba(10,34,80,0.9),transparent_75%)]" />
-
-      <div className="border-secondary/30 absolute -right-28 -bottom-48 size-[450px] rounded-full border" />
-
-      <div className="border-accent-light/25 absolute -right-12 -bottom-48 size-[380px] rounded-full border" />
-
-      <div className="border-secondary/20 absolute -right-44 -bottom-52 size-[550px] rounded-full border" />
-
-      {Icon && (
-        <Icon
-          strokeWidth={0.6}
-          className="text-accent-light/10 absolute -right-10 -bottom-20 size-80 rotate-[-15deg] sm:right-12 sm:size-[450px]"
-        />
+      {description && (
+        <p className="text-muted text-ng-body mx-auto mt-2.5 max-w-[52ch]">
+          {description}
+        </p>
       )}
     </div>
   );
@@ -219,37 +178,38 @@ function PartnerHero() {
     }).format(value);
 
   return (
-    <header className="border-border relative isolate overflow-hidden border-b bg-white px-4 pt-32 pb-12 sm:px-6 sm:pt-36 sm:pb-16 lg:px-8 lg:pt-44 lg:pb-20">
+    <header className="relative isolate overflow-hidden border-b border-border page-hero-background pt-24 pb-6 text-primary lg:pt-28 lg:pb-8">
       <Handshake
         aria-hidden="true"
         strokeWidth={0.6}
-        className="text-primary/[0.035] pointer-events-none absolute -right-12 -bottom-24 -z-10 size-96 rotate-[-15deg]"
+        className="text-[var(--navy)]/[0.06] pointer-events-none absolute -right-12 -bottom-24 -z-10 size-96 rotate-[-15deg]"
       />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+      <div className="page-shell relative grid items-center gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:gap-10">
         <div className="min-w-0">
-          <p className="text-primary mb-5 flex items-center gap-3 text-xs font-bold tracking-[0.15em] uppercase sm:text-sm">
-            <span className="bg-primary h-[2px] w-8 shrink-0 rounded-full" />
-            Voltera Sciences Partner Network
-          </p>
+          <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-2 text-ng-data text-muted">
+            <Link href="/" className="hover:text-primary">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" className="font-semibold text-primary">Partner Program</span>
+          </nav>
 
-          <h1 className="section-heading">
+          <h1 className="font-heading text-[clamp(1.75rem,3.3vw,2.75rem)] leading-[1.1] font-semibold tracking-tight text-primary">
             Build influence.
-            <span className="mt-2 block">Earn with Voltera Sciences.</span>
+            <span className="hero-gradient-text block">Earn with Voltera Sciences.</span>
           </h1>
 
-          <p className="text-charcoal/80 mt-6 max-w-xl font-sans text-base leading-[1.85] sm:text-[18px]">
+          <p className="mt-3 max-w-xl text-ng-body leading-relaxed text-muted">
             Partner with a research-focused brand built around quality,
             precision, and trust. Share Voltera Sciences with your audience and
             earn commission from approved referral sales.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
             <a
               href={links.register}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary h-12 gap-2 px-6 text-sm"
+              className="hero-btn hero-btn-navy inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-bold sm:h-12 sm:px-7"
             >
               Register
               <ArrowUpRight size={18} />
@@ -259,7 +219,7 @@ function PartnerHero() {
               href={links.login}
               target="_blank"
               rel="noopener noreferrer"
-              className="border-primary/20 text-primary hover:border-primary hover:bg-primary-soft inline-flex h-12 items-center justify-center gap-2 rounded-full border bg-white px-6 text-sm font-semibold transition-all duration-300"
+              className="hero-btn hero-btn-outline inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-bold sm:h-12 sm:px-7"
             >
               Login
               <LogIn size={17} />
@@ -269,7 +229,7 @@ function PartnerHero() {
               href={links.dashboard}
               target="_blank"
               rel="noopener noreferrer"
-              className="group hover:text-primary-dark inline-flex h-12 items-center gap-2 px-2 text-sm font-semibold text-[var(--navy-soft)] transition-colors"
+              className="group text-primary inline-flex h-11 items-center gap-2 rounded px-2 text-[15px] font-semibold sm:h-12 transition-colors hover:text-[var(--navy-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--navy)]"
             >
               Affiliate Dashboard
               <ArrowUpRight
@@ -279,7 +239,7 @@ function PartnerHero() {
             </a>
           </div>
 
-          <ul className="border-border mt-8 flex flex-wrap gap-x-5 gap-y-3 border-t pt-6">
+          <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-border pt-3">
             {[
               "Simple application",
               "Private approval",
@@ -287,9 +247,9 @@ function PartnerHero() {
             ].map((item) => (
               <li
                 key={item}
-                className="text-charcoal/80 flex items-center gap-2 text-sm font-medium"
+                className="flex items-center gap-1.5 text-ng-data font-medium text-muted"
               >
-                <CheckCircle2 size={17} className="shrink-0 text-[var(--navy-soft)]" />
+                <CheckCircle2 size={17} className="shrink-0 text-[#3a8fd0]" />
                 {item}
               </li>
             ))}
@@ -298,58 +258,58 @@ function PartnerHero() {
 
         <aside
           aria-labelledby="program-overview"
-          className="border-primary/15 relative overflow-hidden rounded-[24px] border bg-white p-5 shadow-[0_12px_50px_rgba(1,17,59,0.08)] sm:p-7"
+          className="relative overflow-hidden rounded-[20px] border border-border bg-white p-4 shadow-sm sm:p-5"
         >
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-[4px] bg-[var(--navy-soft)]"
+            className="absolute inset-x-0 top-0 h-[3px] bg-linear-to-r from-[#3a8fd0] via-[var(--navy-soft)] to-[var(--navy)]"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2
               id="program-overview"
-              className="font-heading text-primary text-xl font-semibold"
+              className="font-heading text-lg font-semibold text-primary"
             >
               Program Overview
             </h2>
 
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-300/10 px-2.5 py-1 text-ng-data font-semibold text-emerald-800">
               <span className="size-1.5 rounded-full bg-emerald-500" />
               Open
             </span>
           </div>
 
-          <div className="mt-6 flex items-center gap-5">
-            <p className="font-heading text-[64px] leading-none font-semibold tracking-tight text-[var(--navy-soft)] sm:text-[76px]">
+          <div className="mt-2 flex items-center gap-3">
+            <p className="hero-gradient-text font-heading text-[40px] leading-none font-semibold tracking-tight sm:text-[46px]">
               20<span className="text-[0.6em]">%</span>
             </p>
 
             <div>
-              <p className="text-primary font-semibold">Referral commission</p>
+              <p className="text-ng-body font-semibold text-primary sm:text-base">Referral commission</p>
 
-              <p className="text-muted mt-1 text-sm leading-6">
+              <p className="mt-1 text-ng-data leading-relaxed text-muted">
                 On eligible, approved referral purchases.
               </p>
             </div>
           </div>
 
-          <div className="border-primary/10 mt-6 rounded-2xl border bg-[var(--ivory)] p-4 sm:p-5">
-            <div className="text-primary flex items-center gap-2 text-sm font-semibold">
-              <span className="border-primary/10 flex size-9 items-center justify-center rounded-lg border bg-white text-[var(--navy-soft)]">
+          <div className="mt-3 rounded-xl border border-border bg-primary-soft p-3">
+            <div className="flex items-center gap-2 text-ng-data font-semibold text-primary">
+              <span className="text-primary flex size-7 items-center justify-center rounded-md bg-[#e3f1fc]">
                 <Percent size={18} />
               </span>
               Earnings Calculator
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="referral-sales"
-                className="text-charcoal/80 text-sm font-medium"
+                className="text-ng-data font-medium text-muted"
               >
                 Qualifying referral sales
               </label>
 
-              <span className="border-primary/10 text-primary rounded-lg border bg-white px-3 py-1.5 font-semibold tabular-nums">
+              <span className="rounded-md border border-border px-2 py-1 text-ng-data font-semibold text-primary tabular-nums">
                 {currency(referralSales)}
               </span>
             </div>
@@ -362,42 +322,42 @@ function PartnerHero() {
               step={100}
               value={referralSales}
               onChange={(event) => setReferralSales(Number(event.target.value))}
-              className="mt-5 w-full cursor-pointer accent-[var(--navy-soft)]"
+              className="mt-2 w-full cursor-pointer accent-[var(--navy)] [color-scheme:light] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--navy)]"
             />
 
-            <div className="text-muted mt-2 flex justify-between text-xs font-medium">
+            <div className="mt-1 flex justify-between text-ng-data font-medium text-muted">
               <span>$0</span>
               <span>$10,000</span>
             </div>
 
-            <div className="border-primary/10 mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-5">
-              <span className="text-charcoal/80 text-sm font-medium">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+              <span className="text-ng-data font-medium text-muted">
                 Estimated commission
               </span>
 
               <output
                 htmlFor="referral-sales"
                 aria-live="polite"
-                className="font-heading text-3xl font-semibold text-[var(--navy-soft)] tabular-nums"
+                className="hero-gradient-text font-heading text-xl font-semibold tabular-nums sm:text-2xl"
               >
                 {currency(commission)}
               </output>
             </div>
           </div>
 
-          <dl className="divide-border mt-6 grid grid-cols-2 divide-x">
+          <dl className="mt-3 grid grid-cols-2 divide-x divide-border">
             <div className="pr-4">
-              <dt className="text-muted text-sm font-medium">Audience Offer</dt>
+              <dt className="text-ng-data font-medium text-muted">Audience Offer</dt>
 
-              <dd className="font-heading text-primary mt-2 text-xl font-semibold">
+              <dd className="font-heading mt-0.5 text-base font-semibold text-primary">
                 20% Off
               </dd>
             </div>
 
             <div className="pl-4">
-              <dt className="text-muted text-sm font-medium">Commitment</dt>
+              <dt className="text-ng-data font-medium text-muted">Commitment</dt>
 
-              <dd className="font-heading text-primary mt-2 text-xl font-semibold">
+              <dd className="font-heading mt-0.5 text-base font-semibold text-primary">
                 No Contract
               </dd>
             </div>
@@ -409,55 +369,57 @@ function PartnerHero() {
 }
 
 function PartnershipSection() {
+  const [benefits, standards] = partnership;
+
   return (
-    <section className="bg-white px-4 py-14 sm:px-6 md:py-20 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <section className="bg-white py-10 md:py-14">
+      <div className="page-shell">
         <SectionHeading
-          eyebrow="The Partnership"
           title="Built to reward"
           highlight="credible promotion."
-          description="Everything you need to promote professionally, paired with clear standards that protect both our partners and the Voltera Sciences brand."
+          description="What you earn as a partner, and the standards that protect both our partners and the Voltera Sciences brand."
         />
 
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {partnership.map(({ icon: Icon, title, items }, index) => (
-            <article
-              key={title}
-              className="group border-border to-primary-soft/50 hover:shadow-primary/5 relative overflow-hidden rounded-[24px] border bg-linear-to-br from-white p-6 transition-shadow duration-300 hover:shadow-lg sm:p-8"
-            >
-              <div className="from-secondary-dark via-accent-light to-secondary-dark absolute inset-x-0 top-0 h-[3px] bg-linear-to-r" />
-
-              <div className="flex items-center justify-between">
-                <div className="border-secondary/30 bg-primary-soft text-primary flex size-14 items-center justify-center rounded-2xl border">
-                  <Icon size={27} strokeWidth={1.7} />
-                </div>
-
-                <span className="font-heading text-[58px] leading-none text-transparent [-webkit-text-stroke:1px_var(--color-border)]">
-                  0{index + 1}
-                </span>
-              </div>
-
-              <h3 className="font-heading text-primary mt-6 text-2xl">
-                {title}
+        <div className="grid gap-3 md:grid-cols-2 md:gap-4">
+          <article className="rounded-[18px] border border-border bg-white p-5 shadow-[0_14px_28px_-24px_rgba(21,46,77,0.5)] sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="text-primary grid size-10 place-items-center rounded-xl border border-[#cfe3f3] bg-[#e3f1fc]">
+                <benefits.icon size={20} strokeWidth={1.8} />
+              </span>
+              <h3 className="font-heading text-primary text-lg font-semibold">
+                {benefits.title}
               </h3>
+            </div>
 
-              <ul className="divide-border mt-6 divide-y">
-                {items.map((item) => (
-                  <li key={item} className="flex items-start gap-3 py-4">
-                    <CheckCircle2
-                      size={20}
-                      strokeWidth={1.8}
-                      className="text-secondary-dark mt-0.5 shrink-0"
-                    />
+            <ul className="mt-4 grid gap-2.5">
+              {benefits.items.map((item) => (
+                <li key={item} className="text-ng-data flex items-start gap-2.5 text-[#33404d]">
+                  <CheckCircle2 size={17} strokeWidth={2} className="mt-0.5 shrink-0 text-[#3a8fd0]" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </article>
 
-                    <p className="text-charcoal/80 text-base leading-7">
-                      {item}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
+          <article className="pidx relative isolate overflow-hidden rounded-[18px] p-5 text-white sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-xl border border-white/15 bg-white/10 text-[#a9d3ef]">
+                <standards.icon size={20} strokeWidth={1.8} />
+              </span>
+              <h3 className="font-heading text-lg font-semibold">
+                {standards.title}
+              </h3>
+            </div>
+
+            <ul className="mt-4 grid gap-2.5">
+              {standards.items.map((item) => (
+                <li key={item} className="text-ng-data flex items-start gap-2.5 text-white/90">
+                  <ShieldCheck size={17} strokeWidth={2} className="mt-0.5 shrink-0 text-[#a9d3ef]" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </article>
         </div>
       </div>
     </section>
@@ -466,40 +428,30 @@ function PartnershipSection() {
 
 function PromotionSection() {
   return (
-    <section className="border-border bg-surface border-y px-4 py-14 sm:px-6 md:py-20 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <section className="border-border border-y bg-[var(--mist-light)] py-10 md:py-14">
+      <div className="page-shell">
         <SectionHeading
-          eyebrow="Promote With Purpose"
           title="Share the science."
           highlight="Strengthen the brand."
-          description="Focus on product awareness, research-use applications, brand quality, and helping qualified customers discover Voltera Sciences."
+          description="Focus on product awareness, research-use applications and brand quality."
         />
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {promotion.map(({ icon: Icon, title, description }, index) => (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {promotion.map(({ icon: Icon, title, description }) => (
             <article
               key={title}
-              className="group border-border hover:border-secondary/50 hover:shadow-primary/5 relative overflow-hidden rounded-[20px] border bg-white p-6 transition-all duration-300 hover:shadow-lg"
+              className="rounded-[16px] border border-border bg-white p-4 transition-colors duration-150 hover:border-[#b9c9d6] sm:p-5"
             >
-              <div className="flex items-center justify-between">
-                <div className="border-secondary/25 bg-primary-soft text-primary flex size-13 items-center justify-center rounded-xl border">
-                  <Icon size={25} strokeWidth={1.7} />
-                </div>
-
-                <span className="font-heading text-[40px] leading-none text-transparent [-webkit-text-stroke:1px_var(--color-border)]">
-                  0{index + 1}
+              <div className="flex items-center gap-3">
+                <span className="text-primary grid size-9 shrink-0 place-items-center rounded-lg bg-[#e3f1fc]">
+                  <Icon size={18} strokeWidth={1.8} />
                 </span>
+                <h3 className="font-heading text-primary text-base leading-snug font-semibold">
+                  {title}
+                </h3>
               </div>
 
-              <div className="bg-secondary mt-6 h-[2px] w-10 rounded-full transition-all duration-300 group-hover:w-16" />
-
-              <h3 className="font-heading text-primary mt-5 text-xl leading-snug">
-                {title}
-              </h3>
-
-              <p className="text-charcoal/75 mt-4 text-base leading-[1.8]">
-                {description}
-              </p>
+              <p className="text-ng-data text-muted mt-3">{description}</p>
             </article>
           ))}
         </div>
@@ -510,144 +462,134 @@ function PromotionSection() {
 
 function PayoutSection() {
   return (
-    <section className="from-primary via-primary-light to-primary relative isolate overflow-hidden bg-linear-to-r px-4 py-14 sm:px-6 md:py-20 lg:px-8">
-      <GoldenPattern icon={Wallet} />
-
-      <div className="relative mx-auto max-w-7xl">
+    <section className="bg-white py-10 md:py-14">
+      <div className="page-shell">
         <SectionHeading
-          eyebrow="Flexible Payouts"
           title="Get paid"
           highlight="your way."
-          description="Choose the payout option that works best for you, including cash, enhanced store credit, or a combination of both."
-          dark
+          description="Cash, enhanced store credit, or a combination of both — paid monthly."
         />
 
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {payouts.map(({ icon: Icon, title, description, badge }, index) => (
-            <article
-              key={title}
-              className={`relative overflow-hidden rounded-[22px] border p-6 backdrop-blur-md sm:p-7 ${
-                badge
-                  ? "border-secondary/70 bg-white/15"
-                  : "border-white/20 bg-white/10"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div className="border-secondary/40 bg-primary-dark/20 text-accent-light flex size-14 items-center justify-center rounded-xl border">
-                  <Icon size={27} strokeWidth={1.7} />
+        <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+          {payouts.map(({ icon: Icon, title, description, badge }) => {
+            const featured = Boolean(badge);
+
+            return (
+              <article
+                key={title}
+                className={`relative rounded-[18px] p-5 sm:p-6 ${
+                  featured
+                    ? "pidx overflow-hidden text-white"
+                    : "border border-border bg-white shadow-[0_14px_28px_-24px_rgba(21,46,77,0.5)]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`grid size-10 place-items-center rounded-xl ${
+                        featured
+                          ? "border border-white/15 bg-white/10 text-[#a9d3ef]"
+                          : "text-primary border border-[#cfe3f3] bg-[#e3f1fc]"
+                      }`}
+                    >
+                      <Icon size={20} strokeWidth={1.8} />
+                    </span>
+                    <h3 className={`font-heading text-lg font-semibold ${featured ? "" : "text-primary"}`}>
+                      {title}
+                    </h3>
+                  </div>
+
+                  {badge && (
+                    <span className="pack-chip text-ng-label inline-flex rounded-[999px] px-3 py-1 font-bold tracking-[0.12em] uppercase">
+                      {badge}
+                    </span>
+                  )}
                 </div>
 
-                <span className="font-heading text-[46px] leading-none text-transparent [-webkit-text-stroke:1px_rgba(239,210,141,0.45)]">
-                  0{index + 1}
-                </span>
-              </div>
-
-              <h3 className="font-heading mt-6 text-2xl text-white">{title}</h3>
-
-              {badge && (
-                <span className="border-secondary/50 bg-secondary/15 text-accent-light mt-3 inline-flex rounded-full border px-3 py-1.5 text-xs font-bold">
-                  {badge}
-                </span>
-              )}
-
-              <p className="mt-4 text-base leading-[1.85] text-white/90">
-                {description}
-              </p>
-            </article>
-          ))}
+                <p className={`text-ng-data mt-3 ${featured ? "text-white/90" : "text-muted"}`}>
+                  {description}
+                </p>
+              </article>
+            );
+          })}
         </div>
       </div>
-
-      <div
-        aria-hidden="true"
-        className="from-secondary-dark via-accent-light to-secondary-dark absolute inset-x-0 bottom-0 h-[3px] bg-linear-to-r"
-      />
     </section>
   );
 }
 
 function GettingStarted() {
   return (
-    <section className="bg-white px-4 py-14 sm:px-6 md:py-20 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <section className="pack-panel border-border border-t py-10 md:py-14">
+      <div className="page-shell">
         <SectionHeading
-          eyebrow="Getting Started"
           title="Your path to becoming"
           highlight="an affiliate."
-          description="Create your customer account first, submit your application, and begin promoting after your affiliate profile has been approved."
+          description="Create your customer account first, apply, and start promoting once your affiliate profile is approved."
         />
 
-        <ol className="sm:before:bg-secondary/40 relative mx-auto mt-12 max-w-5xl space-y-5 sm:before:absolute sm:before:top-8 sm:before:bottom-8 sm:before:left-7 sm:before:w-px">
-          {steps.map(
-            (
-              { icon: Icon, label, title, description, action, href, badge },
-              index,
-            ) => (
-              <li key={title} className="relative sm:pl-20">
-                <span className="border-secondary/40 bg-primary font-heading text-accent-light absolute top-6 left-0 hidden size-14 items-center justify-center rounded-full border text-xl shadow-sm sm:flex">
-                  0{index + 1}
-                </span>
+        <ol className="relative grid gap-2.5 lg:grid-cols-5 lg:gap-4">
+          {/* Connector through the step numbers (desktop row, mobile rail) */}
+          <span
+            aria-hidden="true"
+            className="absolute top-[26px] right-[10%] left-[10%] hidden h-px bg-[#b7d4ea] lg:block"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute top-6 bottom-6 left-[19px] w-px bg-[#b7d4ea] lg:hidden"
+          />
 
-                <article className="border-border to-primary-soft/40 hover:border-secondary/40 rounded-[20px] border bg-linear-to-r from-white p-5 transition-colors sm:p-7">
-                  <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-                    <div className="flex min-w-0 items-start gap-4">
-                      <div className="border-secondary/25 bg-primary-soft text-primary flex size-12 shrink-0 items-center justify-center rounded-xl border">
-                        <Icon size={24} strokeWidth={1.7} />
-                      </div>
+          {steps.map(({ label, title, description, action, href, badge }, index) => (
+            <li
+              key={title}
+              className="relative flex gap-3 lg:flex-col lg:items-center lg:gap-0 lg:text-center"
+            >
+              <span className="font-heading relative z-10 grid size-10 shrink-0 place-items-center rounded-[999px] bg-[linear-gradient(160deg,#3a8fd0,var(--navy)_85%)] text-sm font-semibold text-white shadow-[0_8px_16px_-10px_rgba(21,46,77,0.7)] lg:size-[52px] lg:text-base">
+                0{index + 1}
+              </span>
 
-                      <div>
-                        <p className="text-secondary-dark mb-2 text-xs font-bold tracking-widest uppercase">
-                          <span className="sm:hidden">0{index + 1} — </span>
-                          {label}
-                        </p>
+              <article className="flex min-w-0 flex-1 flex-col rounded-[16px] border border-border bg-white p-4 lg:mt-4 lg:h-full lg:w-full lg:items-center lg:p-5">
+                <p className="text-ng-label text-muted font-bold tracking-[0.16em] uppercase">
+                  {label}
+                </p>
 
-                        <h3 className="font-heading text-primary text-xl leading-snug">
-                          {title}
-                        </h3>
+                <h3 className="font-heading text-primary mt-1 text-base leading-snug font-semibold">
+                  {title}
+                </h3>
 
-                        <p className="text-charcoal/75 mt-3 max-w-xl text-base leading-7">
-                          {description}
-                        </p>
-                      </div>
-                    </div>
+                <p className="text-ng-data text-muted mt-2 lg:flex-1">{description}</p>
 
-                    {href && (
-                      <a
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-primary h-11 w-fit shrink-0 gap-2 px-5 text-sm"
-                      >
-                        {action}
-                        <ArrowUpRight size={17} />
-                      </a>
-                    )}
+                {href && (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hero-btn hero-btn-navy mt-3 inline-flex h-10 w-fit items-center gap-1.5 rounded-full px-4 text-[14px] font-bold"
+                  >
+                    {action}
+                    <ArrowUpRight size={16} />
+                  </a>
+                )}
 
-                    {badge && (
-                      <span className="border-secondary/30 bg-secondary/10 text-secondary-dark inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold">
-                        <ShieldCheck size={17} />
-                        {badge}
-                      </span>
-                    )}
-                  </div>
-                </article>
-              </li>
-            ),
-          )}
+                {badge && (
+                  <span className="text-primary text-ng-data mt-3 inline-flex h-10 w-fit items-center gap-1.5 rounded-full border border-[#cfe3f3] bg-[#e3f1fc] px-4 font-semibold">
+                    <ShieldCheck size={16} />
+                    {badge}
+                  </span>
+                )}
+              </article>
+            </li>
+          ))}
         </ol>
 
-        <aside className="border-secondary/30 bg-secondary/5 mx-auto mt-8 flex max-w-5xl items-start gap-4 rounded-2xl border p-5 sm:p-6">
-          <Info size={24} className="text-secondary-dark mt-0.5 shrink-0" />
-
-          <p className="text-charcoal/85 text-base leading-7">
-            <strong className="text-primary font-bold">
-              Before you apply:
-            </strong>{" "}
-            You must create and log into your regular website account before
-            submitting the affiliate application. Dashboard access is available
-            only after approval.
-          </p>
-        </aside>
+        <p className="text-ng-data mt-5 flex items-start gap-2.5 rounded-[14px] border border-[#cfe3f3] bg-white px-4 py-3 text-[#33404d]">
+          <Info size={18} className="text-primary mt-0.5 shrink-0" />
+          <span>
+            <strong className="text-primary font-semibold">Before you apply:</strong>{" "}
+            create and log into your regular website account first. Dashboard
+            access is available only after approval.
+          </span>
+        </p>
       </div>
     </section>
   );

@@ -109,7 +109,7 @@ function PrincipleCard({ principle }) {
       </div>
 
       <div className="relative mt-7">
-        <p className="text-secondary-dark text-xs font-bold tracking-widest uppercase">
+        <p className="text-secondary-dark text-ng-label font-bold tracking-widest uppercase">
           {principle.subtitle}
         </p>
 
@@ -119,12 +119,12 @@ function PrincipleCard({ principle }) {
 
         <div className="from-secondary-dark via-accent-light to-secondary-dark my-5 h-[3px] w-12 rounded-full bg-linear-to-r transition-all duration-500 group-hover:w-24" />
 
-        <p className="text-charcoal/80 font-sans text-[15px] leading-[1.9] sm:text-base">
+        <p className="text-charcoal/80 font-sans text-ng-body leading-[1.9] sm:text-base">
           {principle.description}
         </p>
       </div>
 
-      <footer className="text-primary mt-auto flex items-center gap-2 pt-7 text-sm font-semibold">
+      <footer className="text-primary mt-auto flex items-center gap-2 pt-7 text-ng-data font-semibold">
         <Check size={17} className="text-secondary-dark" />
         The Voltera Sciences Standard
       </footer>
@@ -151,7 +151,7 @@ function GuidelineCard({ guideline }) {
           {guideline.title}
         </h3>
 
-        <p className="mt-2 text-[14px] leading-relaxed text-white/85 sm:text-[15px]">
+        <p className="mt-2 text-ng-body leading-relaxed text-white/85">
           {guideline.description}
         </p>
       </div>
@@ -164,12 +164,9 @@ export default function AboutUsPage() {
     <main className="min-h-screen bg-white">
       <PageHero
         breadcrumb="About Us"
-        subtitle="Discover Our Story"
         title="About"
         highlight="Voltera Sciences."
         description="A research supply brand built on transparency, consistency, and respect for the work being done."
-        mobileImage="/assets-v/voltera-about-mobile.png"
-        desktopImage="/assets-v/voltera-about.png"
       />
 
       <section
@@ -178,7 +175,7 @@ export default function AboutUsPage() {
       >
         <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-2 lg:gap-16">
           <div className="min-w-0">
-            <span className="border-secondary/25 bg-secondary/10 text-secondary-dark mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold tracking-widest uppercase">
+            <span className="border-secondary/25 bg-secondary/10 text-secondary-dark mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-ng-label font-bold tracking-widest uppercase">
               <Fingerprint size={17} strokeWidth={1.7} />
               Who We Are
             </span>
@@ -210,14 +207,14 @@ export default function AboutUsPage() {
             </div>
 
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/shop" className="btn-primary h-12 px-6 text-sm">
+              <Link href="/shop" className="btn-primary h-12 px-6 text-ng-data">
                 Explore Collection
                 <ArrowUpRight size={18} />
               </Link>
 
               <Link
                 href="/coa"
-                className="group border-primary/20 text-primary hover:border-secondary hover:bg-primary-soft inline-flex h-12 items-center justify-center gap-2 rounded-full border bg-white px-6 text-sm font-semibold transition-all duration-300"
+                className="group border-primary/20 text-primary hover:border-secondary hover:bg-primary-soft inline-flex h-12 items-center justify-center gap-2 rounded-full border bg-white px-6 text-ng-data font-semibold transition-all duration-300"
               >
                 View Certificates
                 <ArrowUpRight
@@ -259,7 +256,7 @@ export default function AboutUsPage() {
         />
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <header>
-            <p className="text-accent-light mb-4 flex items-center gap-3 text-xs font-bold tracking-widest uppercase">
+            <p className="text-accent-light mb-4 flex items-center gap-3 text-ng-label font-bold tracking-widest uppercase">
               <span aria-hidden="true" className="bg-secondary h-px w-8" />
               Quality &amp; Transparency
             </p>
@@ -281,7 +278,7 @@ export default function AboutUsPage() {
             </p>
             <Link
               href="/coa"
-              className="btn-hero-primary mt-7 inline-flex h-12 gap-2 px-6 text-sm"
+              className="btn-hero-primary mt-7 inline-flex h-12 gap-2 px-6 text-ng-data"
             >
               Explore COA Library <ArrowUpRight size={18} />
             </Link>
@@ -347,7 +344,7 @@ export default function AboutUsPage() {
 
         <div className="mx-auto max-w-7xl">
           <header className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
-            <p className="text-secondary-dark mb-3 text-xs font-bold tracking-widest uppercase">
+            <p className="text-secondary-dark mb-3 text-ng-label font-bold tracking-widest uppercase">
               Our Foundation
             </p>
 
@@ -377,7 +374,7 @@ export default function AboutUsPage() {
       >
         <div className="mx-auto max-w-7xl">
           <header className="mx-auto max-w-3xl text-center">
-            <p className="text-secondary-dark mb-3 text-xs font-bold tracking-widest uppercase">
+            <p className="text-secondary-dark mb-3 text-ng-label font-bold tracking-widest uppercase">
               The Voltera Sciences Experience
             </p>
             <h2 id="experience-heading" className="section-heading">
@@ -447,7 +444,7 @@ export default function AboutUsPage() {
                 </p>
                 <Link
                   href={href}
-                  className="border-border text-primary hover:text-secondary-dark mt-6 inline-flex w-fit items-center gap-2 border-t pt-5 text-sm font-bold transition-colors"
+                  className="border-border text-primary hover:text-secondary-dark mt-6 inline-flex w-fit items-center gap-2 border-t pt-5 text-ng-data font-bold transition-colors"
                 >
                   {action}
                   <ArrowUpRight size={17} />
@@ -486,7 +483,7 @@ export default function AboutUsPage() {
           />
 
           <header className="mx-auto max-w-3xl text-center">
-            <span className="border-accent-light/30 bg-accent-light/10 text-accent-light mb-5 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold tracking-widest uppercase">
+            <span className="border-accent-light/30 bg-accent-light/10 text-accent-light mb-5 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-ng-label font-bold tracking-widest uppercase">
               <ShieldCheck size={17} />
               Research Guidelines
             </span>
@@ -519,7 +516,7 @@ export default function AboutUsPage() {
               className="text-accent-light mt-0.5 shrink-0"
             />
 
-            <p className="text-[15px] leading-[1.8] text-white/85">
+            <p className="text-ng-body leading-[1.8] text-white/85">
               Voltera Sciences presents all materials strictly in a research-use
               context and does not make consumer, wellness, or therapeutic
               claims.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -24,11 +24,11 @@ const tabs = [
 function DetailRow({ label, value }) {
   return (
     <div className="border-primary/10 flex items-start justify-between gap-4 border-b py-4 last:border-b-0">
-      <dt className="text-muted shrink-0 font-sans text-[11px] font-medium tracking-wide uppercase">
+      <dt className="text-muted shrink-0 font-sans text-ng-label font-medium tracking-wide uppercase">
         {label}
       </dt>
 
-      <dd className="text-primary max-w-[65%] text-right font-sans text-[12px] leading-5 font-semibold break-words">
+      <dd className="text-primary max-w-[65%] text-right font-sans text-ng-data leading-5 font-semibold break-words">
         {value || "Not provided"}
       </dd>
     </div>
@@ -52,7 +52,7 @@ function Accordion({ title, children }) {
         onClick={() => setOpen((previous) => !previous)}
         className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left"
       >
-        <span className="font-heading text-primary text-[13px] sm:text-[14px]">
+        <span className="font-heading text-primary text-ng-data">
           {title}
         </span>
 
@@ -73,7 +73,7 @@ function Accordion({ title, children }) {
         }`}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="border-primary/10 text-muted border-t px-5 py-5 font-sans text-[12px] leading-7">
+          <div className="border-primary/10 text-muted border-t px-5 py-5 font-sans text-ng-data leading-7">
             {children}
           </div>
         </div>
@@ -99,7 +99,7 @@ function TabContent({ activeTab, product, specificationRows }) {
             Product Record
           </h3>
 
-          <p className="text-muted mt-3 font-sans text-[13px] leading-7">
+          <p className="text-muted mt-3 font-sans text-ng-body leading-7">
             Product information and specifications for{" "}
             <span className="text-primary font-semibold">{product.name}</span>.
           </p>
@@ -133,7 +133,7 @@ function TabContent({ activeTab, product, specificationRows }) {
             Storage & Handling
           </h3>
 
-          <p className="text-muted mt-3 font-sans text-[13px] leading-7">
+          <p className="text-muted mt-3 font-sans text-ng-body leading-7">
             Handling information for {product.name}. Follow the product-specific
             documentation when available.
           </p>
@@ -182,7 +182,7 @@ function TabContent({ activeTab, product, specificationRows }) {
 
         <h3 className="font-heading text-primary text-[20px]">Documentation</h3>
 
-        <p className="text-muted mt-3 font-sans text-[13px] leading-7">
+        <p className="text-muted mt-3 font-sans text-ng-body leading-7">
           Available documentation for{" "}
           <span className="text-primary font-semibold">{product.name}</span>{" "}
           appears in the certificate archive. Only provided information is
@@ -243,7 +243,7 @@ function CertificateArchive({ product, certificatePdf }) {
     >
       <header className="flex flex-wrap items-start justify-between gap-4 px-5 pt-6 pb-5 sm:px-6">
         <div>
-          <p className="text-secondary-dark font-sans text-[10px] font-bold tracking-[0.16em] uppercase">
+          <p className="text-secondary-dark font-sans text-ng-label font-bold tracking-[0.16em] uppercase">
             Certificate Archive
           </p>
 
@@ -254,12 +254,12 @@ function CertificateArchive({ product, certificatePdf }) {
             Certificates of Analysis
           </h2>
 
-          <p className="text-muted mt-2 font-sans text-[12px]">
+          <p className="text-muted mt-2 font-sans text-ng-data">
             {product.name}
           </p>
         </div>
 
-        <span className="bg-primary text-accent-light inline-flex shrink-0 items-center rounded-full px-3 py-2 font-sans text-[10px] font-bold">
+        <span className="bg-primary text-accent-light inline-flex shrink-0 items-center rounded-full px-3 py-2 font-sans text-ng-data font-bold">
           {certificates.length} FILED
         </span>
       </header>
@@ -270,23 +270,23 @@ function CertificateArchive({ product, certificatePdf }) {
             <table className="w-full min-w-[540px] border-collapse text-left">
               <thead>
                 <tr className="bg-primary-soft">
-                  <th className="text-primary px-4 py-4 font-sans text-[10px] font-bold tracking-[0.1em] uppercase">
+                  <th className="text-primary px-4 py-4 font-sans text-ng-label font-bold tracking-[0.1em] uppercase">
                     Lot
                   </th>
 
-                  <th className="text-primary px-3 py-4 font-sans text-[10px] font-bold tracking-[0.1em] uppercase">
+                  <th className="text-primary px-3 py-4 font-sans text-ng-label font-bold tracking-[0.1em] uppercase">
                     Assayed
                   </th>
 
-                  <th className="text-primary px-3 py-4 font-sans text-[10px] font-bold tracking-[0.1em] uppercase">
+                  <th className="text-primary px-3 py-4 font-sans text-ng-label font-bold tracking-[0.1em] uppercase">
                     Purity
                   </th>
 
-                  <th className="text-primary px-3 py-4 font-sans text-[10px] font-bold tracking-[0.1em] uppercase">
+                  <th className="text-primary px-3 py-4 font-sans text-ng-label font-bold tracking-[0.1em] uppercase">
                     Laboratory
                   </th>
 
-                  <th className="text-primary px-4 py-4 text-right font-sans text-[10px] font-bold tracking-[0.1em] uppercase">
+                  <th className="text-primary px-4 py-4 text-right font-sans text-ng-label font-bold tracking-[0.1em] uppercase">
                     File
                   </th>
                 </tr>
@@ -300,20 +300,20 @@ function CertificateArchive({ product, certificatePdf }) {
                       className="border-primary/10 border-t transition-colors duration-200 hover:bg-[#FAFBFE]"
                     >
                       <td className="px-4 py-4">
-                        <span className="text-primary font-sans text-[12px] font-semibold">
+                        <span className="text-primary font-sans text-ng-data font-semibold">
                           {certificate.lot}
                         </span>
                       </td>
 
-                      <td className="text-muted px-3 py-4 font-sans text-[11px]">
+                      <td className="text-muted px-3 py-4 font-sans text-ng-data">
                         {certificate.date}
                       </td>
 
-                      <td className="text-secondary-dark px-3 py-4 font-sans text-[11px] font-bold">
+                      <td className="text-secondary-dark px-3 py-4 font-sans text-ng-data font-bold">
                         {certificate.purity}
                       </td>
 
-                      <td className="text-muted px-3 py-4 font-sans text-[11px]">
+                      <td className="text-muted px-3 py-4 font-sans text-ng-data">
                         {certificate.laboratory}
                       </td>
 
@@ -322,7 +322,7 @@ function CertificateArchive({ product, certificatePdf }) {
                           href={certificate.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="navy-cta inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 font-sans text-[11px] font-semibold whitespace-nowrap text-white transition-all duration-300"
+                          className="navy-cta inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 font-sans text-ng-data font-semibold whitespace-nowrap text-white transition-all duration-300"
                         >
                           View
                           <ArrowUpRight size={14} />
@@ -338,7 +338,7 @@ function CertificateArchive({ product, certificatePdf }) {
                         className="text-secondary-dark mx-auto"
                       />
 
-                      <p className="text-muted mt-3 font-sans text-[12px]">
+                      <p className="text-muted mt-3 font-sans text-ng-data">
                         No certificate files are currently provided.
                       </p>
                     </td>
@@ -350,7 +350,7 @@ function CertificateArchive({ product, certificatePdf }) {
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 px-1">
-          <p className="text-muted font-sans text-[11px] leading-5">
+          <p className="text-muted font-sans text-ng-data leading-5">
             {certificates.length === 1
               ? "1 available certificate record."
               : `${certificates.length} available certificate records.`}
@@ -361,7 +361,7 @@ function CertificateArchive({ product, certificatePdf }) {
               href={certificates[0].url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group text-secondary-dark hover:text-primary inline-flex items-center gap-2 font-sans text-[11px] font-bold transition-colors"
+              className="group text-secondary-dark hover:text-primary inline-flex items-center gap-2 font-sans text-ng-data font-bold transition-colors"
             >
               View Certificate
               <ArrowUpRight
@@ -379,7 +379,7 @@ function CertificateArchive({ product, certificatePdf }) {
           className="text-secondary-dark mt-0.5 shrink-0"
         />
 
-        <p className="text-muted font-sans text-[11px] leading-6">
+        <p className="text-muted font-sans text-ng-data leading-6">
           Review each certificate for its specific analytical information.
           Missing values are not presented as verified results.
         </p>
@@ -393,7 +393,12 @@ export default function ProductResearchSection({
   specificationRows = [],
   certificatePdf,
 }) {
-  const [activeTab, setActiveTab] = useState("documentation");
+  const [activeTab, setActiveTab] = useState("record");
+
+  // Every product opens on its Product Record, including client-side navigation.
+  useEffect(() => {
+    setActiveTab("record");
+  }, [product.slug]);
 
   return (
     <section
@@ -418,7 +423,7 @@ export default function ProductResearchSection({
                 aria-selected={selected}
                 aria-controls={`research-panel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-full border px-4 py-3 font-sans text-[11px] font-bold whitespace-nowrap transition-all duration-300 sm:px-5 sm:text-[12px] ${
+                className={`rounded-full border px-4 py-3 font-sans text-ng-data font-bold whitespace-nowrap transition-all duration-300 sm:px-5 ${
                   selected
                     ? "border-primary bg-primary text-white shadow-[0_6px_18px_rgba(1,17,59,0.12)]"
                     : "border-primary/15 text-primary hover:border-secondary bg-white hover:bg-[#FFF9EF]"

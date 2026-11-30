@@ -56,7 +56,7 @@ export default function ShopHero() {
 
         <div className="relative z-10 grid items-center lg:grid-cols-[0.9fr_1.1fr]">
           <div className="relative z-20 flex flex-col justify-center px-5 pt-10 pb-4 sm:px-8 lg:py-12 lg:pl-12">
-            <p className="text-secondary mb-3 text-xs font-bold tracking-[0.15em] uppercase">
+            <p className="text-secondary mb-3 text-ng-label font-bold tracking-[0.15em] uppercase">
               Voltera Sciences
             </p>
 
@@ -66,7 +66,7 @@ export default function ShopHero() {
               <span className="text-secondary">Collection.</span>
             </h1>
 
-            <p className="mt-4 max-w-[420px] text-sm leading-7 text-[#76677B] sm:text-base">
+            <p className="mt-4 max-w-[420px] text-ng-body leading-7 text-[#76677B] sm:text-base">
               Discover our research collection, explore available strengths, and
               find compounds for your laboratory requirements.
             </p>

@@ -100,17 +100,19 @@ const stateNames = {
 const highlighted = new Set(["TX", "OK", "NM", "AR", "LA", "IA"]);
 
 const colors = {
-  primary: "#01113b",
-  primaryDark: "#010a24",
-  primaryLight: "#0a2250",
-  secondary: "#CA8B30",
-  secondaryLight: "#EAC46E",
-  secondaryDark: "#A9792C",
-  defaultState: "#0a2250",
-  highlightedState: "#0a2250",
-  selectedState: "#CA8B30",
-  stateBorder: "#a9792c",
+  // Light map: mist land, navy routes and selection.
+  primary: "#152e4d",
+  primaryDark: "#151b22",
+  primaryLight: "#2b4c74",
+  secondary: "#2b4c74",
+  secondaryLight: "#152e4d",
+  secondaryDark: "#0e2139",
+  defaultState: "#dce6ee",
+  highlightedState: "#c9d8e5",
+  selectedState: "#152e4d",
+  stateBorder: "#ffffff",
   white: "#FFFFFF",
+  label: "#151b22",
 };
 
 function curvedRoute(city) {
@@ -151,14 +153,14 @@ export default function USShippingCoverage() {
       className="relative w-full overflow-hidden bg-white px-4 py-14 sm:px-6 md:py-20 lg:px-8"
     >
       <div className="mx-auto max-w-7xl">
-        <header className="mb-9 flex flex-col justify-between gap-5 sm:mb-11 sm:flex-row sm:items-end">
+        <header className="mb-5 md:mb-8 flex items-center justify-between gap-2 sm:items-end sm:gap-5">
           <div className="max-w-2xl">
             <h2 id="shipping-coverage-title" className="section-heading">
               Across the <span className="text-secondary">United States.</span>
             </h2>
           </div>
 
-          <div className="border-secondary/25 flex w-fit items-center gap-3 rounded-full border bg-[#FFF8EC] px-4 py-2.5">
+          <div className="border-secondary/25 flex w-fit shrink-0 items-center gap-1.5 rounded-full border bg-[#FFF8EC] px-2 py-1.5 sm:gap-3 sm:px-4 sm:py-2.5">
             <Truck
               size={17}
               strokeWidth={1.8}
@@ -172,43 +174,43 @@ export default function USShippingCoverage() {
         </header>
 
         <div className="border-primary/10 overflow-hidden rounded-[24px] border bg-white shadow-[0_15px_50px_rgba(1,17,59,0.08)] sm:rounded-[28px]">
-          <div className="grid min-w-0 gap-4 p-3 sm:p-5 lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-5 lg:p-6">
-            <div className="relative flex min-w-0 flex-col overflow-hidden rounded-[20px] border border-white/10 bg-[radial-gradient(ellipse_at_center,#102B60_0%,#01113b_55%,#010a24_100%)]">
+          <div className="grid min-w-0 gap-3 p-1.5 sm:gap-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-5 lg:p-6">
+            <div className="relative flex min-w-0 flex-col overflow-hidden rounded-[20px] border border-[var(--hairline)] bg-[radial-gradient(ellipse_at_center,#ffffff_0%,var(--mist-light)_55%,var(--mist)_100%)]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:48px_48px] opacity-[0.1]"
+                className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(21,46,77,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(21,46,77,0.12)_1px,transparent_1px)] [background-size:48px_48px] opacity-[0.35]"
               />
 
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-6">
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] px-4 py-4 sm:px-6">
                 <div className="flex items-center gap-2.5">
-                  <span className="border-secondary/25 bg-secondary/10 text-accent-light flex size-9 items-center justify-center rounded-lg border">
+                  <span className="bg-primary text-white flex size-9 items-center justify-center rounded-lg border">
                     <Navigation size={17} strokeWidth={1.8} />
                   </span>
 
                   <div>
-                    <h3 className="font-heading text-[13px] text-white sm:text-[15px]">
+                    <h3 className="font-heading text-[13px] text-primary sm:text-[15px]">
                       United States
                     </h3>
 
-                    <p className="mt-1 text-[10px] text-white/55">
+                    <p className="mt-1 text-[10px] text-muted">
                       Shipping Network
                     </p>
                   </div>
                 </div>
 
-                <span className="border-secondary/30 bg-secondary/10 text-accent-light inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-sans text-[10px] font-semibold">
+                <span className="border-[var(--hairline)] bg-white text-primary inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-sans text-[10px] font-semibold">
                   <span className="bg-secondary size-1.5 rounded-full" />
                   Interactive Map
                 </span>
               </div>
 
-              <div className="relative z-10 flex min-h-[260px] w-full flex-1 items-center justify-center overflow-hidden px-2 py-5 sm:min-h-[400px] sm:px-4 lg:min-h-[470px]">
+              <div className="relative z-10 flex w-full flex-1 items-center px-1 py-2 sm:min-h-[400px] sm:justify-center sm:py-5 sm:px-4 lg:min-h-[470px]">
                 <svg
                   viewBox="0 0 900 540"
                   role="group"
                   aria-label="Interactive United States shipping map with illustrative routes from Dallas"
                   preserveAspectRatio="xMidYMid meet"
-                  className="block h-auto w-full max-w-[850px]"
+                  className="block h-auto w-full shrink-0 sm:max-w-[850px]"
                 >
                   <defs>
                     <linearGradient
@@ -218,16 +220,16 @@ export default function USShippingCoverage() {
                       x2="1"
                       y2="1"
                     >
-                      <stop offset="0%" stopColor="#17376D" />
+                      <stop offset="0%" stopColor="#e6eef4" />
 
-                      <stop offset="100%" stopColor="#091D48" />
+                      <stop offset="100%" stopColor="#d6e2ec" />
                     </linearGradient>
                   </defs>
 
                   <path
                     d={usa.outline}
                     fill="url(#shipping-land)"
-                    stroke="#42639B"
+                    stroke="#c3d1dc"
                     strokeWidth="1.5"
                   />
 
@@ -256,7 +258,7 @@ export default function USShippingCoverage() {
                         }
                         strokeWidth={selected ? 2.2 : 1.25}
                         strokeLinejoin="round"
-                        className="cursor-pointer transition-colors duration-300 outline-none hover:brightness-125 focus:stroke-white"
+                        className="cursor-pointer transition-colors duration-300 outline-none hover:brightness-95 focus:stroke-[#152e4d]"
                         onMouseEnter={() => setHoveredState(state.id)}
                         onMouseLeave={() => setHoveredState(null)}
                         onFocus={() => setHoveredState(state.id)}
@@ -364,12 +366,12 @@ export default function USShippingCoverage() {
                             y={city.y - 8}
                             fontSize="12"
                             fontWeight="650"
-                            fill={active ? colors.secondaryLight : colors.white}
-                            stroke={colors.primaryDark}
+                            fill={active ? colors.secondaryLight : colors.label}
+                            stroke={colors.white}
                             strokeWidth="4"
                             paintOrder="stroke"
                             fontFamily="Arial, sans-serif"
-                            className="pointer-events-none"
+                            className="pointer-events-none max-sm:text-[20px]"
                           >
                             {city.name}
                           </text>
@@ -391,8 +393,8 @@ export default function USShippingCoverage() {
                     cx={hub.x}
                     cy={hub.y}
                     r="9"
-                    fill={colors.secondaryLight}
-                    stroke={colors.primaryDark}
+                    fill={colors.primary}
+                    stroke={colors.white}
                     strokeWidth="3"
                   />
 
@@ -401,30 +403,30 @@ export default function USShippingCoverage() {
                     y={hub.y + 7}
                     fontSize="15"
                     fontWeight="700"
-                    fill={colors.white}
-                    stroke={colors.primaryDark}
+                    fill={colors.label}
+                    stroke={colors.white}
                     strokeWidth="4"
                     paintOrder="stroke"
-                    className="pointer-events-none"
+                    className="pointer-events-none max-sm:text-[22px]"
                   >
                     Dallas
                   </text>
                 </svg>
               </div>
 
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-white/[0.04] px-4 py-4 sm:px-6">
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] bg-white/60 px-4 py-4 sm:px-6">
                 <div className="flex items-center gap-2">
-                  <span className="bg-accent-light size-2 rounded-full" />
+                  <span className="bg-primary size-2 rounded-full" />
 
-                  <span className="text-[11px] font-medium text-white/70">
+                  <span className="text-muted text-[11px] font-medium">
                     Dallas Hub
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-white" />
+                  <span className="size-2 rounded-full border-2 border-[var(--navy-soft)] bg-white" />
 
-                  <span className="text-[11px] font-medium text-white/70">
+                  <span className="text-muted text-[11px] font-medium">
                     Destinations
                   </span>
                 </div>
@@ -432,7 +434,7 @@ export default function USShippingCoverage() {
                 <div className="flex items-center gap-2">
                   <span className="border-secondary w-5 border-t-2 border-dashed" />
 
-                  <span className="text-[11px] font-medium text-white/70">
+                  <span className="text-muted text-[11px] font-medium">
                     Shipping Routes
                   </span>
                 </div>
@@ -443,49 +445,24 @@ export default function USShippingCoverage() {
               aria-label="Shipping information"
               className="ship-panel flex min-w-0 flex-col rounded-[20px] p-4 sm:p-5"
             >
-              <div className="ship-ticket rounded-[16px] p-5 text-white lg:py-8">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-[var(--gold-light)]">
-                    {selectedCity ? "Your route" : "Selected location"}
-                  </p>
-                  <Truck
-                    size={22}
-                    strokeWidth={1.7}
-                    aria-hidden="true"
-                    className="text-[var(--gold-light)]"
-                  />
-                </div>
-
-                <h3
-                  aria-live="polite"
-                  className="font-heading mt-2 text-[28px] leading-[1.1] font-semibold tracking-[-0.03em] text-balance"
-                >
-                  {selectedCity || currentName}
+              <div className="border-primary/15 border-b pb-3">
+                <p className="text-muted text-xs font-semibold">Selected location</p>
+                <h3 aria-live="polite" className="font-heading text-primary mt-1 text-xl font-semibold">
+                  {hoveredCity || (hoveredState ? currentName : activeCity || currentName)}
                 </h3>
-
-                <div className="mt-5 flex items-center gap-2.5 text-sm font-semibold lg:mt-8">
-                  <span className="size-3 shrink-0 rounded-full bg-[var(--gold-light)]" />
-                  <span>Dallas</span>
-                  <span aria-hidden="true" className="ship-line h-0.5 min-w-4 flex-1" />
-                  <MapPin
-                    size={18}
-                    aria-hidden="true"
-                    className="shrink-0 text-[var(--gold-light)]"
-                  />
-                </div>
               </div>
 
-              <ul className="my-auto space-y-7 py-7">
+              <ul className="mb-auto space-y-2.5 py-3 sm:space-y-7 sm:py-7">
                 {shippingPerks.map(({ title, text, icon: Icon }) => (
                   <li key={title} className="flex items-center gap-3">
-                    <span className="bg-primary grid size-13 shrink-0 place-items-center rounded-[15px] text-[var(--gold-light)]">
+                    <span className="bg-primary grid size-8 shrink-0 place-items-center rounded-lg sm:size-13 sm:rounded-[15px] text-white">
                       <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
                     </span>
                     <span className="min-w-0">
-                      <strong className="text-primary block text-[17px] leading-tight font-bold">
+                      <strong className="text-primary block text-sm leading-tight sm:text-[17px] font-bold">
                         {title}
                       </strong>
-                      <span className="text-primary-dark/80 mt-1 block text-sm leading-snug">
+                      <span className="text-primary-dark/80 block text-xs leading-snug sm:mt-1 sm:text-sm">
                         {text}
                       </span>
                     </span>
