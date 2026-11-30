@@ -1726,14 +1726,24 @@
   76% { transform: translate3d(2px, -19px, 0) rotate(.3deg); }
 }
 
-/* Phones/tablets: the hero never exceeds one screen (100svh). The vials
-   aim for 340px and shrink on short screens so nothing needs scrolling. */
+/* Phones/tablets: the hero sizes to its content (no 100svh cap), so the
+   vials are never squeezed or cut. The background fades into the white
+   section below instead of ending in a hard line. */
 @media (max-width: 1023.98px) {
   .hero-vial-stage {
-    flex: 0 1 340px;
+    flex: none;
     width: 100%;
-    height: auto;
-    min-height: 210px;
+    height: clamp(260px, 80vw, 420px);
+  }
+
+  .voltera-floating-hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 120px;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0%), #fff);
+    pointer-events: none;
   }
 }
 

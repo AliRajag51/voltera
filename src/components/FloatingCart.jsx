@@ -14,7 +14,7 @@ export default function FloatingCart() {
       onClick={openCart}
       aria-label={`Open shopping cart, ${cartCount} items`}
       title="View Cart"
-      className="group border-white/30 from-primary-light via-accent to-primary shadow-primary/20 hover:border-white/60 hover:shadow-primary/30 fixed right-[5px] bottom-5 isolate z-40 flex size-15 items-center justify-center rounded-full border bg-linear-to-br text-white shadow-lg transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-105 hover:shadow-xl active:scale-95 sm:right-7 sm:bottom-7"
+      className="group border-white/30 from-primary-light via-accent to-primary shadow-primary/20 hover:border-white/60 hover:shadow-primary/30 fixed right-4 bottom-6 isolate z-40 flex size-13 items-center justify-center rounded-full border bg-linear-to-br text-white shadow-lg transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-105 hover:shadow-xl active:scale-95 sm:right-7 sm:bottom-7 sm:size-14"
     >
       <span
         aria-hidden="true"
@@ -27,7 +27,7 @@ export default function FloatingCart() {
       />
 
       <ShoppingBag
-        size={25}
+        size={22}
         strokeWidth={1.8}
         className="relative z-10 text-white transition-transform duration-300 group-hover:-translate-y-0.5"
       />

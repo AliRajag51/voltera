@@ -32,9 +32,9 @@ export default function HomePage() {
     <main className="section-flow">
       <section
         aria-labelledby="hero-heading"
-        className="voltera-floating-hero text-primary-dark relative isolate w-full overflow-hidden max-lg:flex max-lg:max-h-svh max-lg:flex-col"
+        className="voltera-floating-hero text-primary-dark relative isolate w-full overflow-hidden max-lg:flex max-lg:flex-col"
       >
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-3 px-4 pt-[84px] pb-4 max-lg:flex max-lg:flex-1 max-lg:flex-col max-lg:items-stretch sm:gap-5 sm:px-6 sm:pt-28 sm:pb-5 lg:min-h-[clamp(37rem,49vw,49rem)] lg:grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)] lg:gap-8 lg:px-8 lg:pt-28 lg:pb-12">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-3 px-4 pt-[84px] pb-10 max-lg:flex max-lg:flex-1 max-lg:flex-col max-lg:items-stretch sm:gap-5 sm:px-6 sm:pt-28 sm:pb-5 lg:min-h-[clamp(37rem,49vw,49rem)] lg:grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)] lg:gap-8 lg:px-8 lg:pt-28 lg:pb-12">
           <div className="hero-copy w-full max-w-[640px] min-w-0">
             <TestingBadge className="mb-4 sm:mb-6" />
 

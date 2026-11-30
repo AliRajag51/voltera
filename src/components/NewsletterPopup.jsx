@@ -68,10 +68,6 @@ export default function NewsletterPopup() {
       sessionStorage.setItem(POPUP_KEY, "true");
     } catch {}
   };
-  const openPopup = () => {
-    setIsOpen(true);
-    setNotice("");
-  };
 
   useEffect(() => {
     const handleOpen = (event) => {
@@ -130,35 +126,6 @@ I agree to receive research updates, restock alerts, and offers from Voltera Sci
 
 return (
   <>
-    <button
-      type="button"
-      onClick={openPopup}
-      aria-label="Open Voltera Sciences newsletter"
-      title="Research Updates"
-      className="group border-white/30 from-primary-light via-accent to-primary shadow-primary/20 hover:border-white/60 hover:shadow-primary/30 fixed bottom-5 left-[5px] isolate z-[9998] flex size-15 items-center justify-center rounded-full border bg-linear-to-br text-white shadow-lg transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-105 hover:shadow-xl active:scale-95 sm:bottom-7 sm:left-7"
-    >
-      <span
-        aria-hidden="true"
-        className="from-accent via-primary to-accent pointer-events-none absolute inset-0 -z-10 rounded-full bg-linear-to-br opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-      />
-
-      <span
-        aria-hidden="true"
-        className="border-white/25 group-hover:border-white/55 pointer-events-none absolute inset-[4px] rounded-full border transition-colors duration-300"
-      />
-
-      <Mail
-        size={25}
-        strokeWidth={1.8}
-        className="relative z-10 text-white transition-transform duration-300 group-hover:-translate-y-0.5"
-      />
-
-      <span
-        aria-hidden="true"
-        className="from-accent-light to-secondary-dark absolute -top-1 -right-1 z-20 size-[15px] rounded-full border-2 border-white bg-linear-to-br"
-      />
-    </button>
-
     {isOpen && (
       <div
         className="bg-primary/75 fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto px-4 py-4 backdrop-blur-[6px] sm:px-6 sm:py-6"
