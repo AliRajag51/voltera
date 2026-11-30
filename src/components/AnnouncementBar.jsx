@@ -15,6 +15,16 @@ const benefits = [
   { title: "$250+", description: "Free two-day shipping", icon: Zap },
 ];
 
+// Falling gold dots. Fixed positions so server and client render the same.
+const goldParticles = Array.from({ length: 45 }, (_, i) => ({
+  left: `${(i * 37.7) % 100}%`,
+  top: `${(i * 23.3) % 100}%`,
+  size: `${1.2 + (i % 3) * 0.6}px`,
+  duration: `${5 + (i % 6)}s`,
+  delay: `${-(i * 1.7)}s`,
+  drift: `${(i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 6)}px`,
+}));
+
 export default function AnnouncementBar() {
   const [ended, setEnded] = useState(false);
 
@@ -30,9 +40,27 @@ export default function AnnouncementBar() {
   return (
     <aside
       aria-label="Black Friday sale"
-      className="sale-bar relative z-40 text-white"
+      className="sale-bar relative isolate z-40 overflow-hidden text-white"
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-3.5 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        {goldParticles.map((p, index) => (
+          <span
+            key={index}
+            className="sale-gold-particle"
+            style={{
+              left: p.left,
+              top: p.top,
+              width: p.size,
+              height: p.size,
+              animationDuration: p.duration,
+              animationDelay: p.delay,
+              "--particle-drift": p.drift,
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-3.5 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8">
         <div className="min-w-0 lg:max-w-[25rem]">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <p className="sale-bar-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold tracking-[0.12em] text-[var(--navy)] uppercase">

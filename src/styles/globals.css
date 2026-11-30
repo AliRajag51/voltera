@@ -2378,3 +2378,30 @@ h1:is(.font-bold, .font-extrabold, .font-black) { font-weight: 600; }
 @media (min-width: 1024px) {
   .page-shell { padding-inline: 32px; }
 }
+
+/* Top sale banner: falling gold dots (restored from the earlier banner) */
+.sale-gold-particle {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fff8d8 0%, #f4ca76 45%, #c9953d 100%);
+  box-shadow:
+    0 0 3px rgb(255 215 140 / 90%),
+    0 0 7px rgb(220 159 58 / 45%);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: sale-gold-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes sale-gold-snowfall {
+  0% { transform: translate3d(0, -35px, 0); opacity: 0; }
+  15% { opacity: 0.9; }
+  75% { opacity: 0.75; }
+  100% { transform: translate3d(var(--particle-drift, 20px), 110px, 0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sale-gold-particle { animation: none; opacity: 0.5; }
+}
