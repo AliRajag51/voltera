@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Sparkles, Truck, Wallet, Zap } from "lucide-react";
-import { SALE_ENDS } from "@/data/sale";
 
 const benefits = [
   {
@@ -26,17 +24,6 @@ const goldParticles = Array.from({ length: 45 }, (_, i) => ({
 }));
 
 export default function AnnouncementBar() {
-  const [ended, setEnded] = useState(false);
-
-  useEffect(() => {
-    const check = () => setEnded(Date.now() >= SALE_ENDS);
-    check();
-    const timer = setInterval(check, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  if (ended) return null;
-
   return (
     <aside
       aria-label="Black Friday sale"
@@ -67,12 +54,6 @@ export default function AnnouncementBar() {
               <Sparkles size={14} aria-hidden="true" />
               Black Friday
             </p>
-            <time
-              dateTime={new Date(SALE_ENDS).toISOString()}
-              className="text-xs font-semibold whitespace-nowrap text-[var(--gold-light)]"
-            >
-              Ends Nov 30 · 11:59 PM PST
-            </time>
           </div>
           <p className="font-heading mt-2 text-[26px] leading-[1.15] font-bold tracking-[-0.03em] whitespace-nowrap xl:text-[30px]">
             Buy 1, get 1 <span className="sale-bar-free">free.</span>
