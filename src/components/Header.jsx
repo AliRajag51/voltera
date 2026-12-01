@@ -20,7 +20,6 @@ import {
 import { useCart } from "@/context/CartContext";
 import { SHOP_CATEGORIES } from "@/data/shop-categories";
 import HeaderSearch from "./HeaderSearch";
-import AnnouncementBar from "./AnnouncementBar";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -353,8 +352,6 @@ export default function Header() {
 
   return (
     <>
-      <AnnouncementBar />
-
       <header
         className={`sticky top-0 z-50 h-0 w-full transition-transform duration-300 ease-out has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${
           hidden && !searchOpen ? "-translate-y-32" : "translate-y-0"
