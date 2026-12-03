@@ -31,7 +31,7 @@ export default function CartSuggestions() {
         return (
           <article
             key={product.id}
-            className="rounded-2xl border border-[#e3ebf3] bg-white p-2.5"
+            className="rounded-2xl border  border-[#e3ebf3] bg-white p-2.5"
           >
             <div className="flex items-center gap-2">
               <div className="relative size-12 shrink-0 rounded-xl">
