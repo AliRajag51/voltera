@@ -17,7 +17,7 @@ import { coaRecords } from "@/data/coa-records";
 import CustomSelect from "../CustomSelect";
 import PageHero from "../PageHero";
 
-const SHOW_DEMO = process.env.NODE_ENV === "development";
+const SHOW_DEMO = true;
 
 const columns = [
   "Research Product",

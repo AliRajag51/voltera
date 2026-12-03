@@ -70,7 +70,7 @@ export default function ProductVerification() {
     <section
       id="product-verification"
       aria-labelledby="verification-heading"
-      className="verify-band relative z-20 isolate overflow-visible px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
+      className="verify-band relative isolate z-20 overflow-visible px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
     >
       <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
         {/* Left: a live-style batch lookup console */}
@@ -175,9 +175,7 @@ export default function ProductVerification() {
             </footer>
           </article>
 
-          <form className="mt-5">
-            <BatchSearch />
-          </form>
+          <BatchSearch />
         </div>
 
         {/* Right: vial and certificate image */}
