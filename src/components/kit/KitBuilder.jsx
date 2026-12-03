@@ -14,6 +14,7 @@ import {
 import KitProductCard from "./KitProductCard";
 import KitSummary from "./KitSummary";
 import { useCart } from "@/context/CartContext";
+import MobileKitSummary from "./MobileKitSummary";
 
 const KIT_STORAGE_KEY = "voltera-kit-builder-v1";
 
@@ -237,11 +238,11 @@ export default function KitBuilder() {
   // RESET
   // ==========================================
 
-const handleReset = () => {
-  setQuantities({});
-  setSearch("");
-  setCartMessage("");
-};
+  const handleReset = () => {
+    setQuantities({});
+    setSearch("");
+    setCartMessage("");
+  };
 
   // ==========================================
   // CART INTEGRATION
@@ -270,117 +271,175 @@ const handleReset = () => {
     selectedItems
       .filter((item) => item.product.slug === slug)
       .reduce((sum, item) => sum + item.quantity, 0);
+const summaryProps = {
+  selectedKit,
+  onKitChange: handleKitChange,
+  selectedItems,
+  totalQuantity,
+  subtotal,
+  savings,
+  total,
+  onAdd: handleAdd,
+  onRemove: handleRemove,
+  onReset: handleReset,
+  onAddToCart: handleAddToCart,
+  cartMessage,
+};
 
-  return (
-    <section className="relative px-2.5 py-8 sm:px-6 lg:px-10 lg:py-12">
-      <div className="mx-auto max-w-7xl">
-        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_350px] xl:gap-6">
-          {/* LEFT: PRODUCTS */}
+return (
+  <section className="relative px-2.5 pt-8 pb-32 sm:px-6 lg:px-10 lg:py-12">
+    <div className="mx-auto max-w-7xl">
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_350px] xl:gap-6">
+        {/* ==========================================
+            LEFT: PRODUCTS
+        ========================================== */}
 
-          <div className="order-2 min-w-0 lg:order-1">
-            {/* SEARCH */}
+        <div className="min-w-0">
+          {/* ==========================================
+              MOBILE KIT SIZE SELECTION
+          ========================================== */}
 
-            <div className="mb-5 flex flex-wrap items-center gap-3 sm:flex-nowrap">
-              <div className="relative w-full min-w-0 sm:flex-1 lg:max-w-97">
-                <Search
-                  size={17}
-                  className="text-primary/50 pointer-events-none absolute top-1/2 left-4 -translate-y-1/2"
-                />
+          <div className="mb-5 grid grid-cols-2 gap-2.5 lg:hidden">
+            {KIT_OPTIONS.map((kit) => {
+              const selected = selectedKit.id === kit.id;
 
-                <label htmlFor="kit-search" className="sr-only">
-                  Search kit products
-                </label>
+              return (
+                <button
+                  key={kit.id}
+                  type="button"
+                  disabled={totalQuantity > kit.size}
+                  aria-pressed={selected}
+                  onClick={() => handleKitChange(kit)}
+                  className={`flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl border px-3 py-3.5 text-left transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
+                    selected
+                      ? "border-[var(--gold-deep)] bg-[#FFFCF5] ring-1 ring-[var(--gold-deep)]/20"
+                      : "border-[var(--hairline)] bg-white"
+                  }`}
+                >
+                  <div>
+                    <span className="text-ng-label text-muted block font-medium">
+                      {kit.name}
+                    </span>
 
-                <input
-                  id="kit-search"
-                  type="search"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search research compounds..."
-                  className="focus:border-primary text-primary h-12 w-full rounded-2xl border border-[#DCE8ED] bg-white pr-10 pl-11 text-sm transition-colors outline-none placeholder:text-[#91A3AB] [&::-webkit-search-cancel-button]:hidden"
-                />
+                    <span className="font-heading text-primary mt-1 block text-base font-semibold">
+                      {kit.size} Vials
+                    </span>
+                  </div>
 
-                {search && (
-                  <button
-                    type="button"
-                    aria-label="Clear search"
-                    onClick={() => setSearch("")}
-                    className="text-primary hover:bg-primary/5 absolute top-1/2 right-3 flex size-7 -translate-y-1/2 items-center justify-center rounded-full"
-                  >
-                    <X size={15} />
-                  </button>
-                )}
-              </div>
-            </div>
+                  <span className="shrink-0 rounded-full bg-linear-to-r from-[#F5E4B7] to-[#E8C77B] px-2.5 py-1.5 text-[10px] font-bold whitespace-nowrap text-[#594018] sm:text-[11px]">
+                    Save {kit.discount}%
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-            {/* PRODUCT GRID */}
+          {/* ==========================================
+              SEARCH
+          ========================================== */}
 
-            {filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-[15px] xl:grid-cols-3">
-                {filteredProducts.map((product) => (
-                  <KitProductCard
-                    key={product.id}
-                    product={product}
-                    quantities={quantities}
-                    onAdd={handleAdd}
-                    onRemove={handleRemove}
-                    remaining={remaining}
-                    productLimitReached={
-                      getProductQuantity(product.slug) >= MAX_PER_PRODUCT
-                    }
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="border-primary/10 flex min-h-[300px] flex-col items-center justify-center rounded-2xl border bg-[#F7F9FC] p-6 text-center">
-                <Search size={30} className="text-primary/30" />
+          <div className="mb-5 flex flex-wrap items-center gap-3 sm:flex-nowrap">
+            <div className="relative w-full min-w-0 sm:flex-1 lg:max-w-97">
+              <Search
+                size={17}
+                className="text-primary/50 pointer-events-none absolute top-1/2 left-4 -translate-y-1/2"
+              />
 
-                <h3 className="font-heading text-primary mt-4 text-xl font-semibold">
-                  No matching products
-                </h3>
+              <label htmlFor="kit-search" className="sr-only">
+                Search kit products
+              </label>
 
-                <p className="text-muted mt-2 text-sm">
-                  Try searching for another compound.
-                </p>
+              <input
+                id="kit-search"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search research compounds..."
+                className="focus:border-primary text-primary text-ng-data h-12 w-full rounded-2xl border border-[#DCE8ED] bg-white pr-10 pl-11 transition-colors outline-none placeholder:text-[#91A3AB] [&::-webkit-search-cancel-button]:hidden"
+              />
 
+              {search && (
                 <button
                   type="button"
+                  aria-label="Clear search"
                   onClick={() => setSearch("")}
-                  className="btn-primary mt-5 px-5 py-3 text-sm"
+                  className="text-primary hover:bg-primary/5 absolute top-1/2 right-3 flex size-7 -translate-y-1/2 items-center justify-center rounded-full"
                 >
-                  Show All Products
+                  <X size={15} />
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
-          {/* RIGHT: KIT SUMMARY */}
+          {/* ==========================================
+              PRODUCT GRID
+          ========================================== */}
 
-          <div className="order-1 min-w-0 lg:sticky lg:top-28 lg:order-2">
-            <KitSummary
-              selectedKit={selectedKit}
-              onKitChange={handleKitChange}
-              selectedItems={selectedItems}
-              totalQuantity={totalQuantity}
-              subtotal={subtotal}
-              savings={savings}
-              total={total}
-              onAdd={handleAdd}
-              onRemove={handleRemove}
-              onReset={handleReset}
-              onAddToCart={handleAddToCart}
-              cartMessage={cartMessage}
-            />
-          </div>
+          {filteredProducts.length > 0 ? (
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-[15px] xl:grid-cols-3">
+              {filteredProducts.map((product) => (
+                <KitProductCard
+                  key={product.id}
+                  product={product}
+                  quantities={quantities}
+                  onAdd={handleAdd}
+                  onRemove={handleRemove}
+                  remaining={remaining}
+                  productLimitReached={
+                    getProductQuantity(product.slug) >= MAX_PER_PRODUCT
+                  }
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="border-primary/10 flex min-h-[300px] flex-col items-center justify-center rounded-2xl border bg-[#F7F9FC] p-6 text-center">
+              <Search size={30} className="text-primary/30" />
+
+              <h3 className="font-heading text-primary mt-4 text-xl font-semibold">
+                No matching products
+              </h3>
+
+              <p className="text-muted text-ng-body mt-2">
+                Try searching for another compound.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="btn-hero-primary text-ng-data mt-5 px-5 py-3"
+              >
+                Show All Products
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* RESEARCH DISCLAIMER */}
+        {/* ==========================================
+            RIGHT: DESKTOP KIT SUMMARY
+        ========================================== */}
 
-        <p className="text-muted text-ng-data border-primary/10 mt-12 border-t pt-5 leading-6">
-          All products are intended for scientific and laboratory research only.
-          Not for human or veterinary use.
-        </p>
+        <div className="hidden min-w-0 lg:sticky lg:top-28 lg:block">
+          <div className="max-h-[calc(100dvh-130px)] [scrollbar-width:thin] overflow-y-auto rounded-[24px]">
+            <KitSummary {...summaryProps} />
+          </div>
+        </div>
       </div>
-    </section>
-  );
+
+      {/* ==========================================
+          RESEARCH DISCLAIMER
+      ========================================== */}
+
+      <p className="text-muted text-ng-data border-primary/10 mt-12 border-t pt-5 leading-6">
+        All products are intended for scientific and laboratory research only.
+        Not for human or veterinary use.
+      </p>
+    </div>
+
+    {/* ==========================================
+        MOBILE FLOATING BAR & BOTTOM SHEET
+    ========================================== */}
+
+    <MobileKitSummary {...summaryProps} />
+  </section>
+);
 }

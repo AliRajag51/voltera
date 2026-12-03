@@ -99,11 +99,11 @@ export default function KitProductCard({
 
           {/* ADDED BADGE */}
 
-          {quantity > 0 && (
+          {/* {quantity > 0 && (
             <span className="absolute top-2 left-2 z-20 rounded-full bg-[var(--navy)] px-2.5 py-1.5 text-[10px] leading-none font-semibold text-white shadow-sm sm:top-3 sm:left-3 sm:px-3 sm:text-xs">
               {quantity} Added
             </span>
-          )}
+          )} */}
         </div>
 
         {/* ==========================================
