@@ -8,19 +8,13 @@ export const metadata = {
 
 const sections = [
   {
-    title: "Terms & Conditions",
-    paragraphs: [
-      "Understand your responsibilities when browsing Voltera Sciences, placing an order, and purchasing research products. This page explains permitted uses, eligibility, payments, shipping, and other important terms.",
-      "Existing policy effective date: April 26, 2026",
-      "Please read before placing an order. These Terms govern your relationship with Voltera Sciences when you access the website or purchase Products. They should be read alongside our Shipping, Return, and Privacy policies.",
-    ],
-  },
-  {
     title: "01. Acceptance & Definitions",
     paragraphs: [
+      "Existing policy effective date: April 26, 2026",
       "These Terms & Conditions govern access to the Voltera Sciences website, the placement and acceptance of orders, and the purchase, receipt, and use of products. By accessing this website or submitting an order, you agree to these Terms and the policies expressly referenced on this page.",
       'For these Terms, "Voltera Sciences," "we," or "us" refers to Voltera Sciences; "Buyer" or "you" refers to the person or organization using the website or placing an order; "Products" refers to research materials and related items offered through the website; and "Research Use Only" ("RUO") means use solely in appropriate laboratory research or analytical settings.',
       "If you do not agree to these Terms, do not use this website or purchase Products.",
+      "Please read before placing an order. These Terms should be read alongside our Shipping, Return, and Privacy policies.",
     ],
   },
   {
@@ -34,9 +28,7 @@ const sections = [
       "No clinical treatment, diagnosis, therapeutic use, or veterinary application.",
       "No use as a dietary supplement, cosmetic, medicine, or household product.",
     ],
-    afterItems: [
-      "Important: These Products are not offered as treatments or cures for any condition. No website content should be interpreted as medical or veterinary advice.",
-    ],
+    note: "Important: These Products are not offered as treatments or cures for any condition. No website content should be interpreted as medical or veterinary advice.",
   },
   {
     title: "03. Eligibility & Qualified Purchasers",
@@ -62,9 +54,7 @@ const sections = [
       "Store Products securely and prevent unauthorized access.",
       "Arrange lawful disposal and comply with all applicable regulations.",
     ],
-    afterItems: [
-      "Buyer responsibility: To the extent permitted by applicable law, the Buyer agrees to defend, indemnify, and hold Voltera Sciences harmless from third-party claims caused by the Buyer's unlawful handling, misuse, or violation of these Terms.",
-    ],
+    note: "Buyer responsibility: To the extent permitted by applicable law, the Buyer agrees to defend, indemnify, and hold Voltera Sciences harmless from third-party claims caused by the Buyer's unlawful handling, misuse, or violation of these Terms.",
   },
   {
     title: "05. Prohibited Uses & No Usage Guidance",
@@ -188,7 +178,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms & Conditions"
-      description="Please review the conditions governing website access, product purchases, and responsible use of our research collection."
+      description="Please review the terms governing your use of the Voltera Sciences website, product purchases, payment conditions, and research-use requirements. These guidelines outline important responsibilities when accessing our products and services."
       sections={sections}
     />
   );

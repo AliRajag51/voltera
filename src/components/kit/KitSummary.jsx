@@ -1,0 +1,337 @@
+"use client";
+
+import Image from "next/image";
+import {
+  Package,
+  RotateCcw,
+  Plus,
+  Minus,
+  ArrowUpRight,
+  Check,
+} from "lucide-react";
+
+import { KIT_OPTIONS, MAX_PER_PRODUCT, formatKitPrice } from "@/data/kit";
+
+export default function KitSummary({
+  selectedKit,
+  onKitChange,
+  selectedItems,
+  totalQuantity,
+  subtotal,
+  savings,
+  total,
+  onAdd,
+  onRemove,
+  onReset,
+  onAddToCart,
+  cartMessage,
+}) {
+  const remaining = Math.max(0, selectedKit.size - totalQuantity);
+
+  const progress = Math.min(100, (totalQuantity / selectedKit.size) * 100);
+
+  const isComplete = totalQuantity === selectedKit.size;
+
+  return (
+    <aside className="min-w-0 overflow-hidden rounded-[24px] border border-[var(--hairline)] bg-white shadow-[0_8px_30px_rgba(21,46,77,0.06)]">
+      <div className="[scrollbar-width:thin] p-4 sm:p-5 lg:max-h-[calc(100dvh-130px)] lg:overflow-y-auto lg:overscroll-contain">
+        {/* ==========================================
+            HEADER
+        ========================================== */}
+
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <span className="text-ng-label text-muted font-sans font-semibold tracking-wider uppercase">
+              Build a Kit
+            </span>
+
+            <h2 className="font-heading text-primary mt-1 text-xl font-semibold tracking-tight sm:text-2xl">
+              Your Kit.
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onClick={onReset}
+            disabled={totalQuantity === 0}
+            className="border-primary/10 text-ng-data text-primary hover:bg-primary/5 inline-flex items-center gap-1.5 rounded-full border px-3 py-2 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <RotateCcw size={13} />
+            Reset
+          </button>
+        </div>
+
+        <p className="text-ng-data text-muted mt-3 leading-5">
+          Maximum {MAX_PER_PRODUCT} units of the same product per kit.
+        </p>
+
+        {/* ==========================================
+            KIT SIZE OPTIONS
+        ========================================== */}
+
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          {KIT_OPTIONS.map((kit) => {
+            const selected = selectedKit.id === kit.id;
+
+            return (
+              <button
+                key={kit.id}
+                type="button"
+                disabled={totalQuantity > kit.size}
+                aria-pressed={selected}
+                onClick={() => onKitChange(kit)}
+                className={`relative rounded-[16px] border p-3 text-left transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-40 ${
+                  selected
+                    ? "border-[var(--gold-deep)] bg-[#FFFCF5] ring-1 ring-[var(--gold-deep)]/20"
+                    : "border-[var(--hairline)] bg-white hover:border-[var(--gold-deep)]/50"
+                }`}
+              >
+               
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-ng-label text-muted font-semibold tracking-wide uppercase">
+                    {kit.name}
+                  </span>
+
+                  <span
+                    className={`flex size-4 shrink-0 items-center justify-center rounded-full border ${
+                      selected
+                        ? "border-[var(--gold-deep)] bg-[var(--gold-deep)] text-white"
+                        : "border-primary/20 bg-white"
+                    }`}
+                  >
+                    {selected && <Check size={10} strokeWidth={3} />}
+                  </span>
+                </div>
+
+                <span className="font-heading text-primary mt-2 block text-lg leading-none font-semibold">
+                  {kit.size} Vials
+                </span>
+
+                <span className="text-ng-data mt-2 block font-semibold text-[var(--gold-deep)]">
+                  Save {kit.discount}%
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* ==========================================
+            KIT PROGRESS
+        ========================================== */}
+
+        <div className="mt-4 rounded-2xl border border-[var(--hairline)] bg-[#FAF9F6] p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-ng-data text-primary font-semibold">
+              {totalQuantity} of {selectedKit.size} vials
+            </span>
+
+            <span className="text-ng-data font-semibold text-[var(--gold-deep)] tabular-nums">
+              {Math.round(progress)}%
+            </span>
+          </div>
+
+          <div
+            role="progressbar"
+            aria-label="Kit completion"
+            aria-valuemin={0}
+            aria-valuemax={selectedKit.size}
+            aria-valuenow={totalQuantity}
+            className="mt-3 h-2 overflow-hidden rounded-full border border-[var(--gold-deep)]/15 bg-white"
+          >
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[var(--gold-light)] to-[var(--gold-deep)] transition-all duration-500 ease-out"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+
+          <p aria-live="polite" className="text-ng-data text-muted mt-2">
+            {isComplete
+              ? "Your kit is complete."
+              : `${remaining} more ${
+                  remaining === 1 ? "vial" : "vials"
+                } needed`}
+          </p>
+        </div>
+
+        {/* ==========================================
+            SELECTED PRODUCTS
+        ========================================== */}
+
+        <div className="mt-5">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h3 className="font-heading text-ng-body text-primary font-semibold">
+              Selected Products
+            </h3>
+
+            <span className="bg-primary/5 text-ng-data text-primary rounded-full px-2.5 py-1 font-medium">
+              {totalQuantity} items
+            </span>
+          </div>
+
+          {selectedItems.length > 0 ? (
+            <div className="max-h-[260px] [scrollbar-width:thin] space-y-2 overflow-y-auto overscroll-contain pr-1">
+              {selectedItems.map((item) => {
+                const productQuantity = selectedItems
+                  .filter((entry) => entry.product.slug === item.product.slug)
+                  .reduce((sum, entry) => sum + entry.quantity, 0);
+
+                const canIncrease =
+                  remaining > 0 &&
+                  productQuantity < MAX_PER_PRODUCT &&
+                  item.variant.inStock !== false &&
+                  (item.variant.stock == null ||
+                    item.quantity < Number(item.variant.stock));
+
+                return (
+                  <div
+                    key={item.key}
+                    className="flex min-w-0 items-center gap-2.5 rounded-[14px] border border-[var(--hairline)] bg-white p-2"
+                  >
+                    <div className="relative size-12 shrink-0 overflow-hidden rounded-[10px] bg-[var(--ivory)]">
+                      {item.product.image && (
+                        <Image
+                          src={item.product.image}
+                          alt={item.product.name}
+                          fill
+                          sizes="48px"
+                          className="object-cover"
+                        />
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p
+                        title={item.product.name}
+                        className="text-ng-data text-primary truncate font-semibold"
+                      >
+                        {item.product.name}
+                      </p>
+
+                      <p className="text-ng-label text-muted mt-0.5 leading-4">
+                        {item.variant.label}
+                      </p>
+
+                      <p className="text-ng-data text-primary mt-1 font-semibold">
+                        {formatKitPrice(
+                          Number(item.variant.price) * item.quantity,
+                        )}
+                      </p>
+                    </div>
+
+                    {/* QUANTITY CONTROLS */}
+
+                    <div className="border-primary/10 flex shrink-0 items-center gap-1 rounded-full border bg-[#F5F7FA] p-0.5">
+                      <button
+                        type="button"
+                        aria-label={`Remove one ${item.product.name} ${item.variant.label}`}
+                        onClick={() => onRemove(item.key)}
+                        className="text-primary hover:bg-primary/10 flex size-6 items-center justify-center rounded-full bg-white transition-colors"
+                      >
+                        <Minus size={12} strokeWidth={2} />
+                      </button>
+
+                      <span className="text-primary min-w-4 text-center text-xs font-semibold tabular-nums">
+                        {item.quantity}
+                      </span>
+
+                      <button
+                        type="button"
+                        disabled={!canIncrease}
+                        aria-label={`Add one ${item.product.name} ${item.variant.label}`}
+                        onClick={() => onAdd(item.product, item.variant)}
+                        className="bg-primary flex size-6 items-center justify-center rounded-full text-white transition-colors hover:bg-[var(--navy)] disabled:cursor-not-allowed disabled:opacity-35"
+                      >
+                        <Plus size={12} strokeWidth={2} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="border-primary/15 flex min-h-[110px] flex-col items-center justify-center rounded-2xl border border-dashed bg-[#FAFBFC] px-4 py-5 text-center">
+              <Package
+                size={26}
+                strokeWidth={1.4}
+                className="text-primary/35"
+              />
+
+              <p className="text-ng-data text-muted mt-2 max-w-[210px] leading-5">
+                Your selected products will appear here.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* ==========================================
+            ORDER TOTALS
+        ========================================== */}
+
+        <dl className="border-primary/10 text-ng-data mt-5 space-y-2.5 border-t pt-4">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-muted">Product subtotal</dt>
+
+            <dd className="text-primary font-semibold tabular-nums">
+              {formatKitPrice(subtotal)}
+            </dd>
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-muted">
+              Kit Savings ({selectedKit.discount}%)
+            </dt>
+
+            <dd className="font-semibold text-[var(--gold-deep)] tabular-nums">
+              −{formatKitPrice(savings)}
+            </dd>
+          </div>
+
+          <div className="border-primary/10 flex items-center justify-between gap-3 border-t pt-3">
+            <dt className="font-heading text-ng-body text-primary font-semibold">
+              Your Kit Total
+            </dt>
+
+            <dd className="font-heading text-primary text-[24px] leading-none font-semibold tracking-tight tabular-nums">
+              {formatKitPrice(total)}
+            </dd>
+          </div>
+        </dl>
+
+        {/* ==========================================
+            ADD KIT TO CART
+        ========================================== */}
+
+        <button
+          type="button"
+          disabled={!isComplete}
+          onClick={onAddToCart}
+          className="btn-hero-primary text-ng-data mt-4 flex min-h-11 w-full items-center justify-center gap-2 px-4 font-semibold disabled:pointer-events-none disabled:opacity-45"
+        >
+          {isComplete ? (
+            <>
+              Add Kit to Cart
+              <ArrowUpRight size={16} />
+            </>
+          ) : (
+            `Select ${remaining} More to Continue`
+          )}
+        </button>
+
+        {cartMessage && (
+          <p
+            role="status"
+            className="text-ng-data text-primary mt-3 text-center leading-5"
+          >
+            {cartMessage}
+          </p>
+        )}
+
+        <p className="text-ng-label text-muted mt-3 text-center leading-5">
+          Kit savings apply once your kit is complete. Shipping and taxes are
+          excluded.
+        </p>
+      </div>
+    </aside>
+  );
+}

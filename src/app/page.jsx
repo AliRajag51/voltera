@@ -24,7 +24,7 @@ import Link from "next/link";
 const trustPoints = [
   { value: "99%+", label: "Purity", icon: "/icons/content.json" },
   { value: "Same-Day", label: "Shipping", icon: "/icons/truck.json" },
-  { value: "3rd Party", label: "Tested", icon: "/icons/sterility.json" },
+  { value: "US Lab", label: "Tested", icon: "/icons/sterility.json" },
 ];
 
 export default function HomePage() {
@@ -43,9 +43,9 @@ export default function HomePage() {
               data-hero-heading
               className="font-heading text-[clamp(1.6rem,9vw,4.1rem)] leading-[1.06] font-semibold tracking-[-0.04em] lg:text-[clamp(2.65rem,4.5vw,4.1rem)]"
             >
-              <span className="block whitespace-nowrap">Pure Science.</span>
+              <span className="block whitespace-nowrap">Purity Verified</span>
               <span className="hero-gradient-text block whitespace-nowrap">
-                Proven Quality.
+                Research Peptides
               </span>
             </h1>
 
@@ -53,8 +53,8 @@ export default function HomePage() {
               data-hero-description
               className="text-primary-dark/80 mt-3 max-w-[46ch] text-base leading-[1.55] sm:mt-5 sm:text-lg sm:leading-[1.6] lg:text-[22px]"
             >
-              Uncompromising standards. Accredited US lab testing. Every
-              compound verified and documented.
+              Uncompromising standards. Independently tested by accredited US
+              laboratories. A COA for every batch.
             </p>
 
             <div
@@ -63,17 +63,27 @@ export default function HomePage() {
             >
               <Link
                 href="/shop"
-                className="hero-btn hero-btn-navy inline-flex h-12 sm:h-14 items-center justify-center gap-1.5 rounded-full px-2 text-sm min-[360px]:text-[15px] font-bold whitespace-nowrap sm:gap-3 sm:px-8 sm:text-base"
+                className="hero-btn hero-btn-navy inline-flex h-12 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-bold whitespace-nowrap min-[360px]:text-[15px] sm:h-14 sm:gap-3 sm:px-8 sm:text-base"
               >
                 Shop Peptides
-                <ArrowUpRight size={18} strokeWidth={2.2} aria-hidden="true" className="shrink-0" />
+                <ArrowUpRight
+                  size={18}
+                  strokeWidth={2.2}
+                  aria-hidden="true"
+                  className="shrink-0"
+                />
               </Link>
               <Link
                 href="/coa"
-                className="hero-btn hero-btn-outline inline-flex h-12 sm:h-14 items-center justify-center gap-1.5 rounded-full px-2 text-sm min-[360px]:text-[15px] font-bold whitespace-nowrap sm:gap-3 sm:px-8 sm:text-base"
+                className="hero-btn hero-btn-outline inline-flex h-12 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-bold whitespace-nowrap min-[360px]:text-[15px] sm:h-14 sm:gap-3 sm:px-8 sm:text-base"
               >
                 View COA
-                <ArrowUpRight size={18} strokeWidth={2.2} aria-hidden="true" className="shrink-0" />
+                <ArrowUpRight
+                  size={18}
+                  strokeWidth={2.2}
+                  aria-hidden="true"
+                  className="shrink-0"
+                />
               </Link>
             </div>
 
@@ -91,7 +101,7 @@ export default function HomePage() {
                     className="block size-8 shrink-0 sm:size-9 xl:size-11"
                   />
                   <span className="min-w-0">
-                    <strong className="font-heading text-primary block text-[15px] leading-tight font-bold sm:text-[17px] tracking-[-0.02em] whitespace-nowrap xl:text-xl">
+                    <strong className="font-heading text-primary block text-[15px] leading-tight font-bold tracking-[-0.02em] whitespace-nowrap sm:text-[17px] xl:text-xl">
                       {value}
                     </strong>{" "}
                     <span className="text-primary-dark/80 block text-sm leading-snug">
@@ -101,7 +111,6 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-
           </div>
           <HeroVialStage />
         </div>
@@ -114,7 +123,7 @@ export default function HomePage() {
         aria-label="Research collection"
         className="bg-white px-4 py-12 sm:px-6 md:py-16 lg:px-8"
       >
-        <div className="collection-band relative isolate mx-auto grid aspect-[941/1672] max-w-7xl content-start items-start gap-6 overflow-hidden rounded-[20px] px-5 pt-10 text-center sm:aspect-auto sm:min-h-[900px] sm:px-10 md:aspect-auto md:min-h-[38vw] md:content-center md:items-center md:grid-cols-2 md:py-8 md:text-left lg:px-16 xl:min-h-[512px]">
+        <div className="collection-band relative isolate mx-auto grid aspect-[941/1672] max-w-7xl content-start items-start gap-6 overflow-hidden rounded-[20px] px-5 pt-10 text-center sm:aspect-auto sm:min-h-[900px] sm:px-10 md:aspect-auto md:min-h-[38vw] md:grid-cols-2 md:content-center md:items-center md:py-8 md:text-left lg:px-16 xl:min-h-[512px]">
           <Image
             src="/assets-v/precision-blue-mobile.png"
             fill
@@ -154,7 +163,6 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-
         </div>
       </section>
 

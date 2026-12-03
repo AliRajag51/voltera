@@ -1,4 +1,10 @@
-import { FlaskRound, LayoutGrid, Snowflake, SprayCan } from "lucide-react";
+import {
+  FlaskRound,
+  LayoutGrid,
+  Snowflake,
+  SprayCan,
+  PackagePlus,
+} from "lucide-react";
 
 import { PRODUCT_FORMS } from "@/data/products";
 
@@ -14,8 +20,6 @@ const descriptions = {
   sprays: "Research compounds supplied in spray format.",
 };
 
-// The four shop categories the client uses, in the client's order.
-// Shared by the header Shop menu and the home page category cards.
 export const SHOP_CATEGORIES = [
   {
     slug: "all",
@@ -24,6 +28,7 @@ export const SHOP_CATEGORIES = [
     href: "/shop",
     description: "Browse the full research catalog.",
   },
+
   ...PRODUCT_FORMS.map(({ slug, label }) => ({
     slug,
     label,
@@ -31,4 +36,12 @@ export const SHOP_CATEGORIES = [
     href: `/shop?category=${slug}`,
     description: descriptions[slug],
   })),
+
+  {
+    slug: "build-your-own-kit",
+    label: "Build Your Own Kit",
+    icon: PackagePlus,
+    href: "/build-your-own-kit",
+    description: "Customize your research kit and unlock exclusive savings.",
+  },
 ];

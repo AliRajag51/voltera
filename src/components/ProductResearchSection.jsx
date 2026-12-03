@@ -3,15 +3,11 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
-  Check,
   ChevronDown,
-  Download,
   FileCheck2,
   FileText,
   FlaskConical,
   Package,
-  Plus,
-  Minus,
   ShieldCheck,
 } from "lucide-react";
 
@@ -22,14 +18,24 @@ const tabs = [
 ];
 
 function DetailRow({ label, value }) {
+  if (
+    value == null ||
+    String(value).trim() === "" ||
+    ["not provided", "not specified", "—"].includes(
+      String(value).trim().toLowerCase(),
+    )
+  ) {
+    return null;
+  }
+
   return (
-    <div className="border-primary/10 flex items-start justify-between gap-4 border-b py-4 last:border-b-0">
-      <dt className="text-muted shrink-0 font-sans text-ng-label font-medium tracking-wide uppercase">
+    <div className="border-primary/10 flex items-start justify-between gap-4 border-b py-3.5 last:border-b-0">
+      <dt className="text-muted text-ng-label shrink-0 font-sans font-medium tracking-wide uppercase">
         {label}
       </dt>
 
-      <dd className="text-primary max-w-[65%] text-right font-sans text-ng-data leading-5 font-semibold break-words">
-        {value || "Not provided"}
+      <dd className="text-primary text-ng-data max-w-[65%] text-right font-sans leading-5 font-semibold break-words">
+        {value}
       </dd>
     </div>
   );
@@ -52,9 +58,7 @@ function Accordion({ title, children }) {
         onClick={() => setOpen((previous) => !previous)}
         className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left"
       >
-        <span className="font-heading text-primary text-ng-data">
-          {title}
-        </span>
+        <span className="font-heading text-primary text-ng-data">{title}</span>
 
         <span
           className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
@@ -73,7 +77,7 @@ function Accordion({ title, children }) {
         }`}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="border-primary/10 text-muted border-t px-5 py-5 font-sans text-ng-data leading-7">
+          <div className="border-primary/10 text-muted text-ng-data border-t px-5 py-5 font-sans leading-7">
             {children}
           </div>
         </div>
@@ -83,37 +87,56 @@ function Accordion({ title, children }) {
 }
 
 function TabContent({ activeTab, product, specificationRows }) {
+  const normalizeLabel = (label) => label.trim().toLowerCase();
+
   const specifications = Object.fromEntries(
-    specificationRows.map((row) => [row.label.toLowerCase(), row.value]),
+    specificationRows.map((row) => [normalizeLabel(row.label), row.value]),
   );
+
+  const excludedFields = new Set([
+    "product",
+    "product name",
+    "category",
+    "form",
+    "container",
+    "intended use",
+    "storage",
+    "batch",
+    "batch number",
+    "lot",
+    "lot number",
+    "laboratory",
+    "method",
+    "reconstitution",
+  ]);
+
+  const recordRows = specificationRows.filter(
+    (row) => !excludedFields.has(normalizeLabel(row.label)),
+  );
+
+  // ==========================================
+  // PRODUCT RECORD
+  // ==========================================
 
   if (activeTab === "record") {
     return (
       <>
-        <div className="mb-5">
-          <div className="border-secondary/20 bg-secondary/10 text-secondary-dark mb-4 flex size-11 items-center justify-center rounded-xl border">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="border-secondary/20 bg-secondary/10 text-secondary-dark flex size-11 shrink-0 items-center justify-center rounded-xl border">
             <FlaskConical size={21} />
           </div>
 
           <h3 className="font-heading text-primary text-[20px]">
             Product Record
           </h3>
-
-          <p className="text-muted mt-3 font-sans text-ng-body leading-7">
-            Product information and specifications for{" "}
-            <span className="text-primary font-semibold">{product.name}</span>.
-          </p>
         </div>
 
         <dl className="border-primary/10 border-t">
           <DetailRow label="Product" value={product.name} />
 
-          <DetailRow
-            label="Category"
-            value={product.category || "Research Compound"}
-          />
+          <DetailRow label="Category" value={product.category} />
 
-          {specificationRows.map((row) => (
+          {recordRows.map((row) => (
             <DetailRow key={row.label} label={row.label} value={row.value} />
           ))}
         </dl>
@@ -121,22 +144,21 @@ function TabContent({ activeTab, product, specificationRows }) {
     );
   }
 
+  // ==========================================
+  // STORAGE & HANDLING
+  // ==========================================
+
   if (activeTab === "storage") {
     return (
       <>
-        <div className="mb-5">
-          <div className="border-secondary/20 bg-secondary/10 text-secondary-dark mb-4 flex size-11 items-center justify-center rounded-xl border">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="border-secondary/20 bg-secondary/10 text-secondary-dark flex size-11 shrink-0 items-center justify-center rounded-xl border">
             <Package size={21} />
           </div>
 
           <h3 className="font-heading text-primary text-[20px]">
             Storage & Handling
           </h3>
-
-          <p className="text-muted mt-3 font-sans text-ng-body leading-7">
-            Handling information for {product.name}. Follow the product-specific
-            documentation when available.
-          </p>
         </div>
 
         <dl className="border-primary/10 border-t">
@@ -154,7 +176,7 @@ function TabContent({ activeTab, product, specificationRows }) {
             value={
               product.specifications?.storage ||
               product.storage ||
-              "Refer to product documentation"
+              specifications.storage
             }
           />
         </dl>
@@ -162,43 +184,35 @@ function TabContent({ activeTab, product, specificationRows }) {
     );
   }
 
-  const batch =
-    product.specifications?.batch || product.batch || "Not provided";
-
-  const lot = product.specifications?.lot || product.lot || "Not provided";
-
-  const laboratory =
-    product.specifications?.laboratory || product.laboratory || "Not provided";
-
-  const method =
-    product.specifications?.method || product.method || "Not provided";
+  // ==========================================
+  // DOCUMENTATION
+  // ==========================================
 
   return (
     <>
-      <div className="mb-5">
-        <div className="border-secondary/20 bg-secondary/10 text-secondary-dark mb-4 flex size-11 items-center justify-center rounded-xl border">
+      <div className="mb-4 flex items-center gap-3">
+        <div className="border-secondary/20 bg-secondary/10 text-secondary-dark flex size-11 shrink-0 items-center justify-center rounded-xl border">
           <FileCheck2 size={21} />
         </div>
 
         <h3 className="font-heading text-primary text-[20px]">Documentation</h3>
-
-        <p className="text-muted mt-3 font-sans text-ng-body leading-7">
-          Available documentation for{" "}
-          <span className="text-primary font-semibold">{product.name}</span>{" "}
-          appears in the certificate archive. Only provided information is
-          displayed.
-        </p>
       </div>
 
-      <dl className="border-primary/10 border-t">
-        <DetailRow label="Batch" value={batch} />
+      <p className="text-muted text-ng-body font-sans leading-6">
+        View available batch-specific certificates and analytical results in the
+        certificate archive.
+      </p>
 
-        <DetailRow label="Lot" value={lot} />
-
-        <DetailRow label="Method" value={method} />
-
-        <DetailRow label="Laboratory" value={laboratory} />
-      </dl>
+      <a
+        href="#certificate-archive"
+        className="group text-primary text-ng-data mt-5 inline-flex items-center gap-2 font-sans font-semibold"
+      >
+        View Certificate Archive
+        <ArrowUpRight
+          size={16}
+          className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        />
+      </a>
     </>
   );
 }
@@ -238,15 +252,12 @@ function CertificateArchive({ product, certificatePdf }) {
 
   return (
     <section
+      id="certificate-archive"
       aria-labelledby="certificate-archive-title"
-      className="border-primary/10 min-w-0 overflow-hidden rounded-[22px] border bg-[linear-gradient(145deg,#FFFFFF_0%,#F7F9FD_100%)]"
+      className="border-primary/10 min-w-0 scroll-mt-28 overflow-hidden rounded-[22px] border bg-[linear-gradient(145deg,#FFFFFF_0%,#F7F9FD_100%)]"
     >
       <header className="flex flex-wrap items-start justify-between gap-4 px-5 pt-6 pb-5 sm:px-6">
         <div>
-          <p className="text-secondary-dark font-sans text-ng-label font-bold tracking-[0.16em] uppercase">
-            Certificate Archive
-          </p>
-
           <h2
             id="certificate-archive-title"
             className="font-heading text-primary mt-2 text-[19px] leading-tight sm:text-[22px]"
@@ -254,12 +265,12 @@ function CertificateArchive({ product, certificatePdf }) {
             Certificates of Analysis
           </h2>
 
-          <p className="text-muted mt-2 font-sans text-ng-data">
+          <p className="text-muted text-ng-data mt-2 font-sans">
             {product.name}
           </p>
         </div>
 
-        <span className="bg-primary text-accent-light inline-flex shrink-0 items-center rounded-full px-3 py-2 font-sans text-ng-data font-bold">
+        <span className="bg-primary text-accent-light text-ng-data inline-flex shrink-0 items-center rounded-full px-3 py-2 font-sans font-bold">
           {certificates.length} FILED
         </span>
       </header>
@@ -270,23 +281,23 @@ function CertificateArchive({ product, certificatePdf }) {
             <table className="w-full min-w-[540px] border-collapse text-left">
               <thead>
                 <tr className="bg-primary-soft">
-                  <th className="text-primary px-4 py-4 font-sans text-ng-label font-bold tracking-[0.1em] uppercase">
+                  <th className="text-primary text-ng-label px-4 py-4 font-sans font-bold tracking-[0.1em] uppercase">
                     Lot
                   </th>
 
-                  <th className="text-primary px-3 py-4 font-sans text-ng-label font-bold tracking-[0.1em] uppercase">
+                  <th className="text-primary text-ng-label px-3 py-4 font-sans font-bold tracking-[0.1em] uppercase">
                     Assayed
                   </th>
 
-                  <th className="text-primary px-3 py-4 font-sans text-ng-label font-bold tracking-[0.1em] uppercase">
+                  <th className="text-primary text-ng-label px-3 py-4 font-sans font-bold tracking-[0.1em] uppercase">
                     Purity
                   </th>
 
-                  <th className="text-primary px-3 py-4 font-sans text-ng-label font-bold tracking-[0.1em] uppercase">
+                  <th className="text-primary text-ng-label px-3 py-4 font-sans font-bold tracking-[0.1em] uppercase">
                     Laboratory
                   </th>
 
-                  <th className="text-primary px-4 py-4 text-right font-sans text-ng-label font-bold tracking-[0.1em] uppercase">
+                  <th className="text-primary text-ng-label px-4 py-4 text-right font-sans font-bold tracking-[0.1em] uppercase">
                     File
                   </th>
                 </tr>
@@ -300,20 +311,20 @@ function CertificateArchive({ product, certificatePdf }) {
                       className="border-primary/10 border-t transition-colors duration-200 hover:bg-[#FAFBFE]"
                     >
                       <td className="px-4 py-4">
-                        <span className="text-primary font-sans text-ng-data font-semibold">
+                        <span className="text-primary text-ng-data font-sans font-semibold">
                           {certificate.lot}
                         </span>
                       </td>
 
-                      <td className="text-muted px-3 py-4 font-sans text-ng-data">
+                      <td className="text-muted text-ng-data px-3 py-4 font-sans">
                         {certificate.date}
                       </td>
 
-                      <td className="text-secondary-dark px-3 py-4 font-sans text-ng-data font-bold">
+                      <td className="text-secondary-dark text-ng-data px-3 py-4 font-sans font-bold">
                         {certificate.purity}
                       </td>
 
-                      <td className="text-muted px-3 py-4 font-sans text-ng-data">
+                      <td className="text-muted text-ng-data px-3 py-4 font-sans">
                         {certificate.laboratory}
                       </td>
 
@@ -322,7 +333,7 @@ function CertificateArchive({ product, certificatePdf }) {
                           href={certificate.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="navy-cta inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 font-sans text-ng-data font-semibold whitespace-nowrap text-white transition-all duration-300"
+                          className="navy-cta text-ng-data inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 font-sans font-semibold whitespace-nowrap text-white transition-all duration-300"
                         >
                           View
                           <ArrowUpRight size={14} />
@@ -338,7 +349,7 @@ function CertificateArchive({ product, certificatePdf }) {
                         className="text-secondary-dark mx-auto"
                       />
 
-                      <p className="text-muted mt-3 font-sans text-ng-data">
+                      <p className="text-muted text-ng-data mt-3 font-sans">
                         No certificate files are currently provided.
                       </p>
                     </td>
@@ -348,29 +359,6 @@ function CertificateArchive({ product, certificatePdf }) {
             </table>
           </div>
         </div>
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 px-1">
-          <p className="text-muted font-sans text-ng-data leading-5">
-            {certificates.length === 1
-              ? "1 available certificate record."
-              : `${certificates.length} available certificate records.`}
-          </p>
-
-          {certificates.length > 0 && (
-            <a
-              href={certificates[0].url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group text-secondary-dark hover:text-primary inline-flex items-center gap-2 font-sans text-ng-data font-bold transition-colors"
-            >
-              View Certificate
-              <ArrowUpRight
-                size={15}
-                className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </a>
-          )}
-        </div>
       </div>
 
       <footer className="border-primary/10 flex items-start gap-3 border-t bg-white/70 px-5 py-4 sm:px-6">
@@ -379,7 +367,7 @@ function CertificateArchive({ product, certificatePdf }) {
           className="text-secondary-dark mt-0.5 shrink-0"
         />
 
-        <p className="text-muted font-sans text-ng-data leading-6">
+        <p className="text-muted text-ng-data font-sans leading-6">
           Review each certificate for its specific analytical information.
           Missing values are not presented as verified results.
         </p>
@@ -423,7 +411,7 @@ export default function ProductResearchSection({
                 aria-selected={selected}
                 aria-controls={`research-panel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-full border px-4 py-3 font-sans text-ng-data font-bold whitespace-nowrap transition-all duration-300 sm:px-5 ${
+                className={`text-ng-data rounded-full border px-4 py-3 font-sans font-bold whitespace-nowrap transition-all duration-300 sm:px-5 ${
                   selected
                     ? "border-primary bg-primary text-white shadow-[0_6px_18px_rgba(1,17,59,0.12)]"
                     : "border-primary/15 text-primary hover:border-secondary bg-white hover:bg-[#FFF9EF]"
@@ -449,26 +437,7 @@ export default function ProductResearchSection({
           />
         </div>
 
-        <div className="mt-4 space-y-3">
-          <Accordion title="Research Summary">
-            <p>
-              {product.description ||
-                `${product.name} is provided for appropriate scientific and laboratory research.`}
-            </p>
-          </Accordion>
-
-          <Accordion title="Handling & Reconstitution">
-            <p>
-              Follow the handling instructions supplied with the product, where
-              available.
-            </p>
-
-            <p className="mt-3">
-              No product-specific reconstitution procedure has been provided in
-              this section.
-            </p>
-          </Accordion>
-
+        <div className="mt-4">
           <Accordion title="Research Use & Safety">
             <div className="flex items-start gap-3">
               <ShieldCheck
@@ -476,17 +445,11 @@ export default function ProductResearchSection({
                 className="text-secondary-dark mt-1 shrink-0"
               />
 
-              <div>
-                <p>
-                  This product is intended exclusively for appropriate
-                  laboratory and in-vitro research.
-                </p>
-
-                <p className="mt-3">
-                  Not intended for human consumption, clinical administration,
-                  veterinary use, or diagnostic or therapeutic purposes.
-                </p>
-              </div>
+              <p>
+                For scientific and laboratory research only. Not intended for
+                human or veterinary use, consumption, diagnostic or therapeutic
+                purposes.
+              </p>
             </div>
           </Accordion>
         </div>

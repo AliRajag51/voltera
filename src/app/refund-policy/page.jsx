@@ -8,21 +8,16 @@ export const metadata = {
 
 const sections = [
   {
-    title: "Refund & Return Policy",
+    title: "01. All Sales Are Final",
     paragraphs: [
       "Effective Date: April 26, 2026",
-      "This Refund & Return Policy outlines how Voltera Sciences handles order issues, shipping concerns, and limited exceptions. Due to the nature of our products, all sales are considered final once an order has been successfully placed.",
-    ],
-  },
-  {
-    title: "1. All Sales Are Final",
-    paragraphs: [
+      "Due to the nature of our products, all sales are considered final once an order has been successfully placed.",
       "All products offered by Voltera Sciences are intended strictly for laboratory research use only. Due to the sensitive and controlled nature of these materials, we do not accept returns, exchanges, or cancellations once an order has been processed.",
       "By placing an order, you acknowledge and agree that all purchases are final.",
     ],
   },
   {
-    title: "2. Order Issues & Exceptions",
+    title: "02. Order Issues & Exceptions",
     paragraphs: [
       "While all sales are final, we may review limited cases under the following conditions:",
     ],
@@ -36,27 +31,27 @@ const sections = [
     ],
   },
   {
-    title: "3. Reporting an Issue",
+    title: "03. Reporting an Issue",
     paragraphs: [
-      "Any issue must be reported within 48 hours of delivery. Requests submitted after this timeframe may not be eligible for review.",
       "Customers may be required to provide supporting evidence such as photos of the package, product, or shipping label to assist in verification.",
     ],
+    note: "Any issue must be reported within 48 hours of delivery. Requests submitted after this timeframe may not be eligible for review.",
   },
   {
-    title: "4. Shipping Responsibility",
+    title: "04. Shipping Responsibility",
     paragraphs: [
       "Once an order has been shipped, Voltera Sciences is not responsible for delays caused by carriers, customs processing, or incorrect shipping information provided at checkout.",
       "Customers are responsible for ensuring all shipping details are accurate before completing their order.",
     ],
   },
   {
-    title: "5. Non-Returnable Items",
+    title: "05. Non-Returnable Items",
     paragraphs: [
       "For safety, compliance, and quality control reasons, all products are non-returnable and non-refundable. We cannot accept returned items under any circumstances.",
     ],
   },
   {
-    title: "6. Policy Updates",
+    title: "06. Policy Updates",
     paragraphs: [
       "Voltera Sciences reserves the right to update or modify this policy at any time without prior notice. Continued use of our website indicates acceptance of these terms.",
     ],
@@ -66,8 +61,8 @@ const sections = [
 export default function RefundPolicyPage() {
   return (
     <LegalPage
-      title="Refund Policy"
-      description="Information about order cancellations, damaged shipments, returns, and refund requests."
+      title="Refund & Return Policy"
+      description="Understand our refund and return guidelines, eligibility requirements, and the process for submitting a request. Our support team is available to assist with order-related concerns and applicable resolutions."
       sections={sections}
     />
   );

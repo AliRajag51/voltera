@@ -13,7 +13,11 @@ import {
 
 import usa from "@/data/us-map-data.json";
 
-const hub = { x: 445.7, y: 379.2 };
+const hub = {
+  name: "Houston",
+  x: 465,
+  y: 428,
+};
 
 const destinations = [
   { name: "Seattle", x: 124.3, y: 51.6 },
@@ -153,7 +157,7 @@ export default function USShippingCoverage() {
       className="relative w-full overflow-hidden bg-white px-4 py-14 sm:px-6 md:py-20 lg:px-8"
     >
       <div className="mx-auto max-w-7xl">
-        <header className="mb-5 md:mb-8 flex items-center justify-between gap-2 sm:items-end sm:gap-5">
+        <header className="mb-5 flex items-center justify-between gap-2 sm:items-end sm:gap-5 md:mb-8">
           <div className="max-w-2xl">
             <h2 id="shipping-coverage-title" className="section-heading">
               Across the <span className="text-secondary">United States.</span>
@@ -183,32 +187,32 @@ export default function USShippingCoverage() {
 
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] px-4 py-4 sm:px-6">
                 <div className="flex items-center gap-2.5">
-                  <span className="bg-primary text-white flex size-9 items-center justify-center rounded-lg border">
+                  <span className="bg-primary flex size-9 items-center justify-center rounded-lg border text-white">
                     <Navigation size={17} strokeWidth={1.8} />
                   </span>
 
                   <div>
-                    <h3 className="font-heading text-[13px] text-primary sm:text-[15px]">
+                    <h3 className="font-heading text-primary text-[13px] sm:text-[15px]">
                       United States
                     </h3>
 
-                    <p className="mt-1 text-[10px] text-muted">
+                    <p className="text-muted mt-1 text-[10px]">
                       Shipping Network
                     </p>
                   </div>
                 </div>
 
-                <span className="border-[var(--hairline)] bg-white text-primary inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-sans text-[10px] font-semibold">
+                <span className="text-primary inline-flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-white px-3 py-1.5 font-sans text-[10px] font-semibold">
                   <span className="bg-secondary size-1.5 rounded-full" />
                   Interactive Map
                 </span>
               </div>
 
-              <div className="relative z-10 flex w-full flex-1 items-center px-1 py-2 sm:min-h-[400px] sm:justify-center sm:py-5 sm:px-4 lg:min-h-[470px]">
+              <div className="relative z-10 flex w-full flex-1 items-center px-1 py-2 sm:min-h-[400px] sm:justify-center sm:px-4 sm:py-5 lg:min-h-[470px]">
                 <svg
                   viewBox="0 0 900 540"
                   role="group"
-                  aria-label="Interactive United States shipping map with illustrative routes from Dallas"
+                  aria-label={`Interactive United States shipping map with illustrative routes from ${hub.name}`}
                   preserveAspectRatio="xMidYMid meet"
                   className="block h-auto w-full shrink-0 sm:max-w-[850px]"
                 >
@@ -409,7 +413,7 @@ export default function USShippingCoverage() {
                     paintOrder="stroke"
                     className="pointer-events-none max-sm:text-[22px]"
                   >
-                    Dallas
+                    {hub.name}
                   </text>
                 </svg>
               </div>
@@ -419,7 +423,7 @@ export default function USShippingCoverage() {
                   <span className="bg-primary size-2 rounded-full" />
 
                   <span className="text-muted text-[11px] font-medium">
-                    Dallas Hub
+                    {hub.name} Hub
                   </span>
                 </div>
 
@@ -446,20 +450,26 @@ export default function USShippingCoverage() {
               className="ship-panel flex min-w-0 flex-col rounded-[20px] p-4 sm:p-5"
             >
               <div className="border-primary/15 border-b pb-3">
-                <p className="text-muted text-xs font-semibold">Selected location</p>
-                <h3 aria-live="polite" className="font-heading text-primary mt-1 text-xl font-semibold">
-                  {hoveredCity || (hoveredState ? currentName : activeCity || currentName)}
+                <p className="text-muted text-xs font-semibold">
+                  Selected location
+                </p>
+                <h3
+                  aria-live="polite"
+                  className="font-heading text-primary mt-1 text-xl font-semibold"
+                >
+                  {hoveredCity ||
+                    (hoveredState ? currentName : activeCity || currentName)}
                 </h3>
               </div>
 
               <ul className="mb-auto space-y-2.5 py-3 sm:space-y-7 sm:py-7">
                 {shippingPerks.map(({ title, text, icon: Icon }) => (
                   <li key={title} className="flex items-center gap-3">
-                    <span className="bg-primary grid size-8 shrink-0 place-items-center rounded-lg sm:size-13 sm:rounded-[15px] text-white">
+                    <span className="bg-primary grid size-8 shrink-0 place-items-center rounded-lg text-white sm:size-13 sm:rounded-[15px]">
                       <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
                     </span>
                     <span className="min-w-0">
-                      <strong className="text-primary block text-sm leading-tight sm:text-[17px] font-bold">
+                      <strong className="text-primary block text-sm leading-tight font-bold sm:text-[17px]">
                         {title}
                       </strong>
                       <span className="text-primary-dark/80 block text-xs leading-snug sm:mt-1 sm:text-sm">

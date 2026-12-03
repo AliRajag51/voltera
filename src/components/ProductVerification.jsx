@@ -1,5 +1,6 @@
 ﻿import Image from "next/image";
 import { ArrowUpRight, Check, QrCode, Search, ShieldCheck } from "lucide-react";
+import BatchSearch from "./BatchSearch";
 
 const certificatePage = "/pngs/vials/rt10-coa-page-1.png";
 
@@ -18,7 +19,11 @@ const checks = [
 function PurityRing() {
   return (
     <div className="verify-ring">
-      <svg viewBox="0 0 120 120" aria-hidden="true" className="size-full -rotate-90">
+      <svg
+        viewBox="0 0 120 120"
+        aria-hidden="true"
+        className="size-full -rotate-90"
+      >
         <defs>
           <linearGradient id="verify-ring-gold" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#ffecac" />
@@ -26,7 +31,14 @@ function PurityRing() {
             <stop offset="100%" stopColor="#ca8b30" />
           </linearGradient>
         </defs>
-        <circle cx="60" cy="60" r={RING_RADIUS} fill="none" stroke="rgb(255 255 255 / 12%)" strokeWidth="9" />
+        <circle
+          cx="60"
+          cy="60"
+          r={RING_RADIUS}
+          fill="none"
+          stroke="rgb(255 255 255 / 12%)"
+          strokeWidth="9"
+        />
         <circle
           cx="60"
           cy="60"
@@ -58,7 +70,7 @@ export default function ProductVerification() {
     <section
       id="product-verification"
       aria-labelledby="verification-heading"
-      className="verify-band relative isolate overflow-hidden px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
+      className="verify-band relative z-20 isolate overflow-visible px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
     >
       <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
         {/* Left: a live-style batch lookup console */}
@@ -70,7 +82,10 @@ export default function ProductVerification() {
             </span>
           </h2>
 
-          <article className="verify-console mt-5 md:mt-8" aria-label="Sample batch verification for lot RT10-11032026">
+          <article
+            className="verify-console mt-5 md:mt-8"
+            aria-label="Sample batch verification for lot RT10-11032026"
+          >
             {/* Top bar */}
             <header className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
               <span className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-white/70 uppercase">
@@ -108,7 +123,10 @@ export default function ProductVerification() {
               <div className="min-w-0">
                 <ol className="verify-stepper">
                   {steps.map((step, index) => (
-                    <li key={step} className={index === steps.length - 1 ? "is-final" : ""}>
+                    <li
+                      key={step}
+                      className={index === steps.length - 1 ? "is-final" : ""}
+                    >
                       <span className="verify-stepper-dot">
                         <Check size={12} strokeWidth={3} aria-hidden="true" />
                       </span>
@@ -124,13 +142,20 @@ export default function ProductVerification() {
 
                   <div className="min-w-0 flex-1">
                     <h3 className="font-heading flex items-center gap-2 text-[16px] font-medium text-white sm:text-lg">
-                      Retatrutide 10 mg
-                      <ShieldCheck size={17} className="shrink-0 text-[#6fd3a2]" aria-hidden="true" />
+                      VLS-3RT 10 mg
+                      <ShieldCheck
+                        size={17}
+                        className="shrink-0 text-[#6fd3a2]"
+                        aria-hidden="true"
+                      />
                     </h3>
 
                     <dl className="mt-2 space-y-1.5">
                       {checks.map(({ label, value }) => (
-                        <div key={label} className="flex items-baseline justify-between gap-3 border-b border-dashed border-white/10 pb-1.5 text-[12px] sm:text-[13px]">
+                        <div
+                          key={label}
+                          className="flex items-baseline justify-between gap-3 border-b border-dashed border-white/10 pb-1.5 text-[12px] sm:text-[13px]"
+                        >
                           <dt className="text-white/60">{label}</dt>
                           <dd className="font-semibold text-white">{value}</dd>
                         </div>
@@ -150,30 +175,8 @@ export default function ProductVerification() {
             </footer>
           </article>
 
-          <form action="/coa" className="mt-5">
-            <label
-              htmlFor="verification-batch"
-              className="text-text font-sans text-sm font-semibold"
-            >
-              Have a different lot?
-            </label>
-            <div className="verify-search mt-2">
-              <Search
-                aria-hidden="true"
-                size={18}
-                className="ml-3 shrink-0 text-[#9fb3c4]"
-              />
-              <input
-                id="verification-batch"
-                name="q"
-                placeholder="Enter your batch number"
-                className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base outline-none"
-              />
-              <button type="submit" className="btn-primary h-11 shrink-0 gap-1.5 px-4 text-sm sm:px-5">
-                Find report
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
-            </div>
+          <form className="mt-5">
+            <BatchSearch />
           </form>
         </div>
 
@@ -184,7 +187,7 @@ export default function ProductVerification() {
           className="block rounded-xl focus-visible:outline-2"
         >
           <Image
-            src="/pngs/vials/rt10-verification.png"
+            src="/pngs/vials/vls-3rt-verification.png"
             width={950}
             height={1080}
             sizes="(min-width: 1024px) 550px, 95vw"

@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Plus, Eye, FlaskConical } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 
+import { isVariantOnSale, getDiscountPercentage } from "@/lib/sales";
+
 const MAX_VISIBLE_VARIANTS = 2;
 
 const formatPrice = (price) => {
@@ -21,16 +23,27 @@ const formatPrice = (price) => {
 
 // Card pills show the headline dose only, e.g. "10mg (5mg + 5mg)" -> "10mg".
 // The full label stays in the title tooltip and in Quick View.
-const shortLabel = (label = "") => label.replace(/\s*\(.*\)\s*$/, "").trim() || label;
+const shortLabel = (label = "") =>
+  label.replace(/\s*\(.*\)\s*$/, "").trim() || label;
 
 const PILL_BASE =
   "inline-flex h-6 min-w-0 items-center justify-center rounded-full border px-2.5 font-sans text-ng-data leading-none font-semibold whitespace-nowrap transition-all duration-200 sm:h-[32px] sm:px-3";
 const PILL_SELECTED = "border-[var(--cta-navy)] bg-[#e3f1fc] text-primary";
 
-export default function ProductCard({ product, onQuickView }) {
-  const [selectedVariant, setSelectedVariant] = useState(
-    product.defaultVariant ?? 0,
-  );
+export default function ProductCard({
+  product,
+  onQuickView,
+  preferSaleVariant = false,
+}) {
+  const [selectedVariant, setSelectedVariant] = useState(() => {
+    if (preferSaleVariant) {
+      const saleIndex = product.variants?.findIndex(isVariantOnSale);
+
+      if (saleIndex >= 0) return saleIndex;
+    }
+
+    return product.defaultVariant ?? 0;
+  });
 
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
@@ -39,6 +52,9 @@ export default function ProductCard({ product, onQuickView }) {
 
   const variants = product.variants ?? [];
   const variant = variants[selectedVariant];
+
+  const isOnSale = isVariantOnSale(variant);
+  const discountPercentage = getDiscountPercentage(variant);
 
   const inStock =
     variant?.inStock !== false &&
@@ -107,6 +123,13 @@ export default function ProductCard({ product, onQuickView }) {
                 />
               </div>
             )}
+            {isOnSale && (
+              <div className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-full bg-[var(--navy)] px-2.5 py-1.5 text-[10px] leading-none font-semibold text-white shadow-sm sm:top-3 sm:left-3 sm:px-3 sm:text-xs">
+                {discountPercentage > 0
+                  ? `SAVE ${discountPercentage}%`
+                  : "SALE"}
+              </div>
+            )}
           </Link>
 
           {/* QUICK VIEW */}
@@ -129,7 +152,7 @@ export default function ProductCard({ product, onQuickView }) {
           {/* TITLE */}
 
           <Link href={`/products/${product.slug}`} className="block">
-            <h3 className="font-heading group-hover:text-primary min-h-[36px] text-ng-body leading-[1.25] sm:min-h-[42px] sm:text-base font-medium tracking-[-0.03em] text-[var(--navy)] transition-colors md:text-lg">
+            <h3 className="font-heading group-hover:text-primary text-ng-body min-h-[36px] leading-[1.25] font-medium tracking-[-0.03em] text-[var(--navy)] transition-colors sm:min-h-[42px] sm:text-base md:text-lg">
               {product.name}
             </h3>
           </Link>
@@ -200,19 +223,17 @@ export default function ProductCard({ product, onQuickView }) {
                 {hasPrice ? formatPrice(variant.price) : "Price pending"}
               </span>
 
-              {hasPrice &&
-                variant.compareAt != null &&
-                Number(variant.compareAt) > Number(variant.price) && (
-                  <span className="text-ng-data text-[#91A3AB] line-through">
-                    {formatPrice(variant.compareAt)}
-                  </span>
-                )}
+              {isOnSale && (
+                <span className="text-ng-data text-[#91A3AB] line-through">
+                  {formatPrice(variant.compareAt)}
+                </span>
+              )}
             </div>
 
             {/* ERROR */}
 
             {error && (
-              <p role="alert" className="mt-2 text-ng-data text-red-600">
+              <p role="alert" className="text-ng-data mt-2 text-red-600">
                 {error}
               </p>
             )}
@@ -227,7 +248,7 @@ export default function ProductCard({ product, onQuickView }) {
               disabled={!canAdd || adding}
               aria-label={`Add ${product.name} to cart`}
               aria-busy={adding}
-              className="btn-primary mt-2 h-9 w-full px-3 text-ng-data sm:mt-3 sm:h-11"
+              className="btn-primary text-ng-data mt-2 h-9 w-full px-3 sm:mt-3 sm:h-11"
             >
               {adding ? (
                 <span className="flex items-center gap-2">

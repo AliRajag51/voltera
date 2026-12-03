@@ -8,18 +8,12 @@ export const metadata = {
 
 const sections = [
   {
-    title: "Shipping Policy",
-    paragraphs: [
-      "At Voltera Sciences, we aim to make every shipment clear, reliable, and easy to track. This policy explains our shipping process, available delivery options, order processing, tracking, and important information you should know before placing an order.",
-    ],
-  },
-  {
     title: "01. Complimentary Ground Shipping",
     paragraphs: [
       "Voltera Sciences offers complimentary ground shipping on qualifying orders with an eligible merchandise total of $150 or more.",
       "Eligibility is determined using the qualifying order amount after applicable product discounts or coupon reductions.",
-      "Please note: Shipping eligibility, carrier availability, and delivery service may vary based on destination, promotional conditions, or operational availability.",
     ],
+    note: "Shipping eligibility, carrier availability, and delivery service may vary based on destination, promotional conditions, or operational availability.",
   },
   {
     title: "02. Order Processing & Same-Day Shipping",
@@ -72,14 +66,11 @@ const sections = [
       "Holiday or high-volume shipping periods",
       "Service interruptions or other carrier-related circumstances",
     ],
-    afterItems: [
-      "Important: Transit times and delivery estimates may change after a package has been transferred to the shipping carrier.",
-    ],
+    note: "Transit times and delivery estimates may change after a package has been transferred to the shipping carrier.",
   },
   {
     title: "07. Address Accuracy & Order Review",
     paragraphs: [
-      "Customers are responsible for entering a complete and accurate shipping address at checkout.",
       "Incorrect apartment numbers, postal codes, street details, names, or other information may result in delayed, misrouted, or returned packages.",
       "Review your shipping details carefully before submitting your order. If you notice an error after ordering, contact our support team as quickly as possible.",
     ],
@@ -100,12 +91,11 @@ const sections = [
   },
 ];
 
-
 export default function ShippingPolicyPage() {
   return (
     <LegalPage
       title="Shipping Policy"
-      description="Important information about order processing, shipping methods, delivery times, and shipment tracking."
+      description="At Voltera Sciences, we aim to make every shipment clear, reliable, and easy to track. Explore our shipping methods, order processing times, delivery estimates, tracking information, and important guidelines before placing your order."
       sections={sections}
     />
   );

@@ -21,7 +21,7 @@ export const coaRecords = Object.fromEntries(
       const record = {
         demo: true,
         purity,
-        lot: `DEMO-${String(productIndex + 1).padStart(3, "0")}-${String(variantIndex + 1).padStart(2, "0")}`,
+        lot: `DEMO-${String(productIndex + 1).padStart(3, "0")}-${variantIndex + 1}`,
         testDate: "Sample record · 2026",
         accession,
         laboratory: demoLaboratories[index % demoLaboratories.length],

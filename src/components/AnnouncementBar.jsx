@@ -91,7 +91,7 @@ export default function AnnouncementBar() {
 
           <div className="flex shrink-0 items-center gap-5 md:flex-col md:gap-0">
             <Link
-              href="/shop"
+              href="/sales"
               className="sale-bar-cta inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold whitespace-nowrap text-[var(--navy)] md:flex-none"
             >
               Shop the sale

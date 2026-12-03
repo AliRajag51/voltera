@@ -169,17 +169,19 @@ function FooterPayments() {
               </span>
             ),
           },
-        ].map(({ name, logo }) => (
-          <div
-            key={name}
-            role="img"
-            aria-label={name}
-            title={name}
-            className="hover:border-[#b9c9d6] flex h-[40px] w-[61px] shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_18px_-12px_rgba(21,46,77,0.35)] motion-reduce:transform-none motion-reduce:transition-none sm:h-[46px] sm:w-[80px]"
-          >
-            {logo}
-          </div>
-        ))}
+        ]
+          .reverse()
+          .map(({ name, logo }) => (
+            <div
+              key={name}
+              role="img"
+              aria-label={name}
+              title={name}
+              className="flex h-[40px] w-[61px] shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#b9c9d6] hover:shadow-[0_10px_18px_-12px_rgba(21,46,77,0.35)] motion-reduce:transform-none motion-reduce:transition-none sm:h-[46px] sm:w-[80px]"
+            >
+              {logo}
+            </div>
+          ))}
       </div>
     </div>
   );
