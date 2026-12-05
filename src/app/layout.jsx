@@ -2,7 +2,7 @@ import CartShell from "@/components/cart/CartShell";
 import FloatingCart from "@/components/FloatingCart";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import NewsletterPopup from "@/components/NewsletterPopup";
+// import NewsletterPopup from "@/components/NewsletterPopup";
 import ResearcherGate from "@/components/ResearcherGate";
 
 import "@/styles/globals.css";
@@ -109,7 +109,7 @@ export default function RootLayout({ children }) {
       <body className="font-sans antialiased">
         <CartShell>
           <ResearcherGate />
-          <NewsletterPopup />
+          {/* <NewsletterPopup /> */}
           <FloatingCart />
 
           <Header />

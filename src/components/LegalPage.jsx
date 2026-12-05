@@ -269,75 +269,118 @@ const POLICY_CONFIG = {
     title: "Refund &",
     highlight: "Return Policy",
     icon: RefreshCcw,
-
-    description:
-      "Review our refund and return guidelines, eligibility requirements, and information about requesting assistance with an order.",
-
+    description: "Last updated: December 2026",
     snapshotTitle: "Refund Snapshot",
     factsTitle: "Refund Quick Facts",
-    flowBadge: "Order issue overview",
-    flowTitle: "How your return",
-    flowHighlight: "works.",
+    flowBadge: "How to Submit a Claim",
+    flowTitle: "How to Submit",
+    flowHighlight: "a Claim",
     flowDescription:
-      "Returns are not accepted; this overview explains how limited order issues may be reviewed.",
+      "Email support@volterasciences.com within the applicable window (48 hours of delivery, or 14 days of the ship date for lost packages) and include:",
 
+    snapshot: [
+      {
+        title: "All Sales Are Final, With Stated Exceptions",
+        description:
+          "ALL SALES ARE FINAL. Because of the nature, integrity and chain of custody requirements of research materials, all sales are final except as expressly provided in this policy or as required by law.",
+      },
+      {
+        title: "Eligibility Requirements",
+        description:
+          "Issues must be reported within 48 hours of delivery. Lost package claims follow the timeline in section 05.",
+      },
+      {
+        title: "How Approved Claims Are Resolved",
+        description: "Review: we respond to every claim within 1 business day.",
+      },
+      {
+        title: "Refund Method and Timing",
+        description:
+          "Approved refunds are processed within 5 business days of approval. Your bank or card issuer may take another 5 to 10 business days to post it.",
+      },
+    ],
     features: [
       {
         icon: PackageCheck,
-        title: "Return Eligibility",
-        description: "Review the applicable conditions for return requests.",
+        title: "Fulfillment errors",
+        description:
+          "Fulfillment errors: an incorrect item, incorrect strength or missing item, verified against our packing records",
+      },
+      {
+        icon: Truck,
+        title: "Damage in transit",
+        description:
+          "Damage in transit, reported within 48 hours of delivery with photos",
+      },
+      {
+        icon: Package,
+        title: "Packages lost in transit",
+        description:
+          "Packages lost in transit, confirmed by the carrier, when shipping protection was purchased at checkout",
       },
       {
         icon: ClipboardCheck,
-        title: "Request Review",
-        description: "Learn about the information required for a request.",
-      },
-      {
-        icon: RefreshCcw,
-        title: "Refund Processing",
-        description: "Review our applicable refund processing guidelines.",
-      },
-      {
-        icon: Headset,
-        title: "Customer Assistance",
-        description: "Contact our team regarding order-related concerns.",
+        title: "Ordering errors",
+        description:
+          "Ordering errors: the wrong product, strength or quantity, if the item is unopened and reported within 48 hours of delivery. Eligible for store credit or exchange only. Return shipping is the customer's responsibility.",
       },
     ],
-
+    quickFacts: [
+      {
+        title: "Return Authorization",
+        description:
+          "If a return is authorized, we'll send return instructions.",
+      },
+      {
+        title: "Inspection",
+        description:
+          "Inspection: returned items are inspected within 3 business days of arrival. Resolutions are issued only after the item passes inspection.",
+      },
+      {
+        title: "Shipping protection",
+        description:
+          "Shipping protection is non-refundable once an order has shipped.",
+      },
+      {
+        title: "Order Cancellation",
+        description:
+          "Once a shipping label is created, orders can't be cancelled, changed, combined or redirected.",
+      },
+    ],
     steps: [
       {
         icon: ShoppingBag,
-        title: "Review the Policy",
-        description: "Sales are final, and products cannot be returned.",
+        title: "Your order number",
+        description:
+          "Your order number and, for shipping issues, the tracking number",
       },
       {
         icon: PackageCheck,
-        title: "Check the Issue",
+        title: "The affected item",
         description:
-          "Limited cases include incorrect items, damage, or carrier-confirmed loss.",
+          "The affected item and the lot number shown on the vial label",
       },
       {
-        icon: Clock3,
-        title: "Report Promptly",
-        description: "Report an issue within 48 hours of delivery for review.",
+        icon: FileText,
+        title: "A description of the issue",
+        description: "A description of the issue and when it was discovered",
       },
       {
         icon: ClipboardCheck,
-        title: "Provide Details",
-        description: "Supporting photos or order information may be requested.",
+        title: "Clear photos",
+        description:
+          "Clear photos of the outer packaging, the shipping label and the product as received",
       },
       {
-        icon: Headset,
-        title: "Request Review",
+        icon: Package,
+        title: "IMPORTANT",
         description:
-          "Eligible cases may be considered for replacement, reshipment, or store credit.",
+          "Please keep all packaging until your claim is resolved. Carriers and shipping protection providers often require it for inspection.",
       },
     ],
-
-    ctaTitle: "Need help with a",
-    ctaHighlight: "return?",
-    ctaDescription:
-      "Contact our support team for assistance with refund requests, return eligibility, or order concerns.",
+    ctaTitle: "Questions?",
+    ctaHighlight: "",
+    ctaDescription: "Contact our support team through the Contact page.",
   },
 };
 
@@ -455,7 +498,7 @@ export default function LegalPage({ title, description, sections = [] }) {
               </p>
 
               <div className="mt-4 space-y-2">
-                {config.features.map((feature) => (
+                {(config.snapshot ?? config.features).map((feature) => (
                   <div
                     key={feature.title}
                     className="border-primary/10 rounded-xl border bg-[#F7F9FC] px-3.5 py-3"
@@ -707,7 +750,7 @@ export default function LegalPage({ title, description, sections = [] }) {
               </h3>
 
               <ul className="mt-4 space-y-3">
-                {config.features.map((feature) => (
+                {(config.quickFacts ?? config.features).map((feature) => (
                   <li
                     key={feature.title}
                     className="text-ng-data text-muted flex items-start gap-2.5 leading-relaxed"

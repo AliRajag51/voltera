@@ -1,3 +1,4 @@
+import LegalDocument from "@/components/LegalDocument";
 import LegalPage from "@/components/LegalPage";
 
 export const metadata = {
@@ -97,9 +98,9 @@ const sections = [
 
 export default function PrivacyPolicyPage() {
   return (
-    <LegalPage
+    <LegalDocument
       title="Privacy Policy"
-      description="Your privacy matters to Voltera Sciences. Learn how we collect, use, and handle personal information, protect your data, and respect your privacy preferences when you browse our website or place an order."
+      description="Learn how personal information may be collected, used, and protected when interacting with Voltera Sciences."
       sections={sections}
     />
   );
