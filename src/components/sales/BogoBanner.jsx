@@ -17,7 +17,7 @@ const VIAL = "/products/ghk-cu-50mg.png";
 
 const steps = [
   { icon: ShoppingCart, label: "Add any item" },
-  { icon: Gift, label: "We add a second identical item free" },
+  { icon: Gift, label: "We add a matching item free" },
   { icon: CircleCheck, label: "Check out" },
 ];
 
@@ -46,7 +46,7 @@ function VialCard({ tag, free = false }) {
   return (
     <figure className="m-0 flex flex-col items-center">
       <div
-        className={`relative size-28 overflow-hidden rounded-[20px] shadow-[0_14px_30px_rgba(21,46,77,0.18)] sm:size-32 ${
+        className={`relative size-28 overflow-hidden rounded-[20px] shadow-[0_14px_30px_rgba(21,46,77,0.18)] sm:size-32 lg:size-[154px] ${
           free ? "ring-2 ring-[var(--gold)] ring-offset-2" : ""
         }`}
       >
@@ -74,11 +74,12 @@ function VialCard({ tag, free = false }) {
 
 export default function BogoBanner() {
   return (
-    <header className="page-hero-background border-border relative isolate overflow-hidden border-b px-4 pt-28 pb-10 sm:px-6 sm:pt-32 lg:px-8 lg:pt-36 lg:pb-14">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-14">
-        {/* LEFT: headline */}
+    <header className="page-hero-background border-border relative isolate overflow-hidden border-b px-4 pt-28 pb-10 sm:px-6 sm:pt-32 lg:px-8 lg:pt-[168px] lg:pb-14">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:items-start lg:gap-12">
+        {/* LEFT: headline. On desktop the breadcrumb and badge sit above the
+            vial card so the headline lines up with its top edge. */}
 
-        <div>
+        <div className="lg:-mt-[87px]">
           <nav
             aria-label="Breadcrumb"
             className="text-ng-data text-muted mb-4 flex flex-wrap items-center gap-2 font-sans"
@@ -105,8 +106,8 @@ export default function BogoBanner() {
           </h1>
 
           <p className="text-muted mt-4 max-w-[46ch] font-sans text-[16px] leading-[1.7]">
-            Every item doubles automatically. No code needed — add any item
-            and a matching one lands in your cart free.
+            Every item doubles automatically. No code needed. Add any item and
+            a matching one lands in your cart free.
           </p>
 
           <Link
@@ -117,8 +118,9 @@ export default function BogoBanner() {
             <ChevronRight size={17} aria-hidden="true" />
           </Link>
 
-          <p className="text-muted mt-4 font-sans text-[12px]">
-            Limited time offer. Supplies excluded. Research use only.
+          <p className="text-primary mt-4 font-sans text-[13px] font-bold">
+            Supplies excluded. Free item matches the item and strength added.
+            Research use only.
           </p>
         </div>
 
@@ -130,7 +132,7 @@ export default function BogoBanner() {
               <VialCard tag="You add" />
               <span
                 aria-hidden="true"
-                className="font-heading text-primary/40 mb-12 text-3xl sm:mb-14"
+                className="font-heading text-primary/40 mb-12 text-3xl sm:mb-14 lg:mb-16"
               >
                 +
               </span>
