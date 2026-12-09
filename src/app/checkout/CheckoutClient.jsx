@@ -27,7 +27,7 @@ const US_STATES =
     .split(",")
     .map((item) => item.split(":"));
 const fieldClass =
-  "h-12 w-full rounded-xl border border-[#E9E0EA] bg-white px-4 text-ng-data text-[#29232D] outline-none transition-colors placeholder:text-[#A79BA9] focus:border-primary focus:ring-2 focus:ring-primary/10";
+  "h-12 w-full rounded-xl border border-[#E9E0EA] bg-white px-4 text-ng-data text-[#152e4d] outline-none transition-colors placeholder:text-[#A79BA9] focus:border-primary focus:ring-2 focus:ring-primary/10";
 
 function Field({
   label,
@@ -42,7 +42,7 @@ function Field({
     <div className={className}>
       <label
         htmlFor={name}
-        className="mb-2 block text-ng-data font-semibold text-[#514653]"
+        className="mb-2 block text-ng-data font-semibold text-[#152e4d]"
       >
         {label}
       </label>
@@ -69,11 +69,11 @@ function SectionHeading({ icon: Icon, step, title, subtitle }) {
   return (
     <div className="mb-6 flex items-start gap-3">
       <div>
-        <h2 className="font-heading mt-0.5 text-xl font-semibold tracking-[-0.04em] text-[#29232D] sm:text-2xl">
+        <h2 className="font-heading mt-0.5 text-xl font-semibold tracking-[-0.04em] text-[#152e4d] sm:text-2xl">
           {title}
         </h2>
         {subtitle && (
-          <p className="mt-1 text-ng-body leading-relaxed text-[#817586]">
+          <p className="mt-1 text-ng-body leading-relaxed text-[#5b6773]">
             {subtitle}
           </p>
         )}
@@ -134,13 +134,13 @@ export default function CheckoutClient() {
   };
 
   return (
-    <main className="min-h-screen pt-8 pb-6 md:pt-10">
+    <main className="min-h-screen bg-[var(--mist-light)] pt-28 pb-16 sm:pt-32">
       <div className="page-shell">
         {/* BREADCRUMB */}
 
         <nav
           aria-label="Breadcrumb"
-          className="mb-7 flex items-center gap-2 text-ng-data text-[#96899A]"
+          className="mb-7 flex items-center gap-2 text-ng-data text-[#5b6773]"
         >
           <Link href="/" className="hover:text-primary transition-colors">
             Home
@@ -157,12 +157,12 @@ export default function CheckoutClient() {
           <span className="text-primary font-semibold">Checkout</span>
         </nav>
 
-        <header className="mb-9 flex flex-col justify-between gap-5 border-b border-[#EEE6EF] pb-8 sm:flex-row sm:items-end">
+        <header className="mb-9 flex flex-col justify-between gap-5 border-b border-[#DCE5EC] pb-8 sm:flex-row sm:items-end">
           <div>
             <h1 className="section-heading">
               Checkout<span className="text-secondary">.</span>
             </h1>
-            <p className="mt-2 text-ng-body text-[#817586]">
+            <p className="mt-2 text-ng-body text-[#5b6773]">
               Review your research selection and enter delivery details.
             </p>
           </div>
@@ -180,19 +180,19 @@ export default function CheckoutClient() {
         {!hydrated ? (
           <div
             role="status"
-            className="rounded-2xl border border-[#EEE6EF] p-10 text-center text-ng-data text-[#817586]"
+            className="rounded-2xl border border-[#DCE5EC] p-10 text-center text-ng-data text-[#5b6773]"
           >
             Loading your cart...
           </div>
         ) : items.length === 0 ? (
-          <section className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-[#EEE6EF] px-6 text-center">
-            <span className="text-primary grid size-16 place-items-center rounded-2xl bg-[#F6E5F7]">
+          <section className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-[#DCE5EC] px-6 text-center">
+            <span className="text-primary grid size-16 place-items-center rounded-2xl bg-[#e4ecf4]">
               <ShoppingBag size={29} />
             </span>
-            <h2 className="font-heading mt-5 text-2xl font-bold text-[#29232D]">
+            <h2 className="font-heading mt-5 text-2xl font-bold text-[#152e4d]">
               Your cart is empty
             </h2>
-            <p className="mt-2 text-ng-body text-[#817586]">
+            <p className="mt-2 text-ng-body text-[#5b6773]">
               Add research products before proceeding to checkout.
             </p>
             <Link
@@ -207,7 +207,7 @@ export default function CheckoutClient() {
             <div className="space-y-5">
               <section
                 aria-labelledby="contact-title"
-                className="rounded-[22px] border border-[#EEE6EF] p-5 sm:p-7"
+                className="rounded-[22px] border border-[#DCE5EC] bg-white p-5 shadow-[0_15px_45px_rgba(1,17,59,0.06)] sm:p-7"
               >
                 <SectionHeading
                   icon={Mail}
@@ -232,7 +232,7 @@ export default function CheckoutClient() {
               </section>
               <section
                 aria-label="Shipping address"
-                className="rounded-[22px] border border-[#EEE6EF] p-5 sm:p-7"
+                className="rounded-[22px] border border-[#DCE5EC] bg-white p-5 shadow-[0_15px_45px_rgba(1,17,59,0.06)] sm:p-7"
               >
                 <SectionHeading
                   icon={MapPin}
@@ -297,7 +297,7 @@ export default function CheckoutClient() {
                   <div>
                     <label
                       htmlFor="state"
-                      className="mb-2 block text-ng-data font-semibold text-[#514653]"
+                      className="mb-2 block text-ng-data font-semibold text-[#152e4d]"
                     >
                       State *
                     </label>
@@ -324,7 +324,7 @@ export default function CheckoutClient() {
                       </select>
                       <ChevronDown
                         size={16}
-                        className="pointer-events-none absolute top-4 right-4 text-[#817586]"
+                        className="pointer-events-none absolute top-4 right-4 text-[#5b6773]"
                       />
                     </div>
                     {errors.state && (
@@ -359,7 +359,7 @@ export default function CheckoutClient() {
               </section>
               <section
                 aria-label="Shipping method"
-                className="rounded-[22px] border border-[#EEE6EF] p-5 sm:p-7"
+                className="rounded-[22px] border border-[#DCE5EC] bg-white p-5 shadow-[0_15px_45px_rgba(1,17,59,0.06)] sm:p-7"
               >
                 <SectionHeading
                   icon={Truck}
@@ -367,12 +367,12 @@ export default function CheckoutClient() {
                   title="Delivery method"
                   subtitle="Shipping is an estimate until carrier rates are connected."
                 />
-                <div className="border-primary/30 flex items-center gap-4 rounded-2xl border bg-[#FCF9FC] p-4">
+                <div className="border-primary/30 flex items-center gap-4 rounded-2xl border bg-[#f6f9fb] p-4">
                   <div className="min-w-0 flex-1">
-                    <p className="text-ng-body font-semibold text-[#29232D]">
+                    <p className="text-ng-body font-semibold text-[#152e4d]">
                       Standard tracked shipping
                     </p>
-                    <p className="mt-1 text-ng-data text-[#817586]">
+                    <p className="mt-1 text-ng-data text-[#5b6773]">
                       US delivery · estimated rate
                     </p>
                   </div>
@@ -382,7 +382,7 @@ export default function CheckoutClient() {
                       : formatCartMoney(shippingEstimate)}
                   </strong>
                 </div>
-                <p className="mt-3 text-ng-data leading-relaxed text-[#817586]">
+                <p className="mt-3 text-ng-data leading-relaxed text-[#5b6773]">
                   Free shipping applies at{" "}
                   {formatCartMoney(CART_SETTINGS.freeShippingThreshold)}{" "}
                   merchandise subtotal. Taxes and final shipping rates are not
@@ -391,7 +391,7 @@ export default function CheckoutClient() {
               </section>
               <section
                 aria-label="Research acknowledgement"
-                className="rounded-[22px] border border-[#EEE6EF] p-5 sm:p-7"
+                className="rounded-[22px] border border-[#DCE5EC] bg-white p-5 shadow-[0_15px_45px_rgba(1,17,59,0.06)] sm:p-7"
               >
                 <div className="flex items-start gap-3">
                   <input
@@ -403,11 +403,11 @@ export default function CheckoutClient() {
                       setErrors((old) => ({ ...old, consent: undefined }));
                       setReviewed(false);
                     }}
-                    className="mt-1 size-4 accent-[#55205F]"
+                    className="mt-1 size-4 accent-[#152e4d]"
                   />
                   <label
                     htmlFor="consent"
-                    className="text-ng-body leading-relaxed text-[#514653]"
+                    className="text-ng-body leading-relaxed text-[#152e4d]"
                   >
                     I understand that these products are intended for laboratory
                     research use only and are not for human or veterinary use.
@@ -443,14 +443,14 @@ export default function CheckoutClient() {
             </div>
             <aside
               aria-label="Order summary"
-              className="overflow-hidden rounded-[22px] border border-[#EEE6EF] bg-white lg:sticky lg:top-[105px]"
+              className="overflow-hidden rounded-[22px] border border-[#DCE5EC] bg-white shadow-[0_15px_45px_rgba(1,17,59,0.06)] lg:sticky lg:top-28"
             >
-              <div className="flex items-center justify-between border-b border-[#EEE6EF] px-5 py-5 sm:px-6">
+              <div className="flex items-center justify-between border-b border-[#DCE5EC] px-5 py-5 sm:px-6">
                 <div>
-                  <h2 className="font-heading text-xl font-bold text-[#29232D]">
+                  <h2 className="font-heading text-xl font-bold text-[#152e4d]">
                     Order summary
                   </h2>
-                  <p className="mt-1 text-ng-body text-[#817586]">
+                  <p className="mt-1 text-ng-body text-[#5b6773]">
                     Review products before payment
                   </p>
                 </div>
@@ -458,7 +458,7 @@ export default function CheckoutClient() {
               <div className="max-h-[350px] space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
                 {items.map((item) => (
                   <article key={item.key} className="flex items-center gap-3">
-                    <div className="relative size-[72px] shrink-0 overflow-hidden rounded-xl bg-[#F6E5F7]">
+                    <div className="relative size-[72px] shrink-0 overflow-hidden rounded-xl bg-[#e4ecf4]">
                       {item.image && (
                         <Image
                           src={item.image}
@@ -472,14 +472,14 @@ export default function CheckoutClient() {
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/products/${item.slug}`}
-                        className="font-heading hover:text-primary text-ng-data font-bold text-[#29232D]"
+                        className="font-heading hover:text-primary text-ng-data font-bold text-[#152e4d]"
                       >
                         {item.name}
                       </Link>
-                      <p className="mt-1 text-ng-data text-[#817586]">
+                      <p className="mt-1 text-ng-data text-[#5b6773]">
                         {item.variantLabel}
                       </p>
-                      <p className="mt-1 text-ng-data text-[#96899A]">
+                      <p className="mt-1 text-ng-data text-[#5b6773]">
                         {item.quantity} × {formatCartMoney(item.price)}
                       </p>
                     </div>
@@ -489,31 +489,31 @@ export default function CheckoutClient() {
                   </article>
                 ))}
               </div>
-              <div className="space-y-5 border-t border-[#EEE6EF] px-5 py-5 sm:px-6">
+              <div className="space-y-5 border-t border-[#DCE5EC] px-5 py-5 sm:px-6">
                 <FreeShippingProgress compact />
                 <dl className="space-y-3 text-ng-data">
-                  <div className="flex justify-between text-[#817586]">
+                  <div className="flex justify-between text-[#5b6773]">
                     <dt>Subtotal</dt>
-                    <dd className="font-semibold text-[#29232D]">
+                    <dd className="font-semibold text-[#152e4d]">
                       {formatCartMoney(subtotal)}
                     </dd>
                   </div>
-                  <div className="flex justify-between text-[#817586]">
+                  <div className="flex justify-between text-[#5b6773]">
                     <dt>Estimated shipping</dt>
-                    <dd className="font-semibold text-[#29232D]">
+                    <dd className="font-semibold text-[#152e4d]">
                       {qualifiesForFreeShipping
                         ? "FREE"
                         : formatCartMoney(shippingEstimate)}
                     </dd>
                   </div>
-                  <div className="flex justify-between text-[#817586]">
+                  <div className="flex justify-between text-[#5b6773]">
                     <dt>Taxes</dt>
                     <dd>Not calculated</dd>
                   </div>
                 </dl>
-                <div className="flex items-center justify-between border-t border-[#EEE6EF] pt-5">
+                <div className="flex items-center justify-between border-t border-[#DCE5EC] pt-5">
                   <div>
-                    <p className="font-heading text-base font-semibold text-[#29232D]">
+                    <p className="font-heading text-base font-semibold text-[#152e4d]">
                       Estimated total
                     </p>
                   </div>
@@ -528,14 +528,14 @@ export default function CheckoutClient() {
                 >
                   <LockKeyhole size={16} /> Continue to secure payment
                 </button>
-                <p className="flex items-center justify-center gap-2 text-ng-body text-[#96899A]">
+                <p className="flex items-center justify-center gap-2 text-ng-body text-[#5b6773]">
                   <ShieldCheck size={14} /> No payment is collected on this page
                 </p>
               </div>
             </aside>
           </div>
         )}
-        <p className="mt-10 flex items-center justify-center gap-2 text-ng-data text-[#96899A]">
+        <p className="mt-10 flex items-center justify-center gap-2 text-ng-data text-[#5b6773]">
           <FlaskConical size={15} /> For laboratory research use only
         </p>
       </div>

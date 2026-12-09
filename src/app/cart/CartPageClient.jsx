@@ -1,315 +1,497 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowLeft,
-  ArrowUpRight,
-  ShoppingBag,
-  LockKeyhole,
+  ArrowRight,
+  Check,
+  Minus,
+  PackageCheck,
+  Plus,
   Trash2,
-  ChevronRight,
-  Sparkles,
 } from "lucide-react";
 
-import { formatCartMoney, useCart } from "@/context/CartContext";
-import CartLineItem from "@/components/cart/CartLineItem";
-import FreeShippingProgress from "@/components/cart/FreeShippingProgress";
+import { products } from "@/data/products";
+import {
+  CART_SETTINGS,
+  formatCartMoney,
+  useCart,
+} from "@/context/CartContext";
 
-function EmptyCart() {
+/* ---------------------------------------------------------------------------
+   The cart, laid out as a manifest: a plate listing every line on the left and
+   a sticky summary plate on the right, with an "Also available" rail beneath.
+   --------------------------------------------------------------------------- */
+
+const stamp =
+  "font-sans text-[11px] font-semibold tracking-[0.14em] text-muted uppercase";
+
+const plate =
+  "relative rounded-[22px] border border-primary/10 bg-white p-5 shadow-[0_15px_45px_rgba(1,17,59,0.06)] sm:p-7";
+
+function PlateTitle({ children }) {
   return (
-    <div className="border-border via-primary-soft to-primary-light/15 flex min-h-[420px] flex-col items-center justify-center rounded-3xl border bg-linear-to-br from-white px-5 py-12 text-center sm:min-h-[480px]">
-      <div className="relative mb-7">
-        <span className="border-secondary/30 from-primary-light via-accent to-primary text-accent-light shadow-primary/15 flex size-24 items-center justify-center rounded-[26px] border bg-linear-to-br shadow-xl">
-          <ShoppingBag size={42} strokeWidth={1.4} />
+    <h2 className="font-heading text-primary m-0 text-[22px] font-semibold tracking-[-0.03em] sm:text-[26px]">
+      {children}
+    </h2>
+  );
+}
+
+function DatumRule({ className = "" }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`border-primary/10 flex h-px w-full items-center border-t ${className}`}
+    >
+      <span className="h-0.5 w-10 shrink-0 bg-[var(--gold)]" />
+    </span>
+  );
+}
+
+/* -- the free-shipping gauge ------------------------------------------------ */
+
+function ShippingGauge() {
+  const { remaining, freeShippingProgress, qualifiesForFreeShipping } =
+    useCart();
+
+  const percent = qualifiesForFreeShipping
+    ? 100
+    : Math.max(0, Math.min(100, Math.round(freeShippingProgress)));
+
+  return (
+    <section
+      aria-label="Free shipping progress"
+      className="border-primary/10 rounded-[18px] border bg-[var(--mist-light)] p-4"
+    >
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className={`mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full ${
+            qualifiesForFreeShipping
+              ? "bg-[var(--gold-light)] text-[var(--navy)]"
+              : "bg-[#FFF8EC] text-[var(--gold-deep)]"
+          }`}
+        >
+          {qualifiesForFreeShipping ? (
+            <Check aria-hidden="true" className="size-4" strokeWidth={2.5} />
+          ) : (
+            <PackageCheck
+              aria-hidden="true"
+              className="size-4"
+              strokeWidth={2}
+            />
+          )}
         </span>
 
-        <span className="border-white bg-white text-primary absolute -top-2 -right-2 flex size-9 items-center justify-center rounded-full border bg-linear-to-br shadow-md">
-          <Sparkles size={18} />
-        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-primary m-0 text-[15px] leading-[1.5]">
+            {qualifiesForFreeShipping ? (
+              <>This order ships free.</>
+            ) : (
+              <>
+                <strong className="font-semibold tabular-nums">
+                  {formatCartMoney(remaining)}
+                </strong>{" "}
+                to free shipping.
+              </>
+            )}
+          </p>
+
+          <p className={`mt-1 m-0 ${stamp}`}>
+            Threshold{" "}
+            <span className="tabular-nums">
+              {formatCartMoney(CART_SETTINGS.freeShippingThreshold)}
+            </span>
+          </p>
+
+          <div
+            aria-valuemax={100}
+            aria-valuemin={0}
+            aria-valuenow={percent}
+            role="progressbar"
+            className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--navy-wash)]"
+          >
+            <span
+              className="block h-full rounded-full bg-[var(--gold)] transition-[width] duration-500 motion-reduce:transition-none"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+        </div>
       </div>
+    </section>
+  );
+}
 
-      <p className="text-secondary-dark mb-3 text-ng-label font-bold tracking-widest uppercase">
-        Your Research Collection Awaits
-      </p>
+/* -- one manifest line ------------------------------------------------------ */
 
-      <h2 className="font-heading text-primary text-[clamp(26px,4vw,36px)] leading-tight">
-        Your Cart Is Empty<span className="text-secondary">.</span>
-      </h2>
+function ManifestLine({ item }) {
+  const { updateQuantity, removeItem } = useCart();
 
-      <p className="text-muted mt-4 max-w-[400px] text-base leading-[1.8]">
-        Your next discovery starts here. Explore our research collection and add
-        products to your cart.
-      </p>
+  const quantity = item.quantity;
+  const atLimit = item.maxStock != null && quantity >= item.maxStock;
+  const unitPrice = Number.isFinite(Number(item.unitPrice))
+    ? Number(item.unitPrice)
+    : null;
 
-      <Link href="/shop" className="btn-primary mt-7 h-12 gap-3 px-7 text-base">
-        Explore Collection
-        <ArrowUpRight size={19} />
+  return (
+    <li className="border-primary/10 flex gap-3.5 border-t py-3.5 first:border-t-0 first:pt-0 sm:gap-4">
+      <Link
+        href={`/products/${item.slug}`}
+        aria-label={`View ${item.name}`}
+        className="border-primary/10 relative size-16 shrink-0 overflow-hidden rounded-[14px] border bg-white sm:size-[72px]"
+      >
+        {item.image && (
+          <Image
+            src={item.image}
+            alt={item.name}
+            fill
+            sizes="72px"
+            className="object-cover"
+          />
+        )}
       </Link>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex items-start justify-between gap-3">
+          <Link
+            href={`/products/${item.slug}`}
+            className="font-heading text-primary hover:text-secondary min-w-0 text-[16px] leading-[1.2] font-bold tracking-[-0.02em] transition-colors sm:text-[18px]"
+          >
+            {item.name}
+          </Link>
+
+          <p className="text-primary m-0 shrink-0 text-[15px] font-bold tabular-nums">
+            {formatCartMoney(item.lineTotal)}
+          </p>
+        </div>
+
+        <div className="-mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          {item.variantLabel && (
+            <span className={`${stamp} tabular-nums`}>{item.variantLabel}</span>
+          )}
+
+          {unitPrice != null && (
+            <span className="text-muted text-[12.5px] font-semibold tabular-nums">
+              {item.variantLabel ? "· " : ""}
+              {quantity} × {formatCartMoney(unitPrice)}
+            </span>
+          )}
+
+          {item.kitId && (
+            <span className="inline-flex w-fit items-center rounded-full border border-[#D8B46A]/60 bg-[#FFF8EC] px-2 py-0.5 font-sans text-[11px] font-bold tabular-nums text-[#8A6418]">
+              Kit pricing
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <div className="border-primary/15 inline-flex shrink-0 items-center gap-0.5 rounded-full border bg-white p-0.5">
+            <button
+              type="button"
+              aria-label={`Decrease quantity of ${item.name}`}
+              disabled={quantity <= 1}
+              onClick={() => updateQuantity(item.key, quantity - 1)}
+              className="text-primary inline-flex size-7 items-center justify-center rounded-full transition-colors hover:bg-[var(--mist)] disabled:opacity-40"
+            >
+              <Minus aria-hidden="true" className="size-3.5" strokeWidth={2} />
+            </button>
+
+            <span className="text-primary min-w-6 text-center text-[14px] font-semibold tabular-nums">
+              {quantity}
+            </span>
+
+            <button
+              type="button"
+              aria-label={`Increase quantity of ${item.name}`}
+              disabled={atLimit}
+              onClick={() => updateQuantity(item.key, quantity + 1)}
+              className="text-primary inline-flex size-7 items-center justify-center rounded-full transition-colors hover:bg-[var(--mist)] disabled:opacity-40"
+            >
+              <Plus aria-hidden="true" className="size-3.5" strokeWidth={2} />
+            </button>
+          </div>
+
+          {atLimit && item.maxStock != null && (
+            <span className="text-muted text-[12px] font-medium">
+              {item.maxStock} in stock
+            </span>
+          )}
+
+          <span aria-hidden="true" className="flex-1" />
+
+          <button
+            type="button"
+            aria-label={`Remove ${item.name}`}
+            onClick={() => removeItem(item.key)}
+            className="text-muted inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold transition-colors hover:bg-red-50 hover:text-red-600"
+          >
+            <Trash2 aria-hidden="true" className="size-3.5" />
+            Remove
+          </button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/* -- the settling state ----------------------------------------------------- */
+
+function Settling() {
+  return (
+    <div className={plate}>
+      <p className="sr-only" role="status">
+        Loading your cart
+      </p>
+
+      <div aria-hidden="true" className="space-y-3">
+        {[0, 1].map((row) => (
+          <div className="flex gap-4" key={row}>
+            <div className="size-20 shrink-0 rounded-[14px] bg-[var(--mist)] sm:size-24" />
+
+            <div className="flex-1 space-y-2 py-2">
+              <div className="h-4 w-2/5 rounded bg-[var(--mist)]" />
+              <div className="h-3 w-1/5 rounded bg-[var(--mist)]" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-export default function CartPageClient() {
-  const { items, itemCount, subtotal, hydrated, clearCart } = useCart();
+/* -- the also-available rail ------------------------------------------------ */
 
-  const hasItems = hydrated && items.length > 0;
+function AlsoAvailable() {
+  const { items, addItem } = useCart();
 
-  const bundleSavings = items.reduce((total, item) => {
-    const packSize = Number(item.packSize) || 1;
-    const unitPrice = Number(item.unitPrice);
+  const inCart = new Set(items.map((item) => item.productId));
 
-    if (!Number.isFinite(unitPrice)) return total;
+  const rows = products
+    .filter((product) => product.active !== false && !inCart.has(product.id))
+    .slice(0, 4);
 
-    const regularPackPrice = unitPrice * packSize;
-    const packPrice = Number(item.price) || 0;
-
-    return total + Math.max(0, regularPackPrice - packPrice) * item.quantity;
-  }, 0);
+  if (!rows.length) return null;
 
   return (
-    <main className="bg-surface min-h-screen">
-      <header className="border-secondary/40 page-hero-background relative isolate overflow-hidden border-b pt-28 pb-8 sm:pt-32 lg:pt-36 lg:pb-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-        >
-          <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0px,transparent_48px,rgba(214,166,79,0.22)_48px,rgba(214,166,79,0.22)_49px)]" />
-
-          <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0px,transparent_148px,rgba(239,210,141,0.30)_148px,rgba(239,210,141,0.30)_150px)]" />
-
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_center,rgba(255,255,255,0.85),transparent_75%)]" />
-
-          <div className="border-secondary/30 absolute -right-28 -bottom-48 size-[450px] rounded-full border" />
-
-          <div className="border-accent-light/25 absolute -right-12 -bottom-48 size-[380px] rounded-full border" />
-
-          <div className="border-secondary/20 absolute -right-44 -bottom-52 size-[550px] rounded-full border" />
-
-          <ShoppingBag
-            strokeWidth={0.6}
-            className="text-[var(--gold-deep)]/10 absolute -right-10 -bottom-20 size-72 rotate-[-15deg] sm:right-12 sm:size-96"
-          />
-        </div>
-
-        <div className="page-shell relative">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-5 flex items-center gap-2 text-ng-data text-muted"
-          >
-            <Link
-              href="/"
-              className="hover:text-[var(--gold-deep)] transition-colors duration-300"
-            >
-              Home
-            </Link>
-
-            <ChevronRight
-              size={15}
-              aria-hidden="true"
-              className="text-[var(--gold-deep)]/80"
-            />
-
-            <span
-              aria-current="page"
-              className="text-[var(--gold-deep)] font-semibold"
-            >
-              Shopping Cart
-            </span>
-          </nav>
-
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div>
-              <h1 className="font-heading text-[clamp(32px,5vw,48px)] leading-[1.15] tracking-tight text-primary">
-                Shopping Cart
-                <span className="text-[var(--gold-deep)]">.</span>
-              </h1>
-
-              <p
-                aria-live="polite"
-                className="mt-4 font-sans text-base leading-[1.8] text-muted sm:text-[17px]"
-              >
-                {!hydrated
-                  ? "Loading your cart..."
-                  : itemCount === 0
-                    ? "Your cart is currently empty."
-                    : `${itemCount} ${
-                        itemCount === 1 ? "bottle" : "bottles"
-                      } in your cart`}
-              </p>
-            </div>
-
-            <Link
-              href="/shop"
-              className="group border-accent-light/50 hover:border-accent-light hover:bg-accent-light hover:text-primary-dark inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 rounded-full border bg-white/10 px-5 text-ng-data font-semibold text-primary backdrop-blur-sm transition-all duration-300"
-            >
-              <ArrowLeft
-                size={17}
-                className="text-[var(--gold-deep)] group-hover:text-primary-dark transition-all duration-300 group-hover:-translate-x-1"
-              />
-              Continue Shopping
-            </Link>
-          </div>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="from-secondary-dark via-accent-light to-secondary-dark absolute inset-x-0 bottom-0 h-[3px] bg-linear-to-r"
-        />
+    <section aria-label="Also available" className="mt-10">
+      <header className="mb-5">
+        <p className={`m-0 mb-2 ${stamp}`}>Also available</p>
+        <DatumRule />
       </header>
 
-      <section className="px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <div className="mx-auto grid max-w-7xl items-start gap-7 lg:grid-cols-[minmax(0,1fr)_390px] xl:gap-10">
-          <section aria-labelledby="cart-items-heading" className="min-w-0">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2
-                id="cart-items-heading"
-                className="font-heading text-primary text-xl sm:text-2xl"
-              >
-                Selected Products
-              </h2>
+      <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        {rows.map((product) => {
+          const variant =
+            product.variants?.[product.defaultVariant] || product.variants?.[0];
 
-              {hasItems && (
-                <button
-                  type="button"
-                  onClick={clearCart}
-                  className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-ng-data font-semibold text-red-600 transition-colors hover:bg-red-100"
+          if (!variant) return null;
+
+          const available =
+            variant.inStock !== false &&
+            (variant.stock == null || Number(variant.stock) > 0);
+
+          return (
+            <li key={product.id}>
+              <article className="border-primary/10 relative flex h-full flex-col gap-3 rounded-[18px] border bg-white p-4">
+                <Link
+                  href={`/products/${product.slug}`}
+                  className="flex items-center gap-3"
                 >
-                  <Trash2 size={16} />
-                  Clear Cart
-                </button>
-              )}
-            </div>
-
-            {!hydrated ? (
-              <div
-                role="status"
-                className="border-border text-muted flex min-h-[240px] items-center justify-center gap-3 rounded-2xl border bg-white text-base"
-              >
-                <span className="border-primary/15 border-t-primary size-5 animate-spin rounded-full border-2 motion-reduce:animate-none" />
-                Loading your cart...
-              </div>
-            ) : hasItems ? (
-              <div className="border-border overflow-hidden rounded-2xl border bg-white px-4 shadow-sm sm:px-6">
-                {items.map((item) => (
-                  <CartLineItem key={item.key} item={item} />
-                ))}
-              </div>
-            ) : (
-              <EmptyCart />
-            )}
-          </section>
-
-          <aside
-            aria-label="Order summary"
-            className="min-w-0 lg:sticky lg:top-28"
-          >
-            <div className="border-primary/15 shadow-primary/5 overflow-hidden rounded-2xl border bg-white shadow-lg">
-              <header className="border-secondary/30 from-primary-light via-accent to-primary relative border-b bg-linear-to-r px-5 py-6 sm:px-6">
-                <div
-                  aria-hidden="true"
-                  className="from-secondary-dark via-accent-light to-secondary-dark absolute inset-x-0 top-0 h-[3px] bg-linear-to-r"
-                />
-
-                <div className="flex items-center gap-3">
-                  <span className="border-accent-light/30 text-accent-light flex size-12 shrink-0 items-center justify-center rounded-xl border bg-white/10">
-                    <ShoppingBag size={24} strokeWidth={1.6} />
+                  <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-white">
+                    {product.image && (
+                      <Image
+                        src={product.image}
+                        alt=""
+                        fill
+                        sizes="56px"
+                        className="object-cover"
+                      />
+                    )}
                   </span>
 
-                  <div>
-                    <h2 className="font-heading text-xl text-white">
-                      Order Summary
-                    </h2>
+                  <span className="min-w-0">
+                    <span className="font-heading text-primary block truncate text-[15px] font-bold">
+                      {product.name}
+                    </span>
 
-                    <p className="mt-1 text-ng-body text-white/85">
-                      Review products before payment
-                    </p>
-                  </div>
+                    <span className={`block ${stamp} tabular-nums`}>
+                      {variant.label || variant.strength || variant.size}
+                    </span>
+                  </span>
+                </Link>
+
+                <div className="mt-auto flex items-center justify-between gap-2">
+                  <span className="text-primary text-[15px] font-bold tabular-nums">
+                    {formatCartMoney(variant.price)}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={!available}
+                    onClick={() => addItem(product, variant, 1)}
+                    className="border-primary/15 text-primary inline-flex h-9 items-center justify-center rounded-full border bg-white px-4 font-sans text-[12px] font-semibold transition-colors hover:border-[var(--gold)] hover:bg-[#FFF8EC] disabled:opacity-40"
+                  >
+                    {available ? "Add" : "Sold out"}
+                  </button>
                 </div>
-              </header>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 
-              <div className="space-y-6 p-5 sm:p-6">
-                <FreeShippingProgress />
+/* -- the page --------------------------------------------------------------- */
 
-                <dl className="border-border space-y-4 border-b pb-6">
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted text-base">Subtotal</dt>
+export default function CartPageClient() {
+  const { items, itemCount, subtotal, kitSavings, hydrated } = useCart();
 
-                    <dd className="text-primary text-base font-bold">
-                      {formatCartMoney(subtotal)}
-                    </dd>
-                  </div>
+  const lines = items.length;
 
-                  {bundleSavings > 0 && (
-                    <div className="border-secondary/25 bg-secondary/10 flex items-center justify-between gap-3 rounded-xl border px-3 py-3">
-                      <dt className="text-secondary-dark flex items-center gap-2 text-ng-data font-semibold">
-                        <Sparkles size={17} />
-                        Bundle Savings
+  return (
+    <main className="min-h-screen bg-[var(--mist-light)] pt-28 pb-16 sm:pt-32">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {!hydrated ? (
+          <Settling />
+        ) : !lines ? (
+          <>
+            <div className={`${plate} text-center`}>
+              <PlateTitle>Nothing is on the manifest yet.</PlateTitle>
+
+              <p className="text-muted m-0 mx-auto mt-3 max-w-[48ch] text-[16px] leading-[1.65]">
+                Add a compound from the catalogue and it will be listed here
+                with its strength, unit price and line total.
+              </p>
+
+              <div className="mt-6">
+                <Link
+                  href="/shop"
+                  className="bg-primary hover:bg-primary-light group inline-flex h-[52px] items-center justify-center gap-2 rounded-full px-7 font-sans text-[13px] font-semibold text-white transition-colors"
+                >
+                  Open the catalogue
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                    strokeWidth={1.5}
+                  />
+                </Link>
+              </div>
+            </div>
+
+            <AlsoAvailable />
+          </>
+        ) : (
+          <>
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+              <div className={plate}>
+                <header className="mb-5 flex items-baseline justify-between gap-4">
+                  <PlateTitle>Your Cart</PlateTitle>
+
+                  <p className={`m-0 ${stamp} tabular-nums`}>
+                    {lines} {lines === 1 ? "line" : "lines"} · {itemCount}{" "}
+                    {itemCount === 1 ? "unit" : "units"}
+                  </p>
+                </header>
+
+                <DatumRule className="mb-5" />
+
+                <ul className="m-0 list-none p-0">
+                  {items.map((item) => (
+                    <ManifestLine item={item} key={item.key} />
+                  ))}
+                </ul>
+              </div>
+
+              <div className={`${plate} lg:sticky lg:top-28`}>
+                <PlateTitle>Summary</PlateTitle>
+
+                <DatumRule className="mt-4 mb-5" />
+
+                <div className="mb-5">
+                  <ShippingGauge />
+                </div>
+
+                <dl className="m-0 space-y-2">
+                  {kitSavings > 0 && (
+                    <div className="flex items-center justify-between gap-4 rounded-[14px] bg-[#FFF8EC] px-2.5 py-2">
+                      <dt className="text-[13px] font-semibold text-[var(--gold-deep)]">
+                        Kit saving
+                        <span className="block font-sans text-[11px] font-medium text-[var(--gold-deep)]/70">
+                          Already reflected in the lines above
+                        </span>
                       </dt>
 
-                      <dd className="text-secondary-dark text-ng-body font-bold">
-                        -{formatCartMoney(bundleSavings)}
+                      <dd className="m-0 text-[15px] font-bold tabular-nums text-[var(--gold-deep)]">
+                        {formatCartMoney(kitSavings)}
                       </dd>
                     </div>
                   )}
 
-                  {["Shipping", "Taxes"].map((label) => (
-                    <div
-                      key={label}
-                      className="flex items-start justify-between gap-4"
-                    >
-                      <dt className="text-muted text-ng-body">{label}</dt>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className={stamp}>Subtotal</dt>
+                    <dd className="text-primary m-0 text-[15px] font-bold tabular-nums">
+                      {formatCartMoney(subtotal)}
+                    </dd>
+                  </div>
 
-                      <dd className="text-muted text-right text-ng-body">
-                        Calculated at checkout
-                      </dd>
-                    </div>
-                  ))}
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className={stamp}>Shipping</dt>
+                    <dd className="text-muted m-0 text-[14px]">
+                      Calculated at checkout
+                    </dd>
+                  </div>
+
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className={stamp}>Tax</dt>
+                    <dd className="text-muted m-0 text-[14px]">
+                      Calculated at checkout
+                    </dd>
+                  </div>
+
+                  <div className="border-primary/10 flex items-baseline justify-between gap-4 border-t pt-3">
+                    <dt className="font-heading text-primary text-[22px] font-semibold tracking-[-0.03em]">
+                      Total
+                    </dt>
+
+                    <dd className="font-heading text-primary m-0 text-[22px] font-semibold tabular-nums tracking-[-0.03em]">
+                      {formatCartMoney(subtotal)}
+                    </dd>
+                  </div>
                 </dl>
 
-                <div className="border-primary/10 bg-primary-soft/60 flex items-center justify-between gap-4 rounded-xl border p-4">
-                  <span className="font-heading text-primary text-lg">
-                    Total
-                  </span>
+                <div className="mt-5 grid gap-2">
+                  <Link
+                    href="/checkout"
+                    className="bg-primary hover:bg-primary-light group inline-flex h-[52px] items-center justify-center gap-2 rounded-full px-7 font-sans text-[13px] font-semibold text-white transition-colors"
+                  >
+                    Checkout
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                      strokeWidth={1.5}
+                    />
+                  </Link>
 
-                  <strong className="font-heading text-primary text-[clamp(26px,3vw,32px)]">
-                    {formatCartMoney(subtotal)}
-                  </strong>
+                  <Link
+                    href="/shop"
+                    className="border-primary/15 text-primary hover:bg-primary/5 inline-flex h-[52px] items-center justify-center rounded-full border bg-white px-7 font-sans text-[13px] font-semibold transition-colors"
+                  >
+                    Keep shopping
+                  </Link>
                 </div>
 
-                <Link
-                  href={hasItems ? "/checkout" : "/shop"}
-                  className="btn-primary h-13 w-full gap-3 px-5 text-base"
-                >
-                  <LockKeyhole size={18} />
-
-                  {hasItems ? "Proceed to Checkout" : "Explore Products"}
-
-                  <ArrowUpRight size={19} />
-                </Link>
-
-                <p className="text-muted flex items-center justify-center gap-2 text-center text-ng-data font-medium">
-                  <LockKeyhole
-                    size={15}
-                    className="text-secondary-dark shrink-0"
-                  />
-                  Secure checkout · Research use only
+                <p className="text-muted m-0 mt-4 text-[13px]">
+                  Final shipping and taxes are confirmed at checkout.
                 </p>
               </div>
             </div>
 
-            <Link
-              href="/shop"
-              className="group text-primary hover:text-secondary-dark mt-5 flex items-center justify-center gap-2 text-ng-data font-semibold transition-colors"
-            >
-              <ArrowLeft
-                size={17}
-                className="transition-transform group-hover:-translate-x-1"
-              />
-              Continue Shopping
-            </Link>
-          </aside>
-        </div>
-      </section>
+            <AlsoAvailable />
+          </>
+        )}
+      </div>
     </main>
   );
 }

@@ -13,6 +13,8 @@ import PageHero from "../PageHero";
 import Link from "next/link";
 
 import ActiveOffers from "../sales/ActiveOffers";
+import BogoBanner from "../sales/BogoBanner";
+import CardSlider from "../CardSlider";
 
 import { isProductOnSale, getProductMaxDiscount } from "@/lib/sales";
 
@@ -114,6 +116,8 @@ export default function ShopClient({
 
   return (
     <main className="min-h-screen">
+      {isSalesPage && <BogoBanner />}
+
       {isSalesPage ? (
         <PageHero
           breadcrumb="Sales & Offers"
@@ -298,6 +302,8 @@ export default function ShopClient({
           </p>
         </div>
       </section>
+
+      {isSalesPage && <CardSlider />}
 
       {quickViewProduct && (
         <QuickView
