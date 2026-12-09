@@ -4,6 +4,7 @@ import {
   Snowflake,
   SprayCan,
   PackagePlus,
+  Droplet,
 } from "lucide-react";
 
 import { PRODUCT_FORMS } from "@/data/products";
@@ -12,12 +13,14 @@ const icons = {
   lyophilized: Snowflake,
   "complex-elixirs": FlaskRound,
   sprays: SprayCan,
+  supplies: Droplet,
 };
 
 const descriptions = {
   lyophilized: "Freeze-dried compounds supplied as powder.",
   "complex-elixirs": "Multi-compound blends and liquid formulations.",
   sprays: "Research compounds supplied in spray format.",
+  supplies: "Bacteriostatic water for reconstitution.",
 };
 
 export const SHOP_CATEGORIES = [

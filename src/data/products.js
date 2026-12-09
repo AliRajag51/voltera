@@ -82,6 +82,7 @@ const catalog = [
     slug: "bw-h",
     name: "BW-eBAC",
     category: "Research Supplies",
+    form: "supplies",
     description: "BW-eBAC is a research-use-only peptide designed for laboratory and academic applications in biochemical and pharmacological studies.",
     image: "/products/bw-h-30ml.png",
     liveSlug: "bw-h-30ml",
@@ -91,6 +92,7 @@ const catalog = [
     slug: "bac-water",
     name: "Bac Water",
     category: "Research Supplies",
+    form: "supplies",
     description: "BW is a research-use-only peptide designed for laboratory exploration. It is a potential scaffold for targeted biochemical studies.",
     image: "/products/bac-water-3ml.png",
     liveSlug: "bw",
@@ -398,6 +400,7 @@ export const PRODUCT_FORMS = [
   { slug: "lyophilized", label: "Lyophilized" },
   { slug: "complex-elixirs", label: "Complex / Elixirs" },
   { slug: "sprays", label: "Sprays" },
+  { slug: "supplies", label: "Supplies" },
 ];
 
 export const products = catalog.map((product, index) => ({

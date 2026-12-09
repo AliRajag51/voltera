@@ -8,13 +8,11 @@ import ProductCard from "../ProductCard";
 import QuickView from "../QuickView";
 import CustomSelect from "../CustomSelect";
 import Image from "next/image";
-import PageHero from "../PageHero";
 
 import Link from "next/link";
 
 import ActiveOffers from "../sales/ActiveOffers";
 import BogoBanner from "../sales/BogoBanner";
-import CardSlider from "../CardSlider";
 
 import { isProductOnSale, getProductMaxDiscount } from "@/lib/sales";
 
@@ -116,18 +114,7 @@ export default function ShopClient({
 
   return (
     <main className="min-h-screen">
-      {isSalesPage && <BogoBanner />}
-
-      {isSalesPage ? (
-        <PageHero
-          breadcrumb="Sales & Offers"
-          title="Exclusive"
-          highlight="Offers."
-          description="Explore our latest promotions and special offers across selected research compounds."
-        />
-      ) : (
-        <ShopFeatured />
-      )}
+      {isSalesPage ? <BogoBanner /> : <ShopFeatured />}
 
       {isSalesPage && <ActiveOffers promotions={activePromotions} />}
 
@@ -137,7 +124,15 @@ export default function ShopClient({
         className="relative scroll-mt-28 px-2.5 py-10 sm:px-6 lg:px-10"
       >
         <div className="mx-auto max-w-7xl">
-          {!isSalesPage && (
+          {isSalesPage ? (
+            <ShopCategories
+              products={catalog}
+              category={null}
+              hrefFor={(slug) =>
+                slug === "all" ? "/shop" : `/shop?category=${slug}`
+              }
+            />
+          ) : (
             <ShopCategories
               products={baseProducts}
               category={category}
@@ -302,8 +297,6 @@ export default function ShopClient({
           </p>
         </div>
       </section>
-
-      {isSalesPage && <CardSlider />}
 
       {quickViewProduct && (
         <QuickView

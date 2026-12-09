@@ -140,20 +140,20 @@ export default function HomePage() {
           />
           <div className="relative mx-auto w-full max-w-[490px] md:mx-0">
             <span className="text-muted mb-4 inline-flex items-center gap-3 font-sans text-xs font-bold tracking-[0.18em] uppercase">
-              Explore our collection
+              The full range
             </span>
 
             <h2
               id="collection-banner-heading"
               className="font-heading text-text text-[clamp(30px,7vw,44px)] leading-[1.12] font-semibold tracking-[-0.03em] md:text-[clamp(34px,3.6vw,50px)]"
             >
-              Precision for your next{" "}
-              <span className="text-primary">research.</span>
+              More possibilities.{" "}
+              <span className="text-primary">One standard.</span>
             </h2>
 
             <p className="text-muted mx-auto mt-5 max-w-[46ch] font-sans text-base leading-[1.6] sm:text-[17px] md:mx-0">
-              Explore research compounds in multiple strengths, each with a
-              batch-specific certificate of analysis.
+              A wide selection of research compounds in multiple strengths and
+              formats, each backed by its own certificate of analysis.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8 md:justify-start">

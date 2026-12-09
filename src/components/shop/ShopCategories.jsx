@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { LayoutGrid, FlaskConical } from "lucide-react";
 
 import { PRODUCT_FORMS } from "@/data/products";
@@ -10,12 +11,16 @@ const CATEGORY_IMAGES = {
   lyophilized: "5-amino-1mq",
   "complex-elixirs": "snap-8-ghk-serum",
   sprays: "na-semax-amidate",
+  supplies: "bac-water",
 };
 
 export default function ShopCategories({
   products = [],
   category,
   onCategoryChange,
+  // When set, each circle links out (e.g. from /sales into /shop) instead of
+  // filtering in place.
+  hrefFor,
 }) {
   const categories = [
     {
@@ -48,12 +53,19 @@ export default function ShopCategories({
               (product) => product.slug === CATEGORY_IMAGES[slug],
             ) || categoryProducts.find((product) => product.image);
 
+          const Tag = hrefFor ? Link : "button";
+          const tagProps = hrefFor
+            ? { href: hrefFor(slug) }
+            : {
+                type: "button",
+                "aria-pressed": selected,
+                onClick: () => onCategoryChange(slug),
+              };
+
           return (
-            <button
+            <Tag
               key={slug}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => onCategoryChange(slug)}
+              {...tagProps}
               className="group flex w-[90px] shrink-0 flex-col items-center text-center sm:w-[112px]"
             >
               {/* CIRCULAR CATEGORY IMAGE */}
@@ -107,7 +119,7 @@ export default function ShopCategories({
               >
                 {label}
               </span>
-            </button>
+            </Tag>
           );
         })}
       </div>

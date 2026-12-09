@@ -108,19 +108,18 @@ export default function ShopFeatured() {
         <div className="max-w-2xl">
           <span className="border-primary/15 text-ng-label text-primary inline-flex items-center gap-2 rounded-full border bg-white/80 px-3 py-1.5 font-semibold tracking-wider uppercase">
             <span className="size-1.5 rounded-full bg-[var(--gold-deep)]" />
-            Research Catalog
+            The Voltera Collection
           </span>
 
           <h1 className="font-heading text-primary mt-5 text-[clamp(32px,5vw,60px)] leading-[1.08] font-semibold tracking-[-0.045em]">
-            Research compounds
+            Research without
             <br className="hidden lg:block" />
-            <span className="hero-gradient-text"> with confidence.</span>
+            <span className="hero-gradient-text"> compromise.</span>
           </h1>
 
           <p className="text-muted text-ng-body mt-5 max-w-[480px] font-sans leading-[1.8] lg:text-base">
-            Explore our research catalog with clearly listed strengths, product
-            availability, and supporting documentation. Find the right compounds
-            for your laboratory requirements.
+            Independently tested by accredited US laboratories. Fully documented
+            and available in multiple strengths and formats.
           </p>
 
           {/* TESTING BADGE */}
@@ -157,6 +156,17 @@ export default function ShopFeatured() {
               </Link>
 
               <div className="min-w-0 flex-1 py-1">
+                <p
+                  title="Hand-picked by our lab team for this month"
+                  className="mb-1.5 inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-[0.14em] text-[var(--gold-deep)] uppercase sm:text-[11px]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-[var(--gold)]"
+                  />
+                  Product Spotlight
+                </p>
+
                 <Link href={`/products/${product.slug}`}>
                   <h2 className="font-heading text-primary text-lg leading-tight font-semibold tracking-[-0.03em] transition-colors hover:text-[var(--gold-deep)] sm:text-[25px]">
                     {product.name}

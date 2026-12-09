@@ -26,7 +26,7 @@ const goldParticles = Array.from({ length: 45 }, (_, i) => ({
 export default function AnnouncementBar() {
   return (
     <aside
-      aria-label="Black Friday sale"
+      aria-label="Buy one, get one free offer"
       className="sale-bar relative isolate z-40 overflow-hidden text-white"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
@@ -52,15 +52,15 @@ export default function AnnouncementBar() {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <p className="sale-bar-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold tracking-[0.12em] text-[var(--navy)] uppercase">
               <Sparkles size={14} aria-hidden="true" />
-              Black Friday
+              New Offer
             </p>
           </div>
           <p className="font-heading mt-2 text-[26px] leading-[1.15] font-bold tracking-[-0.03em] whitespace-nowrap xl:text-[30px]">
             Buy 1, get 1 <span className="sale-bar-free">free.</span>
           </p>
           <p className="mt-1 text-xs leading-snug text-white/80 xl:text-[13px]">
-            Mix and match. The lowest-priced item in each pair is free. Bac
-            Water is excluded.
+            Add any item and a matching one is automatically added to your
+            cart free. Supplies excluded.
           </p>
         </div>
 

@@ -14,7 +14,6 @@ import {
   FlaskConical,
   LoaderCircle,
   ShoppingCart,
-  Sparkles,
 } from "lucide-react";
 import { products } from "@/data/products";
 
@@ -60,7 +59,7 @@ const shortLabel = (label = "") =>
 
 const MAX_PILLS = 2;
 
-function ProductCard({ product, isNew, spotlight = false }) {
+function ProductCard({ product, isNew }) {
   const { addItem } = useCart();
 
   const variants = getProductVariants(product);
@@ -155,15 +154,6 @@ function ProductCard({ product, isNew, spotlight = false }) {
             </h3>
           </Link>
 
-          {spotlight && (
-            <span
-              title="Hand-picked by our lab team"
-              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#D8B46A]/60 bg-[#FFF8EC] px-1.5 py-[2px] font-sans text-[8.5px] leading-none font-bold tracking-[0.08em] text-[#8A6418] uppercase sm:text-[9px]"
-            >
-              <Sparkles size={8} strokeWidth={2.4} aria-hidden="true" />
-              Spotlight
-            </span>
-          )}
         </div>
 
         {/* VARIANT SELECTOR */}
@@ -289,11 +279,10 @@ function ProductCard({ product, isNew, spotlight = false }) {
 const SLIDE_SPEED = 5000;
 
 const CAROUSEL_CONFIG = {
-  eyebrow: "The full range",
-  title: "More possibilities.",
-  highlight: "One standard.",
-  subline:
-    "A wide selection of research compounds in multiple strengths and formats, each backed by its own certificate of analysis.",
+  eyebrow: "",
+  title: "The",
+  highlight: "Collection.",
+  subline: "",
 
   productSlugs: [
     "vls-3rt",
@@ -686,11 +675,7 @@ export default function CardSlider({
             {sliderProducts.map((product) => (
               <SwiperSlide key={product.id ?? product.slug} className="!h-auto">
                 <div className="h-full">
-                  <ProductCard
-                    product={product}
-                    isNew={!currentProduct}
-                    spotlight={!currentProduct}
-                  />
+                  <ProductCard product={product} isNew={!currentProduct} />
                 </div>
               </SwiperSlide>
             ))}

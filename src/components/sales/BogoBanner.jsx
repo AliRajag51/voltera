@@ -1,96 +1,207 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Gift, PackagePlus, ShoppingBag } from "lucide-react";
+import {
+  ChevronRight,
+  CircleCheck,
+  Gift,
+  ShoppingCart,
+} from "lucide-react";
+
+/* ---------------------------------------------------------------------------
+   Sales page hero: explains the buy-one-get-one offer at a glance.
+   Left: the headline. Right: a "you add / free" pair of vials, three steps,
+   and a ladder showing that the free count scales with the order.
+   --------------------------------------------------------------------------- */
+
+const VIAL = "/products/ghk-cu-50mg.png";
 
 const steps = [
-  {
-    icon: ShoppingBag,
-    title: "Add any item",
-    text: "Pick any eligible compound from the catalog.",
-  },
-  {
-    icon: PackagePlus,
-    title: "We match it",
-    text: "A matching item is added to your cart automatically.",
-  },
-  {
-    icon: Gift,
-    title: "Pay for one",
-    text: "The second one comes through at no extra cost.",
-  },
+  { icon: ShoppingCart, label: "Add any item" },
+  { icon: Gift, label: "We add a second identical item free" },
+  { icon: CircleCheck, label: "Check out" },
 ];
+
+const ladder = [1, 3, 5];
+
+function Pips({ count }) {
+  return (
+    <span aria-hidden="true" className="flex flex-wrap gap-1">
+      {Array.from({ length: count }, (_, index) => (
+        <span
+          key={`a${index}`}
+          className="h-4 w-2.5 rounded-[3px] bg-[var(--navy)]"
+        />
+      ))}
+      {Array.from({ length: count }, (_, index) => (
+        <span
+          key={`f${index}`}
+          className="h-4 w-2.5 rounded-[3px] bg-[var(--gold)]"
+        />
+      ))}
+    </span>
+  );
+}
+
+function VialCard({ tag, free = false }) {
+  return (
+    <figure className="m-0 flex flex-col items-center">
+      <div
+        className={`relative size-28 overflow-hidden rounded-[20px] shadow-[0_14px_30px_rgba(21,46,77,0.18)] sm:size-32 ${
+          free ? "ring-2 ring-[var(--gold)] ring-offset-2" : ""
+        }`}
+      >
+        <Image
+          src={VIAL}
+          alt=""
+          fill
+          sizes="128px"
+          className="object-cover"
+        />
+      </div>
+
+      <figcaption
+        className={`mt-2 rounded-full px-3.5 py-1 font-sans text-[11px] font-bold tracking-[0.1em] uppercase ${
+          free
+            ? "bg-[var(--gold)] text-white"
+            : "border border-[var(--hairline)] bg-white text-[var(--navy)]"
+        }`}
+      >
+        {tag}
+      </figcaption>
+    </figure>
+  );
+}
 
 export default function BogoBanner() {
   return (
-    <section
-      aria-labelledby="bogo-heading"
-      className="px-2.5 pt-24 sm:px-6 sm:pt-28 lg:px-10"
-    >
-      <div className="mx-auto max-w-7xl">
-        <div className="relative overflow-hidden rounded-[26px] border border-[#D8B46A]/45 bg-[linear-gradient(135deg,#FFFBF2_0%,#FFF4DC_45%,#FDE9C4_100%)] p-6 sm:p-8 lg:p-10">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-[#E8C77B]/30 blur-3xl"
-          />
+    <header className="page-hero-background border-border relative isolate overflow-hidden border-b px-4 pt-28 pb-10 sm:px-6 sm:pt-32 lg:px-8 lg:pt-36 lg:pb-14">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-14">
+        {/* LEFT: headline */}
 
-          <div className="relative z-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-center">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D8B46A]/60 bg-white/85 px-3 py-1.5 font-sans text-[10px] leading-none font-bold tracking-[0.18em] text-[#8A6418] uppercase sm:text-[11px]">
-                <Gift size={12} strokeWidth={2.4} aria-hidden="true" />
-                New offer
-              </span>
+        <div>
+          <nav
+            aria-label="Breadcrumb"
+            className="text-ng-data text-muted mb-4 flex flex-wrap items-center gap-2 font-sans"
+          >
+            <Link
+              href="/"
+              className="transition-colors duration-300 hover:text-[var(--gold-deep)]"
+            >
+              Home
+            </Link>
+            <ChevronRight size={13} strokeWidth={1.8} aria-hidden="true" />
+            <span aria-current="page" className="text-primary font-semibold">
+              Sales &amp; Offers
+            </span>
+          </nav>
 
-              <h2
-                id="bogo-heading"
-                className="font-heading mt-4 text-3xl font-semibold tracking-[-0.04em] text-[var(--navy)] sm:text-[42px] sm:leading-[1.05]"
+          <span className="inline-flex items-center rounded-full border border-[#D8B46A]/60 bg-[#FFF3D6] px-3.5 py-1.5 font-sans text-[11px] font-bold tracking-[0.16em] text-[#8A6418] uppercase">
+            Limited time offer
+          </span>
+
+          <h1 className="font-heading text-primary mt-5 text-[clamp(34px,5vw,60px)] leading-[1.05] font-semibold tracking-[-0.045em]">
+            Buy 1, Get 1{" "}
+            <span className="text-[var(--gold-deep)]">Free.</span>
+          </h1>
+
+          <p className="text-muted mt-4 max-w-[46ch] font-sans text-[16px] leading-[1.7]">
+            Every item doubles automatically. No code needed — add any item
+            and a matching one lands in your cart free.
+          </p>
+
+          <Link
+            href="#sale-products"
+            className="bg-primary hover:bg-primary-light mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 font-sans text-[14px] font-semibold text-white transition-colors"
+          >
+            Shop now
+            <ChevronRight size={17} aria-hidden="true" />
+          </Link>
+
+          <p className="text-muted mt-4 font-sans text-[12px]">
+            Limited time offer. Supplies excluded. Research use only.
+          </p>
+        </div>
+
+        {/* RIGHT: how it works */}
+
+        <div className="grid gap-3">
+          <div className="border-primary/10 rounded-[22px] border bg-white/85 px-5 pt-6 pb-5 backdrop-blur-sm">
+            <div className="flex items-end justify-center gap-6 sm:gap-10">
+              <VialCard tag="You add" />
+              <span
+                aria-hidden="true"
+                className="font-heading text-primary/40 mb-12 text-3xl sm:mb-14"
               >
-                Buy 1, get 1 free.
-              </h2>
-
-              <p className="text-muted mt-3 max-w-[52ch] font-sans text-[15px] leading-[1.65]">
-                Add any item and a matching one is automatically added to your
-                cart free. Supplies excluded.
-              </p>
-
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link
-                  href="#sale-products"
-                  className="bg-primary hover:bg-primary-light inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 font-sans text-[13px] font-semibold text-white transition-colors duration-300"
-                >
-                  Shop the offer
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </Link>
-
-                <p className="text-muted font-sans text-[12px]">
-                  No code needed — it is applied in your cart.
-                </p>
-              </div>
+                +
+              </span>
+              <VialCard tag="Free" free />
             </div>
 
-            <ol className="grid gap-3">
-              {steps.map(({ icon: Icon, title, text }, index) => (
+            <ol className="border-primary/10 m-0 mt-5 grid list-none grid-cols-3 border-t p-0 pt-4">
+              {steps.map(({ icon: Icon, label }, index) => (
                 <li
-                  key={title}
-                  className="flex items-start gap-3 rounded-[18px] border border-white/90 bg-white/80 px-4 py-3.5 backdrop-blur-sm"
+                  key={label}
+                  className={`flex flex-col items-center gap-1.5 px-2 text-center ${
+                    index > 0 ? "border-primary/10 border-l" : ""
+                  }`}
                 >
-                  <span className="bg-primary grid size-9 shrink-0 place-items-center rounded-xl text-white">
-                    <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
-                  </span>
-
-                  <span className="min-w-0">
-                    <strong className="font-heading block text-[14px] font-semibold text-[var(--navy)]">
-                      {index + 1}. {title}
-                    </strong>
-
-                    <span className="text-muted mt-0.5 block font-sans text-[12.5px] leading-snug">
-                      {text}
-                    </span>
+                  <Icon
+                    size={22}
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                    className="text-[var(--gold-deep)]"
+                  />
+                  <span className="text-primary font-sans text-[12px] leading-snug font-medium">
+                    {label}
                   </span>
                 </li>
               ))}
             </ol>
           </div>
+
+          <div className="border-primary/10 rounded-[22px] border bg-white/85 p-5 backdrop-blur-sm">
+            <p className="m-0 font-sans text-[11px] font-bold tracking-[0.16em] text-[var(--gold-deep)] uppercase">
+              No limit
+            </p>
+
+            <h2 className="font-heading text-primary mt-1 text-[22px] leading-tight font-semibold tracking-[-0.03em]">
+              The more you add, the more you get free
+            </h2>
+
+            <p className="text-muted m-0 mt-1 font-sans text-[13px]">
+              Buy 2, get 2 free. Buy 3, get 3 free, and so on.
+            </p>
+
+            <ul className="m-0 mt-4 list-none space-y-2.5 p-0">
+              {ladder.map((count) => (
+                <li
+                  key={count}
+                  className="border-primary/10 flex items-center justify-between gap-4 border-b pb-2.5 last:border-b-0 last:pb-0"
+                >
+                  <Pips count={count} />
+                  <span className="text-muted shrink-0 font-sans text-[13px]">
+                    Add {count} ·{" "}
+                    <strong className="text-primary font-semibold">
+                      take home {count * 2}
+                    </strong>
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <p className="text-muted m-0 mt-4 flex items-center justify-center gap-4 font-sans text-[12px]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-2 rounded-[2px] bg-[var(--navy)]" />
+                You add
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-2 rounded-[2px] bg-[var(--gold)]" />
+                Free
+              </span>
+            </p>
+          </div>
         </div>
       </div>
-    </section>
+    </header>
   );
 }
