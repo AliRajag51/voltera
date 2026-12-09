@@ -1,5 +1,5 @@
 import "server-only";
-import { wcRest } from "./store-api";
+import { storeApi, wcRest } from "./store-api";
 
 /*
  * The catalogue, read from WooCommerce and shaped the way Voltera's components
@@ -268,11 +268,35 @@ async function allPages(path) {
 }
 
 /**
+ * IDs WooCommerce shows to a signed-out visitor. WordPress's "Restricted
+ * Products Gate" hides members-only products from the public Store API, so
+ * this list is the single source of truth for what the public may see.
+ */
+async function getPublicIds() {
+  const ids = new Set();
+  for (let page = 1; page <= 5; page += 1) {
+    const { data } = await storeApi(
+      '/products?per_page=100&page=' + page + '&_fields=id',
+      { revalidate: REVALIDATE, tags: [CATALOG_TAG] },
+    );
+    if (!Array.isArray(data)) break;
+    for (const row of data) ids.add(row.id);
+    if (data.length < 100) break;
+  }
+  return ids;
+}
+
+/**
  * Every published product, with variations and certificates.
  * Cached per request URL for CATALOG_REVALIDATE seconds (default 300).
  */
 export async function getCatalog() {
-  const products = await allPages("/products?status=publish&orderby=menu_order&order=asc");
+  const [products, publicIds] = await Promise.all([
+    allPages("/products?status=publish&orderby=menu_order&order=asc"),
+    // If the public list cannot be read, treat everything as members-only
+    // rather than risk showing a restricted product.
+    getPublicIds().catch(() => new Set()),
+  ]);
 
   const variable = products.filter((product) => product.type === "variable");
   const variationLists = await Promise.all(
@@ -282,9 +306,18 @@ export async function getCatalog() {
 
   return products
     .filter((product) => ["simple", "variable"].includes(product.type))
-    .map((product) => mapProduct(product, byParent.get(product.id) || []))
+    .map((product) => ({
+      ...mapProduct(product, byParent.get(product.id) || []),
+      membersOnly: !publicIds.has(product.id),
+    }))
     .filter((product) => product.variants.length > 0)
     .sort((a, b) => a.menuOrder - b.menuOrder || a.name.localeCompare(b.name));
+}
+
+/** The catalogue a visitor may see: members-only products need a session. */
+export async function getVisibleCatalog(signedIn) {
+  const catalog = await getCatalog();
+  return signedIn ? catalog : catalog.filter((product) => !product.membersOnly);
 }
 
 export async function getCatalogProduct(slug) {

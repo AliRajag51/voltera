@@ -1,6 +1,8 @@
 import CartShell from "@/components/cart/CartShell";
 import { CatalogProvider } from "@/context/CatalogContext";
-import { getCatalog } from "@/lib/wp/catalog";
+import { cookies } from "next/headers";
+import { getVisibleCatalog } from "@/lib/wp/catalog";
+import MembersCatalogPopup from "@/components/MembersCatalogPopup";
 import SiteScripts from "@/components/SiteScripts";
 import { GTM_ID } from "@/lib/tracking";
 import FloatingCart from "@/components/FloatingCart";
@@ -110,7 +112,10 @@ const bodyFont = localFont({
 export default async function RootLayout({ children }) {
   // WooCommerce is the catalogue. A failed read renders an empty shop rather
   // than taking every page down with it.
-  const products = await getCatalog().catch(() => []);
+  // Members-only products are listed only for a signed-in visitor, as on
+  // WordPress. WordPress still validates the session on every account action.
+  const signedIn = Boolean((await cookies()).get("wp_auth")?.value);
+  const products = await getVisibleCatalog(signedIn).catch(() => []);
 
   return (
     <html
@@ -142,6 +147,7 @@ export default async function RootLayout({ children }) {
         <CatalogProvider products={products}>
         <CartShell>
           <ResearcherGate />
+          {!signedIn && <MembersCatalogPopup />}
           {/* <NewsletterPopup /> */}
           <FloatingCart />
 

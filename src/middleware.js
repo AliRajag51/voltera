@@ -1,36 +1,60 @@
 import { NextResponse } from "next/server";
 
 /*
- * Affiliate attribution (AffiliateWP on volterasciences.com).
+ * Request-level rules, mirroring what volterasciences.com does today.
  *
- * An affiliate link lands here as ?ref=<id or slug>. AffiliateWP can only see
- * it on the WordPress domain, so remember it in a first-party cookie for the
- * same 30 days AffiliateWP uses, and let the checkout handoff carry it to
- * WooCommerce. First referrer wins, as in AffiliateWP ("credit last" is off).
+ * 1. Affiliate attribution (AffiliateWP). An affiliate link lands here as
+ *    ?ref=<id or slug>. Remember it in a first-party cookie for the same 30
+ *    days AffiliateWP uses; the checkout handoff carries it to WordPress.
+ *    First referrer wins, as in AffiliateWP ("credit last" is off).
  *
- * This only reads the URL and sets a cookie; it never blocks or rewrites a
- * request.
+ * 2. Shop access gate (WordPress "Full Shop Access Gate"). A signed-out
+ *    visitor opening the shop, a product, the cart, checkout or the COA library
+ *    is sent to "/?catalog=locked&return_to=<page>", where the members popup
+ *    asks them to sign in or register. This checks only that a session cookie
+ *    exists; WordPress validates the session itself on every account action.
  */
 
 export const AFFILIATE_COOKIE = "affwp_ref";
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
 
+const PROTECTED = [/^\/shop(\/|$)/, /^\/products\//, /^\/cart(\/|$)/, /^\/checkout(\/|$)/, /^\/coa(\/|$)/];
+
+function isProtected(pathname) {
+  return PROTECTED.some((pattern) => pattern.test(pathname));
+}
+
 export function middleware(request) {
-  const ref = request.nextUrl.searchParams.get("ref");
-  if (!ref) return NextResponse.next();
+  const { pathname, search, searchParams } = request.nextUrl;
+  const signedIn = Boolean(request.cookies.get("wp_auth")?.value);
 
-  const value = ref.trim().slice(0, 60);
-  if (!/^[A-Za-z0-9_-]+$/.test(value)) return NextResponse.next();
-  if (request.cookies.get(AFFILIATE_COOKIE)?.value) return NextResponse.next();
+  let response;
 
-  const response = NextResponse.next();
-  response.cookies.set(AFFILIATE_COOKIE, value, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: THIRTY_DAYS,
-  });
+  if (!signedIn && isProtected(pathname)) {
+    const gate = new URL("/", request.url);
+    gate.searchParams.set("catalog", "locked");
+    gate.searchParams.set("return_to", pathname + search);
+    response = NextResponse.redirect(gate, 302);
+  } else {
+    response = NextResponse.next();
+  }
+
+  // The popup URL is temporary; keep it out of search results.
+  if (pathname === "/" && searchParams.get("catalog") === "locked") {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
+  }
+
+  const ref = searchParams.get("ref")?.trim().slice(0, 60);
+  if (ref && /^[A-Za-z0-9_-]+$/.test(ref) && !request.cookies.get(AFFILIATE_COOKIE)?.value) {
+    response.cookies.set(AFFILIATE_COOKIE, ref, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: THIRTY_DAYS,
+    });
+  }
+
   return response;
 }
 

@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
-import { getCatalog } from "@/lib/wp/catalog";
+import { getVisibleCatalog } from "@/lib/wp/catalog";
 
-/* The public catalogue, for client surfaces that load it lazily. */
-export async function GET() {
+/* The public catalogue. Members-only products only for a signed-in visitor. */
+export async function GET(request) {
+  const signedIn = Boolean(request.cookies.get("wp_auth")?.value);
   try {
-    const products = await getCatalog();
+    const products = await getVisibleCatalog(signedIn);
     return NextResponse.json(
       { products },
-      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } },
+      { headers: { "Cache-Control": "private, max-age=60" } },
     );
   } catch (error) {
     return NextResponse.json(
