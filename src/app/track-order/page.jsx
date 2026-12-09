@@ -18,33 +18,6 @@ import {
   Truck,
 } from "lucide-react";
 
-const DEMO_ORDERS = [
-  {
-    id: "ORD-1042",
-    email: "demo@yourshop.com",
-    status: "out_for_delivery",
-    carrier: "Demo carrier",
-    eta: "Not available",
-    items: [{ name: "BPC-157", qty: 1 }],
-  },
-  {
-    id: "ORD-1033",
-    email: "sara@example.com",
-    status: "shipped",
-    carrier: "Demo carrier",
-    eta: "Not available",
-    items: [{ name: "TB-500", qty: 1 }],
-  },
-  {
-    id: "ORD-1001",
-    email: "ali@example.com",
-    status: "delivered",
-    carrier: "Demo carrier",
-    eta: "Delivered (demo)",
-    items: [{ name: "GHK-Cu", qty: 1 }],
-  },
-];
-
 const STEPS = [
   {
     key: "placed",
@@ -99,7 +72,7 @@ const states = {
 };
 
 function TrackingPhone({ phase, order }) {
-  const currentStep = STEPS.findIndex((step) => step.key === order?.status);
+  const currentStep = STEPS.findIndex((step) => step.key === order?.step);
 
   const progress =
     currentStep >= 0 ? (currentStep / (STEPS.length - 1)) * 100 : 0;
@@ -203,10 +176,10 @@ function TrackingPhone({ phase, order }) {
                     </span>
 
                     <h3 className="font-heading text-primary mt-4 text-2xl">
-                      {STEPS[currentStep]?.label}
+                      {STEPS[currentStep]?.label || order.statusLabel}
                     </h3>
 
-                    <p className="text-muted mt-2 text-ng-body">Order #{order.id}</p>
+                    <p className="text-muted mt-2 text-ng-body">Order #{order.number}</p>
                   </div>
 
                   <div className="border-border bg-primary-soft/60 mt-6 rounded-2xl border p-4">
@@ -236,8 +209,8 @@ function TrackingPhone({ phase, order }) {
 
                     <div className="border-primary/10 mt-4 grid grid-cols-2 gap-3 border-t pt-3">
                       {[
-                        ["Carrier", order.carrier],
-                        ["Delivery", order.eta],
+                        ["Carrier", order.carrier || "Not available"],
+                        ["Delivery", order.eta || order.statusLabel || "Not available"],
                       ].map(([label, value]) => (
                         <div key={label}>
                           <p className="text-muted text-ng-data">{label}</p>
@@ -317,22 +290,22 @@ function TrackingPhone({ phase, order }) {
                       Order Items
                     </h4>
 
-                    {order.items.map((item) => (
+                    {order.items.map((item, index) => (
                       <div
-                        key={item.name}
+                        key={item.name + index}
                         className="border-border flex items-center justify-between gap-3 border-t py-2 text-ng-data"
                       >
                         <span className="text-charcoal">{item.name}</span>
 
                         <span className="text-primary font-semibold">
-                          Ã—{item.qty}
+                          ×{item.qty}
                         </span>
                       </div>
                     ))}
                   </div>
 
                   <p className="text-muted mt-4 text-center text-ng-data leading-relaxed">
-                    Demonstration tracking only. Not live carrier information.
+                    Your tracking number is in your shipping confirmation email.
                   </p>
                 </div>
               )
@@ -347,7 +320,7 @@ function TrackingPhone({ phase, order }) {
             />
 
             <span className="text-charcoal/75 font-sans text-[10px] font-semibold tracking-[0.08em] uppercase">
-              Order Tracking Preview
+              Secure Order Lookup
             </span>
           </footer>
         </div>
@@ -362,6 +335,8 @@ export default function OrderTracker() {
   const [order, setOrder] = useState(null);
   const [phase, setPhase] = useState("idle");
 
+  const [error, setError] = useState("");
+
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -369,22 +344,26 @@ export default function OrderTracker() {
 
     setPhase("loading");
     setOrder(null);
+    setError("");
 
-    await new Promise((resolve) => setTimeout(resolve, 600));
-
-    const number = orderNumber.trim().replace(/^#/, "").toLowerCase();
-
-    const billingEmail = email.trim().toLowerCase();
-
-    const found = DEMO_ORDERS.find(
-      (item) =>
-        (item.id.toLowerCase() === number ||
-          item.id.toLowerCase().replace("ord-", "") === number) &&
-        item.email.toLowerCase() === billingEmail,
-    );
-
-    setOrder(found || null);
-    setPhase(found ? "found" : "missing");
+    try {
+      const res = await fetch("/api/track-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_number: orderNumber, email }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.order) {
+        setOrder(data.order);
+        setPhase("found");
+        return;
+      }
+      if (res.status !== 404) setError(data.error || "Order lookup is unavailable.");
+      setPhase("missing");
+    } catch {
+      setError("Order lookup is unavailable. Please try again.");
+      setPhase("missing");
+    }
   }
 
   const inputClass =
@@ -464,7 +443,7 @@ export default function OrderTracker() {
                         autoComplete="off"
                         value={orderNumber}
                         onChange={(event) => setOrderNumber(event.target.value)}
-                        placeholder="e.g. ORD-1042"
+                        placeholder="e.g. 12345"
                         className={inputClass}
                       />
                     </div>
@@ -521,8 +500,8 @@ export default function OrderTracker() {
                     role="alert"
                     className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-ng-body leading-relaxed text-red-600"
                   >
-                    No matching demo order was found. Please check your order
-                    number and email address.
+                    {error ||
+                      "We could not find an order with that number and billing email. Please check both and try again."}
                   </p>
                 )}
 
@@ -541,9 +520,11 @@ export default function OrderTracker() {
             </div>
 
             <p className="text-muted mt-5 text-ng-body leading-6">
-              Demo tracking: Try{" "}
-              <strong className="text-primary">ORD-1042</strong> with{" "}
-              <strong className="text-primary">demo@yourshop.com</strong>.
+              Your order number is in your confirmation email. Signed in?{" "}
+              <Link href="/account/orders" className="text-primary font-semibold">
+                See all your orders
+              </Link>
+              .
             </p>
           </div>
 

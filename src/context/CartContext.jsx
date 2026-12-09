@@ -1,5 +1,6 @@
 "use client";
 
+import { trackAddToCart } from "@/lib/tracking";
 import {
   createContext,
   useCallback,
@@ -10,21 +11,23 @@ import {
   useState,
 } from "react";
 
-import { PACK_OPTIONS, getPackPrice } from "@/data/product-detail-config";
+/*
+ * The cart is WooCommerce's. This context only mirrors it: every change goes
+ * to /api/cart, which talks to the Store API with an httpOnly Cart-Token, and
+ * the answer that comes back replaces local state. Nothing here computes a
+ * price — WooCommerce applies sale prices, BOGO and discount rules, and its
+ * totals are the only ones shown.
+ *
+ * The public API (addItem, addKit, removeItem, updateQuantity, clearCart, the
+ * drawer controls and the free-shipping figures) is unchanged, so the
+ * components that used the old browser-only cart keep working.
+ */
 
-import {
-  KIT_OPTIONS,
-  MAX_PER_PRODUCT,
-  EXCLUDED_KIT_PRODUCTS,
-} from "@/data/kit";
-
-import { products } from "@/data/products";
-
-const STORAGE_KEY = "100-peptides-cart-v1";
 const CartContext = createContext(null);
 
 export const CART_SETTINGS = {
   currency: "USD",
+  // Default only; the live figure comes from WooCommerce's shipping zones.
   freeShippingThreshold: 150,
 };
 
@@ -35,791 +38,228 @@ export function formatCartMoney(value) {
   }).format(Number(value) || 0);
 }
 
-const round = (value) => Math.round(value * 100) / 100;
+const EMPTY = {
+  items: [],
+  itemCount: 0,
+  subtotal: 0,
+  discount: 0,
+  shipping: null,
+  tax: 0,
+  total: 0,
+  fees: [],
+  coupons: [],
+};
 
-// ==========================================
-// CALCULATE CART ITEM
-// ==========================================
-
-function calculateItem(item) {
-  const quantity = item.batches.reduce((sum, batch) => sum + batch.count, 0);
-
-  const lineTotal = round(
-    item.batches.reduce((sum, batch) => sum + batch.count * batch.unitPrice, 0),
-  );
-
-  return {
-    ...item,
-    quantity,
-    lineTotal,
-    price: quantity ? lineTotal / quantity : 0,
-    packSize: 1,
-    discountPercent: 0,
-  };
-}
-
-// ==========================================
-// TOTAL VARIANT QUANTITY
-// ==========================================
-
-function getCartVariantQuantity(items, productId, variantId) {
-  return items
-    .filter(
-      (item) => item.productId === productId && item.variantId === variantId,
-    )
-    .reduce((sum, item) => sum + item.quantity, 0);
-}
-
-// ==========================================
-// MERGE CART ITEMS
-// ==========================================
-
-function mergeCartItem(items, incoming) {
-  const existing = items.find((item) => item.key === incoming.key);
-
-  if (!existing) {
-    return [...items, incoming];
-  }
-
-  return items.map((item) =>
-    item.key === incoming.key
-      ? calculateItem({
-          ...item,
-          maxStock: incoming.maxStock,
-          batches: [...item.batches, ...incoming.batches],
-        })
-      : item,
-  );
-}
-
-// ==========================================
-// NORMAL PRODUCT / PACK
-// ==========================================
-
-function normalizeCartItem(product, variant, quantity = 1, options = {}) {
-  if (!product?.id || !variant?.id) {
-    throw new Error("A valid product and variant are required.");
-  }
-
-  const packSize = Math.max(1, Math.floor(Number(options.packSize) || 1));
-
-  const pack = PACK_OPTIONS.find((item) => item.quantity === packSize);
-
-  if (packSize !== 1 && !pack) {
-    throw new Error("Invalid pack selection.");
-  }
-
-  const unitPrice = Number(variant.price);
-
-  if (variant.price == null || !Number.isFinite(unitPrice) || unitPrice < 0) {
-    throw new Error("A valid product price is required.");
-  }
-
-  const stock =
-    variant.stock == null ? null : Math.max(0, Number(variant.stock));
-
-  if (variant.inStock === false || stock === 0) {
-    throw new Error("This product is out of stock.");
-  }
-
-  const packCount = Math.max(1, Math.floor(Number(quantity) || 1));
-
-  const bottleCount = packSize * packCount;
-
-  if (stock != null && bottleCount > stock) {
-    throw new Error("Selected quantity exceeds available stock.");
-  }
-
-  const discountedPrice =
-    getPackPrice(unitPrice, packSize, pack?.discountPercent ?? 0) / packSize;
-
-  return calculateItem({
-    key: `${product.id}:${variant.id}`,
-    productId: product.id,
-    variantId: variant.id,
-    name: product.name,
-    slug: product.slug,
-    image: product.image,
-    variantLabel: variant.label,
-    unitPrice,
-    maxStock: stock,
-
-    batches: [
-      {
-        count: bottleCount,
-        unitPrice: discountedPrice,
-      },
-    ],
+async function cartRequest(body) {
+  const res = await fetch("/api/cart", {
+    method: body ? "POST" : "GET",
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store",
+    credentials: "same-origin",
   });
-}
-
-// ==========================================
-// CONVERT KIT ITEM TO NORMAL PRODUCT
-// ==========================================
-
-function convertKitItem(item, quantity = item.quantity) {
-  const { kitId, kitName, kitSize, kitDiscount, ...normalItem } = item;
-
-  return calculateItem({
-    ...normalItem,
-    key: `${item.productId}:${item.variantId}`,
-
-    batches: [
-      {
-        count: quantity,
-        unitPrice: item.unitPrice,
-      },
-    ],
-  });
-}
-
-// ==========================================
-// BREAK INCOMPLETE KIT
-// ==========================================
-
-function breakKit(items, kitId, changedKey, nextQuantity) {
-  const kitItems = items.filter((item) => item.kitId === kitId);
-
-  let nextItems = items.filter((item) => item.kitId !== kitId);
-
-  for (const item of kitItems) {
-    const quantity = item.key === changedKey ? nextQuantity : item.quantity;
-
-    if (quantity < 1) continue;
-
-    const normalItem = convertKitItem(item, quantity);
-
-    nextItems = mergeCartItem(nextItems, normalItem);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(data?.error || "Your cart could not be updated.");
+    error.cart = data?.cart || null;
+    error.status = res.status;
+    throw error;
   }
-
-  return nextItems;
+  return data.cart || EMPTY;
 }
-
-// ==========================================
-// RESTORE SAVED CART
-// ==========================================
-
-function restoreCart(saved) {
-  const merged = new Map();
-
-  for (const item of saved) {
-    if (!item?.productId || !item?.variantId) {
-      continue;
-    }
-
-    const key = item.kitId
-      ? `${item.productId}:${item.variantId}:${item.kitId}`
-      : `${item.productId}:${item.variantId}`;
-
-    const packSize = Math.max(1, Number(item.packSize) || 1);
-
-    const quantity = Math.max(0, Math.floor(Number(item.quantity) || 0));
-
-    const batches = Array.isArray(item.batches)
-      ? item.batches
-          .filter(
-            (batch) =>
-              Number.isFinite(Number(batch.count)) &&
-              Math.floor(Number(batch.count)) > 0 &&
-              Number.isFinite(Number(batch.unitPrice)) &&
-              Number(batch.unitPrice) >= 0,
-          )
-          .map((batch) => ({
-            count: Math.floor(Number(batch.count)),
-            unitPrice: Number(batch.unitPrice),
-          }))
-      : quantity > 0
-        ? [
-            {
-              count: quantity * packSize,
-              unitPrice: Number(item.price || 0) / packSize,
-            },
-          ]
-        : [];
-
-    if (!batches.length) continue;
-
-    const previous = merged.get(key);
-
-    const variantLabel = String(item.variantLabel || "").split(" · ")[0];
-
-    const base = {
-      ...item,
-      key,
-      variantLabel,
-      unitPrice: Number(item.unitPrice) || 0,
-
-      maxStock:
-        item.maxStock == null
-          ? null
-          : Number(item.maxStock) *
-            (Array.isArray(item.batches) ? 1 : packSize),
-    };
-
-    merged.set(
-      key,
-      calculateItem({
-        ...(previous || base),
-
-        batches: [...(previous?.batches || []), ...batches],
-      }),
-    );
-  }
-
-  let restored = [...merged.values()];
-
-  // Check that restored kits are still complete.
-
-  const kitIds = [
-    ...new Set(restored.filter((item) => item.kitId).map((item) => item.kitId)),
-  ];
-
-  for (const kitId of kitIds) {
-    const kitItems = restored.filter((item) => item.kitId === kitId);
-
-    const totalQuantity = kitItems.reduce(
-      (sum, item) => sum + item.quantity,
-      0,
-    );
-
-    const kitSize = Number(kitItems[0]?.kitSize);
-
-    if (
-      !Number.isInteger(kitSize) ||
-      kitSize < 1 ||
-      totalQuantity !== kitSize
-    ) {
-      restored = breakKit(restored, kitId, null, 0);
-    }
-  }
-
-  return restored;
-}
-
-// ==========================================
-// CART PROVIDER
-// ==========================================
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState([]);
+  const [cart, setCart] = useState(EMPTY);
   const [isOpen, setIsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [pending, setPending] = useState(0);
+  const [error, setError] = useState("");
+  const [threshold, setThreshold] = useState(CART_SETTINGS.freeShippingThreshold);
 
-  // Keep the latest cart available to all
-  // add/remove handlers, including rapid clicks.
+  // Serialise writes so two quick clicks cannot race each other's token.
+  const queue = useRef(Promise.resolve());
 
-  const itemsRef = useRef([]);
-  const hydratedRef = useRef(false);
-
-  const commitItems = useCallback((nextItems) => {
-    itemsRef.current = nextItems;
-    setItems(nextItems);
+  const run = useCallback((body) => {
+    const task = queue.current.then(async () => {
+      setPending((count) => count + 1);
+      setError("");
+      try {
+        const next = await cartRequest(body);
+        setCart(next);
+        return next;
+      } catch (failure) {
+        if (failure.cart) setCart(failure.cart);
+        setError(failure.message);
+        throw failure;
+      } finally {
+        setPending((count) => count - 1);
+      }
+    });
+    queue.current = task.catch(() => {});
+    return task;
   }, []);
 
-  // ==========================================
-  // LOAD LOCAL STORAGE
-  // ==========================================
-
-  useEffect(() => {
+  const refresh = useCallback(async () => {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-
-      if (Array.isArray(saved)) {
-        commitItems(restoreCart(saved));
-      }
+      setCart(await cartRequest());
     } catch {
-      commitItems([]);
+      /* Keep what we have; the next action will retry. */
     } finally {
-      hydratedRef.current = true;
       setHydrated(true);
     }
-  }, [commitItems]);
-
-  // ==========================================
-  // SAVE LOCAL STORAGE
-  // ==========================================
+  }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
+    refresh();
+    fetch("/api/shipping-rule")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((rule) => {
+        if (rule?.enabled && Number.isFinite(Number(rule.min_amount))) {
+          setThreshold(Number(rule.min_amount));
+        } else if (rule && rule.enabled === false) {
+          setThreshold(null);
+        }
+      })
+      .catch(() => {});
+  }, [refresh]);
 
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    } catch {}
-  }, [items, hydrated]);
+  // Coming back from WooCommerce checkout (or another tab): re-read the cart.
+  useEffect(() => {
+    const onFocus = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [refresh]);
 
-  // ==========================================
-  // ADD NORMAL PRODUCT
-  // ==========================================
+  const openCart = useCallback(() => setIsOpen(true), []);
+  const closeCart = useCallback(() => setIsOpen(false), []);
 
+  /**
+   * Add a product. `options.packSize` multiplies the units added; any pack or
+   * multi-buy pricing is WooCommerce's to apply.
+   */
   const addItem = useCallback(
-    (product, variant, quantity = 1, options = {}) => {
-      if (!hydratedRef.current) {
-        throw new Error("Your cart is still loading.");
+    async (product, variant, quantity = 1, options = {}) => {
+      const id = Number(variant?.wooId ?? variant?.id ?? product?.wooId ?? product?.id);
+      if (!Number.isSafeInteger(id) || id <= 0) {
+        throw new Error("This product cannot be added right now.");
       }
-
-      const incoming = normalizeCartItem(product, variant, quantity, options);
-
-      const current = itemsRef.current;
-
-      const existingQuantity = getCartVariantQuantity(
-        current,
-        incoming.productId,
-        incoming.variantId,
-      );
-
-      const remaining =
-        incoming.maxStock == null
-          ? Infinity
-          : Math.max(0, incoming.maxStock - existingQuantity);
-
-      if (incoming.quantity > remaining) {
-        throw new Error("Selected quantity exceeds available stock.");
+      const pack = Math.max(1, Math.floor(Number(options.packSize) || 1));
+      const units = Math.max(1, Math.floor(Number(quantity) || 1)) * pack;
+      const next = await run({ action: "add", id, quantity: units });
+      try {
+        trackAddToCart({ product, variant, quantity: units });
+      } catch {
+        /* Analytics never affects the cart. */
       }
-
-      commitItems(mergeCartItem(current, incoming));
-
-      setIsOpen(true);
+      if (options.open !== false) setIsOpen(true);
+      return next;
     },
-    [commitItems],
+    [run],
   );
 
-  // ==========================================
-  // ADD CUSTOM KIT
-  // ==========================================
-
+  /** Add each selection of a kit. Kit pricing is whatever WooCommerce applies. */
   const addKit = useCallback(
-    (selectedItems, kitOptionId) => {
-      if (!hydratedRef.current) {
-        throw new Error("Your cart is still loading.");
+    async (selections = []) => {
+      let last = null;
+      for (const selection of selections) {
+        const product = selection.product || selection;
+        const variant = selection.variant || null;
+        const quantity = Number(selection.quantity) || 1;
+        last = await addItem(product, variant, quantity, { open: false });
       }
-
-      const kit = KIT_OPTIONS.find((option) => option.id === kitOptionId);
-
-      if (!kit) {
-        throw new Error("Invalid kit selection.");
-      }
-
-      if (
-        !Number.isFinite(kit.discount) ||
-        kit.discount < 0 ||
-        kit.discount > 100
-      ) {
-        throw new Error("Invalid kit discount.");
-      }
-
-      if (!Array.isArray(selectedItems) || !selectedItems.length) {
-        throw new Error("Please select your kit products.");
-      }
-
-      const current = itemsRef.current;
-      const normalized = new Map();
-
-      // Validate products using the local catalog.
-
-      for (const entry of selectedItems) {
-        const product = products.find((item) => item.id === entry.product?.id);
-
-        const variant = product?.variants?.find(
-          (item) => item.id === entry.variant?.id,
-        );
-
-        const quantity = Number(entry.quantity);
-
-        if (
-          !product ||
-          !variant ||
-          product.active === false ||
-          product.kitEligible === false ||
-          EXCLUDED_KIT_PRODUCTS.includes(product.slug) ||
-          !Number.isInteger(quantity) ||
-          quantity < 1
-        ) {
-          throw new Error("Your kit contains an invalid product.");
-        }
-
-        if (
-          variant.inStock === false ||
-          variant.price == null ||
-          !Number.isFinite(Number(variant.price)) ||
-          Number(variant.price) < 0
-        ) {
-          throw new Error(`${product.name} is unavailable.`);
-        }
-
-        const key = `${product.id}:${variant.id}`;
-
-        const previous = normalized.get(key);
-
-        normalized.set(key, {
-          product,
-          variant,
-          quantity: (previous?.quantity ?? 0) + quantity,
-        });
-      }
-
-      const selections = [...normalized.values()];
-
-      // Validate complete kit quantity.
-
-      const totalQuantity = selections.reduce(
-        (sum, item) => sum + item.quantity,
-        0,
-      );
-
-      if (totalQuantity !== kit.size) {
-        throw new Error(`Please select exactly ${kit.size} items.`);
-      }
-
-      // Validate product limits and stock.
-
-      const productCounts = new Map();
-
-      for (const { product, variant, quantity } of selections) {
-        const productQuantity = (productCounts.get(product.id) ?? 0) + quantity;
-
-        productCounts.set(product.id, productQuantity);
-
-        if (productQuantity > MAX_PER_PRODUCT) {
-          throw new Error(
-            `Maximum ${MAX_PER_PRODUCT} units of ${product.name} per kit.`,
-          );
-        }
-
-        const existingQuantity = getCartVariantQuantity(
-          current,
-          product.id,
-          variant.id,
-        );
-
-        if (
-          variant.stock != null &&
-          existingQuantity + quantity > Number(variant.stock)
-        ) {
-          throw new Error(`Not enough stock for ${product.name}.`);
-        }
-      }
-
-      // Create unique kit group.
-
-      const groupId =
-        globalThis.crypto?.randomUUID?.() ||
-        `kit-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
-      // Calculate exact prices in cents.
-
-      const subtotalCents = selections.reduce(
-        (sum, item) =>
-          sum + Math.round(Number(item.variant.price) * 100) * item.quantity,
-        0,
-      );
-
-      const savingsCents = Math.round((subtotalCents * kit.discount) / 100);
-
-      let allocatedSavings = 0;
-      let processedSubtotal = 0;
-
-      const kitItems = selections.map(({ product, variant, quantity }) => {
-        const unitPriceCents = Math.round(Number(variant.price) * 100);
-
-        const lineSubtotal = unitPriceCents * quantity;
-
-        processedSubtotal += lineSubtotal;
-
-        const cumulativeSavings =
-          subtotalCents > 0
-            ? Math.round((processedSubtotal / subtotalCents) * savingsCents)
-            : 0;
-
-        const lineSavings = cumulativeSavings - allocatedSavings;
-
-        allocatedSavings = cumulativeSavings;
-
-        const lineTotalCents = lineSubtotal - lineSavings;
-
-        return calculateItem({
-          key: `${product.id}:${variant.id}:${groupId}`,
-
-          kitId: groupId,
-          kitName: kit.name,
-          kitSize: kit.size,
-          kitDiscount: kit.discount,
-
-          productId: product.id,
-          variantId: variant.id,
-          name: product.name,
-          slug: product.slug,
-          image: product.image,
-
-          variantLabel: `${variant.label} · ${kit.size}-Item Kit`,
-
-          unitPrice: unitPriceCents / 100,
-
-          maxStock: variant.stock == null ? null : Number(variant.stock),
-
-          batches: [
-            {
-              count: quantity,
-              unitPrice: lineTotalCents / quantity / 100,
-            },
-          ],
-        });
-      });
-
-      // Add the complete kit together.
-
-      commitItems([...current, ...kitItems]);
-
-      setIsOpen(true);
-
-      return groupId;
+      if (last) setIsOpen(true);
+      return last;
     },
-    [commitItems],
+    [addItem],
   );
 
-  // ==========================================
-  // REMOVE PRODUCT
-  // ==========================================
-
-  const removeItem = useCallback(
-    (key) => {
-      const current = itemsRef.current;
-
-      const selected = current.find((item) => item.key === key);
-
-      if (!selected) return;
-
-      // Removing an item breaks the kit
-      // and removes its discount.
-
-      if (selected.kitId) {
-        commitItems(breakKit(current, selected.kitId, key, 0));
-
-        return;
-      }
-
-      commitItems(current.filter((item) => item.key !== key));
-    },
-    [commitItems],
-  );
-
-  // ==========================================
-  // REMOVE COMPLETE KIT
-  // ==========================================
-
-  const removeKit = useCallback(
-    (kitId) => {
-      if (!kitId) return;
-
-      commitItems(itemsRef.current.filter((item) => item.kitId !== kitId));
-    },
-    [commitItems],
-  );
-
-  // ==========================================
-  // UPDATE QUANTITY
-  // ==========================================
+  const removeItem = useCallback((key) => run({ action: "remove", key }), [run]);
 
   const updateQuantity = useCallback(
     (key, quantity) => {
-      const current = itemsRef.current;
-
-      const selected = current.find((item) => item.key === key);
-
-      if (!selected) return;
-
-      let next = Math.floor(Number(quantity));
-
-      if (!Number.isFinite(next)) return;
-
-      next = Math.max(0, next);
-
-      if (next === selected.quantity) {
-        return;
-      }
-
-      // Validate total available stock.
-
-      if (next > selected.quantity) {
-        const existingQuantity = getCartVariantQuantity(
-          current,
-          selected.productId,
-          selected.variantId,
-        );
-
-        const remaining =
-          selected.maxStock == null
-            ? Infinity
-            : Math.max(0, selected.maxStock - existingQuantity);
-
-        next =
-          selected.quantity + Math.min(next - selected.quantity, remaining);
-
-        if (next === selected.quantity) {
-          return;
-        }
-      }
-
-      // Changing a kit quantity converts
-      // its products to ordinary cart items.
-
-      if (selected.kitId) {
-        commitItems(breakKit(current, selected.kitId, key, next));
-
-        return;
-      }
-
-      // Normal product quantity update.
-
-      const updated = current.flatMap((item) => {
-        if (item.key !== key) {
-          return [item];
-        }
-
-        if (next < 1) {
-          return [];
-        }
-
-        if (next > item.quantity) {
-          const count = next - item.quantity;
-
-          return [
-            calculateItem({
-              ...item,
-
-              batches: [
-                ...item.batches,
-                {
-                  count,
-                  unitPrice: item.unitPrice,
-                },
-              ],
-            }),
-          ];
-        }
-
-        let toRemove = item.quantity - next;
-
-        const batches = item.batches.map((batch) => ({
-          ...batch,
-        }));
-
-        for (let i = batches.length - 1; i >= 0 && toRemove > 0; i--) {
-          const removed = Math.min(batches[i].count, toRemove);
-
-          batches[i].count -= removed;
-          toRemove -= removed;
-        }
-
-        return [
-          calculateItem({
-            ...item,
-
-            batches: batches.filter((batch) => batch.count > 0),
-          }),
-        ];
-      });
-
-      commitItems(updated);
+      const next = Math.floor(Number(quantity));
+      if (!(next >= 1)) return run({ action: "remove", key });
+      return run({ action: "update", key, quantity: next });
     },
-    [commitItems],
+    [run],
   );
 
-  // ==========================================
-  // CART CONTROLS
-  // ==========================================
+  const clearCart = useCallback(() => run({ action: "clear" }), [run]);
+  const applyCoupon = useCallback((code) => run({ action: "apply-coupon", code }), [run]);
+  const removeCoupon = useCallback((code) => run({ action: "remove-coupon", code }), [run]);
 
-  const clearCart = useCallback(() => commitItems([]), [commitItems]);
+  // Kits no longer exist as a separate cart concept; kept for API compatibility.
+  const removeKit = useCallback(() => Promise.resolve(cart), [cart]);
 
-  const openCart = useCallback(() => setIsOpen(true), []);
+  const value = useMemo(() => {
+    const subtotal = Number(cart.subtotal) || 0;
+    const hasThreshold = Number.isFinite(threshold) && threshold > 0;
+    const remaining = hasThreshold ? Math.max(0, threshold - subtotal) : 0;
+    return {
+      items: cart.items,
+      itemCount: cart.itemCount,
+      subtotal,
+      discount: cart.discount,
+      shipping: cart.shipping,
+      tax: cart.tax,
+      total: cart.total,
+      fees: cart.fees || [],
+      coupons: cart.coupons,
 
-  const closeCart = useCallback(() => setIsOpen(false), []);
-
-  // ==========================================
-  // CART TOTALS
-  // ==========================================
-
-  const subtotal = round(items.reduce((sum, item) => sum + item.lineTotal, 0));
-
-  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-
-  const kitSavings = round(
-    items
-      .filter((item) => item.kitId)
-      .reduce(
-        (sum, item) => sum + item.unitPrice * item.quantity - item.lineTotal,
-        0,
-      ),
-  );
-
-  const remaining = Math.max(0, CART_SETTINGS.freeShippingThreshold - subtotal);
-
-  const freeShippingProgress = Math.min(
-    100,
-    (subtotal / CART_SETTINGS.freeShippingThreshold) * 100,
-  );
-
-  // ==========================================
-  // CONTEXT VALUE
-  // ==========================================
-
-  const value = useMemo(
-    () => ({
-      items,
       isOpen,
       hydrated,
+      busy: pending > 0,
+      error,
 
       addItem,
       addKit,
       removeItem,
       removeKit,
       updateQuantity,
-
       clearCart,
+      applyCoupon,
+      removeCoupon,
+      refresh,
       openCart,
       closeCart,
 
-      subtotal,
-      itemCount,
-      kitSavings,
+      freeShippingThreshold: hasThreshold ? threshold : null,
       remaining,
-      freeShippingProgress,
-
-      qualifiesForFreeShipping: remaining <= 0,
-    }),
-
-    [
-      items,
-      isOpen,
-      hydrated,
-      addItem,
-      addKit,
-      removeItem,
-      removeKit,
-      updateQuantity,
-      clearCart,
-      openCart,
-      closeCart,
-      subtotal,
-      itemCount,
-      kitSavings,
-      remaining,
-      freeShippingProgress,
-    ],
-  );
+      freeShippingProgress: hasThreshold ? Math.min(100, (subtotal / threshold) * 100) : 100,
+      qualifiesForFreeShipping: hasThreshold ? remaining <= 0 : false,
+      kitSavings: 0,
+    };
+  }, [
+    cart,
+    isOpen,
+    hydrated,
+    pending,
+    error,
+    threshold,
+    addItem,
+    addKit,
+    removeItem,
+    removeKit,
+    updateQuantity,
+    clearCart,
+    applyCoupon,
+    removeCoupon,
+    refresh,
+    openCart,
+    closeCart,
+  ]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
-// ==========================================
-// USE CART HOOK
-// ==========================================
-
 export function useCart() {
   const context = useContext(CartContext);
-
-  if (!context) {
-    throw new Error("useCart must be used inside <CartProvider>.");
-  }
-
+  if (!context) throw new Error("useCart must be used inside <CartProvider>.");
   return context;
 }

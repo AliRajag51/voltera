@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useState } from "react";
 import Image from "next/image";
-import { getCutout } from "@/data/cutouts";
+// Bundle cards show the same vial on every product.
+const PACK_VIAL = "/pngs/vials/vls-3rt.png";
 import {
   ArrowRight,
   Check,
@@ -78,20 +79,20 @@ export default function QuickView({ product, onClose }) {
     setQuantity(packSize);
   }, [selectedVariant, packSize]);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!canAdd) return;
 
     try {
       setCartError("");
 
       if (bundleActive) {
-        addItem(product, variant, 1, { packSize });
+        await addItem(product, variant, 1, { packSize });
 
         if (extraBottles > 0) {
-          addItem(product, variant, extraBottles, { packSize: 1 });
+          await addItem(product, variant, extraBottles, { packSize: 1 });
         }
       } else {
-        addItem(product, variant, quantity, { packSize: 1 });
+        await addItem(product, variant, quantity, { packSize: 1 });
       }
 
       onClose();
@@ -125,9 +126,9 @@ export default function QuickView({ product, onClose }) {
         <div className="grid md:grid-cols-2">
           <div className="border-primary/10 relative flex min-h-60 flex-col overflow-hidden rounded-[18px] border bg-[linear-gradient(145deg,#F7F9FD_0%,#EEF4FC_100%)] sm:min-h-[380px] md:min-h-[520px]">
             <div className="relative flex flex-1 items-center justify-center">
-              {product.image ? (
+              {(variant?.image || product.image) ? (
                 <Image
-                  src={product.image}
+                  src={variant?.image || product.image}
                   alt={product.name}
                   fill
                   priority
@@ -286,7 +287,7 @@ export default function QuickView({ product, onClose }) {
                             }}
                           >
                             <Image
-                              src={getCutout(product.slug)}
+                              src={PACK_VIAL}
                               alt=""
                               fill
                               sizes="40px"
@@ -349,7 +350,7 @@ export default function QuickView({ product, onClose }) {
                 >
                   <span>
                     {!inStock
-                      ? "Out of Stock"
+                      ? "Coming Soon"
                       : !hasPrice
                         ? "Unavailable"
                         : `Add to Cart — ${formatMoney(totalPrice)}`}

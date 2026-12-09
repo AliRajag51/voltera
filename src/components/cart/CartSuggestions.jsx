@@ -2,14 +2,15 @@
 
 import Image from "next/image";
 import { Plus } from "lucide-react";
-import { products } from "@/data/products";
+import { useProducts } from "@/context/CatalogContext";
 import { formatCartMoney, useCart } from "@/context/CartContext";
 
 export default function CartSuggestions() {
   const { items, addItem } = useCart();
-  const inCart = new Set(items.map((item) => item.productId));
+  const products = useProducts();
+  const inCart = new Set(items.map((item) => item.slug));
   const suggestions = products
-    .filter((product) => product.active !== false && !inCart.has(product.id))
+    .filter((product) => product.active !== false && !inCart.has(product.slug))
     .slice(0, 4);
 
   if (!suggestions.length)
@@ -58,7 +59,7 @@ export default function CartSuggestions() {
             <button
               type="button"
               disabled={!available}
-              onClick={() => addItem(product, variant, 1)}
+              onClick={() => addItem(product, variant, 1).catch(() => {})}
               className="group border-secondary/30 hover:border-secondary relative mt-2 flex h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-full border bg-[linear-gradient(135deg,var(--navy-soft)_0%,var(--navy)_60%,var(--navy-deep)_100%)] px-4 font-sans text-ng-data font-bold whitespace-nowrap text-white shadow-[0_6px_18px_rgba(1,17,59,0.15)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_25px_rgba(1,17,59,0.25)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 sm:h-8"
             >
               <span className="bg-primary-dark absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-disabled:opacity-0" />

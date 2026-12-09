@@ -14,11 +14,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-import { products } from "@/data/products";
-
-const availableProducts = products.filter(
-  (product) => product.active !== false,
-);
+import { useProducts } from "@/context/CatalogContext";
 
 const formatPrice = (price) =>
   new Intl.NumberFormat("en-US", {
@@ -79,7 +75,7 @@ function ProductResult({ product, onClose }) {
               }`}
             />
 
-            {inStock ? "In Stock" : "Out of Stock"}
+            {inStock ? "In Stock" : "Coming Soon"}
           </span>
         </div>
       </div>
@@ -101,6 +97,7 @@ function ProductResult({ product, onClose }) {
 
 export default function HeaderSearch({ open, onClose }) {
   const router = useRouter();
+  const availableProducts = useProducts();
   const [query, setQuery] = useState("");
 
   const inputRef = useRef(null);
@@ -145,7 +142,7 @@ export default function HeaderSearch({ open, onClose }) {
       })
       .filter(Boolean)
       .sort((a, b) => b.searchScore - a.searchScore);
-  }, [query]);
+  }, [query, availableProducts]);
 
   const suggestedProducts = useMemo(() => {
     const featured = availableProducts.filter((product) =>
@@ -153,7 +150,7 @@ export default function HeaderSearch({ open, onClose }) {
     );
 
     return (featured.length ? featured : availableProducts).slice(0, 2);
-  }, []);
+  }, [availableProducts]);
 
   const closeSearch = useCallback(() => {
     setQuery("");

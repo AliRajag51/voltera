@@ -38,8 +38,20 @@ export default function CartLineItem({ item, onNavigate }) {
             </Link>
             <p className="mt-1 text-ng-data text-[#788aa0]">{item.variantLabel}</p>
           </div>
-          <span className="shrink-0 text-ng-data font-bold text-[var(--navy)]">
-            {formatCartMoney(item.price * item.quantity)}
+          {/* WooCommerce's line total: it already reflects BOGO and sale prices. */}
+          <span className="flex shrink-0 flex-col items-end text-ng-data font-bold text-[var(--navy)]">
+            {item.wasTotal != null && (
+              <s className="text-[11px] font-medium text-[#788aa0]">
+                {formatCartMoney(item.wasTotal)}
+              </s>
+            )}
+            {item.free ? (
+              <span className="rounded-full bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold tracking-wide text-[#8A6418]">
+                FREE
+              </span>
+            ) : (
+              formatCartMoney(item.lineTotal)
+            )}
           </span>
         </div>
         <div className="mt-3 flex items-center justify-between gap-2">

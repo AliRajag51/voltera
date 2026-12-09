@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LayoutGrid, FlaskConical } from "lucide-react";
 
-import { PRODUCT_FORMS } from "@/data/products";
+import { PRODUCT_FORMS } from "@/data/forms";
 
 const CATEGORY_IMAGES = {
   all: "vls-3rt",

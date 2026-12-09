@@ -7,6 +7,24 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 
 /** @type {import("next").NextConfig} */
 const config = {
+  // Pages are built from WooCommerce, which can be slow. Fewer pages in
+  // parallel lets them share the cached catalogue instead of all asking
+  // WordPress at once, and each page gets up to three minutes.
+  staticPageGenerationTimeout: 180,
+  experimental: {
+    cpus: 2,
+    staticGenerationMaxConcurrency: 2,
+  },
+  images: {
+    // Product photography is served by WooCommerce.
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "volterasciences.com",
+        pathname: "/wp-content/uploads/**",
+      },
+    ],
+  },
   async redirects() {
     return [
       // {

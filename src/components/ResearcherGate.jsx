@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ShieldCheck } from "lucide-react";
@@ -6,6 +6,9 @@ import Image from "next/image";
 import styles from "./ResearcherGate.module.css";
 
 const STORAGE_KEY = "spectrum-researcher-verified-v1";
+// Set on <html> before first paint by the inline script in app/layout.jsx
+// when this browser has already accepted. CSS hides the gate on it.
+export const VERIFIED_ATTR = "data-researcher";
 
 const VIALS = [
   {
@@ -43,7 +46,10 @@ const VIALS = [
 ];
 
 export default function ResearcherGate() {
-  const [phase, setPhase] = useState("checking");
+  // The server always renders the gate, so a new visitor never sees the page
+  // behind it. A verified visitor never sees it either: CSS hides it before
+  // paint (html[data-researcher="ok"]) and the effect below unmounts it.
+  const [phase, setPhase] = useState("prompt");
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [researchConfirmed, setResearchConfirmed] = useState(false);
   const dialogRef = useRef(null);
@@ -53,6 +59,7 @@ export default function ResearcherGate() {
   useEffect(() => {
     try {
       if (localStorage.getItem(STORAGE_KEY) === "accepted") {
+        document.documentElement.setAttribute(VERIFIED_ATTR, "ok");
         setPhase("accepted");
         return;
       }
@@ -71,7 +78,10 @@ export default function ResearcherGate() {
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
 
-    dialog.showModal();
+    // Server-rendered open (non-modal); upgrade to a real modal so focus is
+    // trapped and the page behind is inert.
+    if (dialog.open && !dialog.matches(":modal")) dialog.close();
+    if (!dialog.open) dialog.showModal();
     firstCheckboxRef.current?.focus({ preventScroll: true });
 
     return () => {
@@ -89,6 +99,7 @@ export default function ResearcherGate() {
       localStorage.setItem(STORAGE_KEY, "accepted");
     } catch {}
 
+    document.documentElement.setAttribute(VERIFIED_ATTR, "ok");
     setPhase("accepted");
     window.dispatchEvent(new Event("researcher-gate:accepted"));
   }
@@ -98,7 +109,8 @@ export default function ResearcherGate() {
   return (
     <dialog
       ref={dialogRef}
-      className={styles.gate}
+      open
+      className={'researcher-gate ' + styles.gate}
       aria-labelledby="verification-title"
       aria-describedby="verification-description"
       onCancel={(event) => event.preventDefault()}

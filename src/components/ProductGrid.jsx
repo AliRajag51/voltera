@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { products } from "@/data/products";
+import { useProducts } from "@/context/CatalogContext";
 import ProductCard from "./ProductCard";
 import QuickView from "./QuickView";
 import Link from "next/link";
@@ -11,27 +11,29 @@ import Link from "next/link";
 // CONFIGURE BESTSELLING PRODUCTS
 // ==========================================
 
+// WooCommerce slugs.
 const BESTSELLER_SLUGS = [
   "vls-3rt",
-  "vls-2trz",
-  "vls-1sm",
-  "bpc-157",
+  "vls-2-trz",
+  "vls-3rt-elora",
+  "bpc157-10mg",
   "ghk-cu",
-  "nad-plus",
-  "glow",
-  "klow",
+  "nad",
+  "glow-10ml",
+  "klow-80mg",
 ];
 
 const MAX_PRODUCTS = 8;
 
-const bestSellers = BESTSELLER_SLUGS.map((slug) =>
-  products.find((product) => product.slug === slug && product.active !== false),
-)
-  .filter(Boolean)
-  .slice(0, MAX_PRODUCTS);
-
 export default function ProductGrid() {
+  const products = useProducts();
   const [quickViewProduct, setQuickViewProduct] = useState(null);
+
+  const bestSellers = BESTSELLER_SLUGS.map((slug) =>
+    products.find((product) => product.slug === slug),
+  )
+    .filter(Boolean)
+    .slice(0, MAX_PRODUCTS);
 
   return (
     <section

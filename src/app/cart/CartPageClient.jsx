@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -9,14 +10,11 @@ import {
   PackageCheck,
   Plus,
   Trash2,
+  X,
 } from "lucide-react";
 
-import { products } from "@/data/products";
-import {
-  CART_SETTINGS,
-  formatCartMoney,
-  useCart,
-} from "@/context/CartContext";
+import { formatCartMoney, useCart } from "@/context/CartContext";
+import { useProducts } from "@/context/CatalogContext";
 
 /* ---------------------------------------------------------------------------
    The cart, laid out as a manifest: a plate listing every line on the left and
@@ -51,7 +49,12 @@ function DatumRule({ className = "" }) {
 /* -- the free-shipping gauge ------------------------------------------------ */
 
 function ShippingGauge() {
-  const { remaining, freeShippingProgress, qualifiesForFreeShipping } =
+  const {
+    remaining,
+    freeShippingProgress,
+    qualifiesForFreeShipping,
+    freeShippingThreshold,
+  } =
     useCart();
 
   const percent = qualifiesForFreeShipping
@@ -100,7 +103,7 @@ function ShippingGauge() {
           <p className={`mt-1 m-0 ${stamp}`}>
             Threshold{" "}
             <span className="tabular-nums">
-              {formatCartMoney(CART_SETTINGS.freeShippingThreshold)}
+              {formatCartMoney(freeShippingThreshold)}
             </span>
           </p>
 
@@ -119,6 +122,83 @@ function ShippingGauge() {
         </div>
       </div>
     </section>
+  );
+}
+
+/* -- the coupon field --------------------------------------------------------
+   WooCommerce validates the code; its refusal is shown beside the input. */
+
+function CouponField() {
+  const { coupons, applyCoupon, removeCoupon, busy } = useCart();
+  const [code, setCode] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function submit(event) {
+    event.preventDefault();
+    const trimmed = code.trim();
+    if (!trimmed || busy) return;
+    setMessage("");
+    try {
+      await applyCoupon(trimmed);
+      setCode("");
+    } catch (error) {
+      setMessage(error.message);
+    }
+  }
+
+  return (
+    <div>
+      <form className="flex flex-wrap items-center gap-2" onSubmit={submit}>
+        <label className="sr-only" htmlFor="cart-coupon">
+          Discount code
+        </label>
+        <input
+          id="cart-coupon"
+          autoComplete="off"
+          maxLength={60}
+          value={code}
+          onChange={(event) => setCode(event.target.value)}
+          placeholder="Discount code"
+          className="border-primary/15 text-primary h-11 min-w-0 flex-1 rounded-full border bg-white px-4 text-[15px] outline-none transition-colors placeholder:text-[#91a3ab] focus:border-[var(--gold)]"
+        />
+        <button
+          type="submit"
+          disabled={busy || !code.trim()}
+          className="border-primary/15 text-primary inline-flex h-11 items-center justify-center rounded-full border bg-white px-5 font-sans text-[12px] font-semibold transition-colors hover:border-[var(--gold)] hover:bg-[#FFF8EC] disabled:opacity-40"
+        >
+          {busy ? "Checking" : "Apply"}
+        </button>
+      </form>
+
+      {message && (
+        <p role="status" className="mt-2 text-[13px] font-medium text-red-600">
+          {message}
+        </p>
+      )}
+
+      {coupons.length > 0 && (
+        <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
+          {coupons.map((coupon) => (
+            <li key={coupon.code}>
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#FFF8EC] px-3 py-1 font-sans text-[12px] font-semibold text-[var(--gold-deep)]">
+                <span className="uppercase">{coupon.code}</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">−{formatCartMoney(coupon.discount)}</span>
+                <button
+                  type="button"
+                  aria-label={`Remove discount code ${coupon.code}`}
+                  disabled={busy}
+                  onClick={() => removeCoupon(coupon.code).catch(() => {})}
+                  className="inline-flex size-4 items-center justify-center rounded-full hover:text-[var(--navy)]"
+                >
+                  <X aria-hidden="true" className="size-3" strokeWidth={2.5} />
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -160,8 +240,20 @@ function ManifestLine({ item }) {
             {item.name}
           </Link>
 
-          <p className="text-primary m-0 shrink-0 text-[15px] font-bold tabular-nums">
-            {formatCartMoney(item.lineTotal)}
+          {/* WooCommerce's own line total: BOGO and sale prices are already in it. */}
+          <p className="text-primary m-0 flex shrink-0 flex-col items-end text-[15px] font-bold tabular-nums">
+            {item.wasTotal != null && (
+              <s className="text-muted text-[12px] font-medium">
+                {formatCartMoney(item.wasTotal)}
+              </s>
+            )}
+            {item.free ? (
+              <span className="rounded-full bg-[#FFF3D6] px-2.5 py-0.5 text-[12px] font-bold tracking-wide text-[#8A6418]">
+                FREE
+              </span>
+            ) : (
+              formatCartMoney(item.lineTotal)
+            )}
           </p>
         </div>
 
@@ -263,11 +355,12 @@ function Settling() {
 
 function AlsoAvailable() {
   const { items, addItem } = useCart();
+  const products = useProducts();
 
-  const inCart = new Set(items.map((item) => item.productId));
+  const inCart = new Set(items.map((item) => item.slug));
 
   const rows = products
-    .filter((product) => product.active !== false && !inCart.has(product.id))
+    .filter((product) => product.active !== false && !inCart.has(product.slug))
     .slice(0, 4);
 
   if (!rows.length) return null;
@@ -328,10 +421,10 @@ function AlsoAvailable() {
                   <button
                     type="button"
                     disabled={!available}
-                    onClick={() => addItem(product, variant, 1)}
+                    onClick={() => addItem(product, variant, 1).catch(() => {})}
                     className="border-primary/15 text-primary inline-flex h-9 items-center justify-center rounded-full border bg-white px-4 font-sans text-[12px] font-semibold transition-colors hover:border-[var(--gold)] hover:bg-[#FFF8EC] disabled:opacity-40"
                   >
-                    {available ? "Add" : "Sold out"}
+                    {available ? "Add" : "Coming soon"}
                   </button>
                 </div>
               </article>
@@ -346,7 +439,25 @@ function AlsoAvailable() {
 /* -- the page --------------------------------------------------------------- */
 
 export default function CartPageClient() {
-  const { items, itemCount, subtotal, kitSavings, hydrated } = useCart();
+  const {
+    items,
+    itemCount,
+    subtotal,
+    discount,
+    shipping,
+    tax,
+    total,
+    fees,
+    coupons,
+    hydrated,
+    error,
+  } = useCart();
+
+  // What WooCommerce's pricing rules (the BOGO) took off the lines.
+  const offerSaving = items.reduce(
+    (sum, item) => sum + Math.max(0, (item.wasTotal ?? item.lineTotal) - item.lineTotal),
+    0,
+  );
 
   const lines = items.length;
 
@@ -413,18 +524,33 @@ export default function CartPageClient() {
                   <ShippingGauge />
                 </div>
 
+                <div className="mb-5">
+                  <CouponField />
+                </div>
+
                 <dl className="m-0 space-y-2">
-                  {kitSavings > 0 && (
+                  {offerSaving > 0 && (
                     <div className="flex items-center justify-between gap-4 rounded-[14px] bg-[#FFF8EC] px-2.5 py-2">
                       <dt className="text-[13px] font-semibold text-[var(--gold-deep)]">
-                        Kit saving
+                        Offer saving
                         <span className="block font-sans text-[11px] font-medium text-[var(--gold-deep)]/70">
-                          Already reflected in the lines above
+                          Buy 1, get 1 free — already in the lines above
                         </span>
                       </dt>
-
                       <dd className="m-0 text-[15px] font-bold tabular-nums text-[var(--gold-deep)]">
-                        {formatCartMoney(kitSavings)}
+                        {formatCartMoney(offerSaving)}
+                      </dd>
+                    </div>
+                  )}
+
+                  {discount > 0 && (
+                    <div className="flex items-center justify-between gap-4 rounded-[14px] bg-[#FFF8EC] px-2.5 py-2">
+                      <dt className="text-[13px] font-semibold text-[var(--gold-deep)]">
+                        Discount
+                        {coupons[0] ? ` · ${coupons[0].code.toUpperCase()}` : ""}
+                      </dt>
+                      <dd className="m-0 text-[15px] font-bold tabular-nums text-[var(--gold-deep)]">
+                        −{formatCartMoney(discount)}
                       </dd>
                     </div>
                   )}
@@ -438,25 +564,39 @@ export default function CartPageClient() {
 
                   <div className="flex items-baseline justify-between gap-4">
                     <dt className={stamp}>Shipping</dt>
-                    <dd className="text-muted m-0 text-[14px]">
-                      Calculated at checkout
+                    <dd className="text-muted m-0 text-[14px] tabular-nums">
+                      {shipping == null
+                        ? "Calculated at checkout"
+                        : shipping === 0
+                          ? "Free"
+                          : `${formatCartMoney(shipping)} est.`}
                     </dd>
                   </div>
 
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className={stamp}>Tax</dt>
-                    <dd className="text-muted m-0 text-[14px]">
-                      Calculated at checkout
-                    </dd>
-                  </div>
+                  {fees.map((fee) => (
+                    <div key={fee.key} className="flex items-baseline justify-between gap-4">
+                      <dt className={stamp}>{fee.name}</dt>
+                      <dd className="text-primary m-0 text-[15px] tabular-nums">
+                        {formatCartMoney(fee.amount)}
+                      </dd>
+                    </div>
+                  ))}
+
+                  {tax > 0 && (
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className={stamp}>Tax</dt>
+                      <dd className="text-primary m-0 text-[15px] tabular-nums">
+                        {formatCartMoney(tax)}
+                      </dd>
+                    </div>
+                  )}
 
                   <div className="border-primary/10 flex items-baseline justify-between gap-4 border-t pt-3">
                     <dt className="font-heading text-primary text-[22px] font-semibold tracking-[-0.03em]">
                       Total
                     </dt>
-
                     <dd className="font-heading text-primary m-0 text-[22px] font-semibold tabular-nums tracking-[-0.03em]">
-                      {formatCartMoney(subtotal)}
+                      {formatCartMoney(total || subtotal)}
                     </dd>
                   </div>
                 </dl>

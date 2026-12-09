@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -12,12 +12,12 @@ import {
   FlaskConical,
 } from "lucide-react";
 
-import { products } from "@/data/products";
-import { coaRecords } from "@/data/coa-records";
+import { useProducts } from "@/context/CatalogContext";
 import CustomSelect from "../CustomSelect";
 import PageHero from "../PageHero";
 
-const SHOW_DEMO = true;
+// Real certificates only.
+const SHOW_DEMO = false;
 
 const columns = [
   "Research Product",
@@ -28,35 +28,19 @@ const columns = [
   "Documents",
 ];
 
-const catalog = products
-  .filter((product) => product.active !== false)
-  .flatMap((product, productIndex) =>
-    (product.variants?.length ? product.variants : [null]).map(
-      (variant, index) => {
-        const actual = coaRecords[`${product.slug}:${variant?.id}`];
-        const record = actual && !actual.demo ? actual : null;
-
-        const sample = {
-          lot: `DEMO-${String(productIndex + 1).padStart(3, "0")}-${index + 1}`,
-          purity: `${(99 + ((productIndex * 7 + index * 3) % 95) / 100).toFixed(2)}%`,
-          testDate: "Nov 12, 2026",
-          laboratory: "Sample Laboratory",
-          demo: true,
-        };
-
-        return {
-          key: `${product.slug}-${variant?.id ?? index}`,
-          product,
-          variant,
-          record: record || (SHOW_DEMO ? sample : null),
-        };
-      },
-    ),
+// One row per variant, with its latest certificate from WooCommerce COA
+// Manager. A variant with no certificate shows as such — never a sample value.
+function buildRows(products) {
+  return products.flatMap((product) =>
+    (product.variants?.length ? product.variants : [null]).map((variant, index) => ({
+      key: `${product.slug}-${variant?.id ?? index}`,
+      product,
+      variant,
+      record: variant?.coa || null,
+      records: variant?.coaRecords || [],
+    })),
   );
-
-const categories = [
-  ...new Set(catalog.map(({ product }) => product.category).filter(Boolean)),
-];
+}
 
 function CertificateRow({ item }) {
   const { product, variant, record } = item;
@@ -170,6 +154,12 @@ function CertificateRow({ item }) {
 }
 
 export default function CoALibrary({ initialQuery = "" }) {
+  const products = useProducts();
+  const catalog = useMemo(() => buildRows(products), [products]);
+  const categories = useMemo(
+    () => [...new Set(catalog.map(({ product }) => product.category).filter(Boolean))],
+    [catalog],
+  );
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState("all");
   const [limit, setLimit] = useState(15);

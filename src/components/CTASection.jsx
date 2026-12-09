@@ -34,7 +34,7 @@ export default function CTASection() {
         </div>
         <div className="cta-vial cta-vial--right" aria-hidden="true">
           <Image
-            src={getCutout("vls-2trz")}
+            src={getCutout("vls-2-trz")}
             alt=""
             width={444}
             height={916}

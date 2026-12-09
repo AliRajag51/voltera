@@ -15,7 +15,7 @@ import {
   LoaderCircle,
   ShoppingCart,
 } from "lucide-react";
-import { products } from "@/data/products";
+import { useProducts } from "@/context/CatalogContext";
 
 import { useCart } from "@/context/CartContext";
 
@@ -121,9 +121,9 @@ function ProductCard({ product, isNew }) {
         aria-label={`View ${product.name}`}
         className="arrival-card-media"
       >
-        {product.image ? (
+        {(selectedVariant?.image || product.image) ? (
           <Image
-            src={product.image}
+            src={selectedVariant?.image || product.image}
             alt={product.name}
             fill
             sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
@@ -284,19 +284,20 @@ const CAROUSEL_CONFIG = {
   highlight: "Collection.",
   subline: "",
 
+  // WooCommerce slugs.
   productSlugs: [
     "vls-3rt",
-    "vls-2trz",
-    "vls-1sm",
-    "bpc-157",
+    "vls-2-trz",
+    "vls-3rt-elora",
+    "bpc157-10mg",
     "ghk-cu",
-    "nad-plus",
-    "glow",
-    "klow",
-    "tesamorelin",
+    "nad",
+    "glow-10ml",
+    "klow-80mg",
+    "tesamorelin-10mg",
     "mots-c",
-    "selank",
-    "semax",
+    "selank-10mg",
+    "semax-10mg",
   ],
 
   relatedTitle: "Related",
@@ -335,6 +336,7 @@ export default function CardSlider({
   // PRODUCT SELECTION
   // ==========================================
 
+  const products = useProducts();
   const selectedSlugs = productSlugs ?? CAROUSEL_CONFIG.productSlugs;
 
   const sliderProducts = useMemo(() => {
@@ -364,6 +366,7 @@ export default function CardSlider({
       .map((slug) => displayProducts.find((product) => product.slug === slug))
       .filter(Boolean);
   }, [
+    products,
     selectedSlugs,
     currentProduct?.slug,
     currentProduct?.form,

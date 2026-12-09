@@ -80,14 +80,14 @@ export default function ProductCard({
 
   const hiddenCount = Math.max(0, variants.length - MAX_VISIBLE_VARIANTS);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!canAdd || adding) return;
 
     try {
       setAdding(true);
       setError("");
 
-      addItem(product, variant, 1);
+      await addItem(product, variant, 1);
     } catch (err) {
       setError(err.message || "Unable to add to cart.");
     } finally {
@@ -106,9 +106,9 @@ export default function ProductCard({
             aria-label={`View ${product.name}`}
             className="relative block h-full w-full"
           >
-            {product.image ? (
+            {(variant?.image || product.image) ? (
               <Image
-                src={product.image}
+                src={variant?.image || product.image}
                 alt={product.name}
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -259,7 +259,7 @@ export default function ProductCard({
               ) : (
                 <span>
                   {!inStock
-                    ? "Out of Stock"
+                    ? "Coming Soon"
                     : !hasPrice
                       ? "Unavailable"
                       : "Add to Cart"}

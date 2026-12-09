@@ -8,6 +8,12 @@ export const env = createEnv({
    */
   server: {
     NODE_ENV: z.enum(["development", "test", "production"]),
+    // WooCommerce backend. All server-only: never prefix with NEXT_PUBLIC_.
+    WOOCOMMERCE_URL: z.string().url(),
+    NVM_BRIDGE_KEY: z.string().min(32),
+    WC_CONSUMER_KEY: z.string().startsWith("ck_"),
+    WC_CONSUMER_SECRET: z.string().startsWith("cs_"),
+    CATALOG_REVALIDATE: z.coerce.number().int().positive().optional(),
   },
 
   /**
@@ -25,6 +31,11 @@ export const env = createEnv({
    */
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
+    WOOCOMMERCE_URL: process.env.WOOCOMMERCE_URL,
+    NVM_BRIDGE_KEY: process.env.NVM_BRIDGE_KEY,
+    WC_CONSUMER_KEY: process.env.WC_CONSUMER_KEY,
+    WC_CONSUMER_SECRET: process.env.WC_CONSUMER_SECRET,
+    CATALOG_REVALIDATE: process.env.CATALOG_REVALIDATE,
     // NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
   },
   /**

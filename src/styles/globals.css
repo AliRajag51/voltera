@@ -2422,3 +2422,13 @@ h1:is(.font-bold, .font-extrabold, .font-black) { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .sale-gold-particle { animation: none; opacity: 0.5; }
 }
+
+/* Researcher gate: rendered on the server for every visitor; hidden before
+   first paint when the inline script in app/layout.jsx marks <html> as
+   verified, so neither the gate nor the page behind it ever flashes. */
+html[data-researcher="ok"] .researcher-gate {
+  display: none !important;
+}
+html:not([data-researcher="ok"]) body {
+  overflow: hidden;
+}

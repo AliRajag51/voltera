@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { getCutout } from "@/data/cutouts";
+// Bundle cards show the same vial on every product.
+const PACK_VIAL = "/pngs/vials/vls-3rt.png";
 import Link from "next/link";
 import { ChevronDown, Download, ExternalLink, FileText } from "lucide-react";
 import {
@@ -36,12 +37,12 @@ import TestingBadge from "./TestingBadge";
 
 const money = (value) => formatMoney(Number(value) || 0);
 
-function Gallery({ product }) {
+function Gallery({ product, variantImage }) {
+  // The selected strength's image leads, as on Nextgen.
+  const lead = variantImage || product.image;
   const images = useMemo(
-    () => [
-      ...new Set([product.image, ...(product.gallery || [])].filter(Boolean)),
-    ],
-    [product.image, product.gallery],
+    () => [...new Set([lead, ...(product.gallery || [])].filter(Boolean))],
+    [lead, product.gallery],
   );
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(false);
@@ -49,7 +50,7 @@ function Gallery({ product }) {
   useEffect(() => {
     setActive(0);
     setZoom(false);
-  }, [product.slug]);
+  }, [product.slug, lead]);
 
   useEffect(() => {
     if (!zoom) return;
@@ -139,7 +140,7 @@ function Strengths({ variants, index, setIndex, price }) {
                 disabled={soldOut}
                 aria-pressed={selected}
                 onClick={() => setIndex(i)}
-                className={`inline-flex h-12 min-w-[88px] items-center justify-center rounded-full border px-6 font-sans text-[16px] font-semibold transition-colors duration-150 sm:h-[52px] sm:text-[17px] ${
+                className={`inline-flex h-10 min-w-[72px] items-center justify-center rounded-full border px-4 font-sans text-[14px] font-semibold transition-colors duration-150 sm:h-11 sm:text-[15px] ${
                   selected
                     ? "border-primary bg-primary text-white shadow-[0_10px_20px_-14px_rgba(21,46,77,0.6)]"
                     : "hover:border-primary hover:text-primary border-[var(--hairline)] bg-white text-[#3a4652]"
@@ -148,7 +149,7 @@ function Strengths({ variants, index, setIndex, price }) {
                 {variant.label}
                 {soldOut && (
                   <span className="text-ng-label ml-1.5 font-normal">
-                    (Sold out)
+                    (Coming soon)
                   </span>
                 )}
               </button>
@@ -164,7 +165,14 @@ function Strengths({ variants, index, setIndex, price }) {
   );
 }
 
-function Packs({ product, price, selectedPack, setSelectedPack, stock }) {
+function Packs({
+  product,
+  strength,
+  price,
+  selectedPack,
+  setSelectedPack,
+  stock,
+}) {
   const maxDiscount = Math.max(
     0,
     ...PACK_OPTIONS.map((pack) => pack.discountPercent),
@@ -248,7 +256,7 @@ function Packs({ product, price, selectedPack, setSelectedPack, stock }) {
                     }}
                   >
                     <Image
-                      src={getCutout(product.slug)}
+                      src={PACK_VIAL}
                       alt=""
                       fill
                       sizes="40px"
@@ -521,20 +529,28 @@ export default function ProductDetails({ product }) {
     quantity >= 1 &&
     quantity <= maxQuantity;
 
-  // Use product-specific specifications when available.
-  // These fallback values are the specifications you supplied.
-  // Replace them with the correct values for each product.
+  // Product-specific values only. A value WooCommerce does not hold shows as
+  // "—" — never another compound's CAS number, weight or formula.
+  const FORM_LABELS = {
+    lyophilized: "Lyophilised powder",
+    "complex-elixirs": "Liquid formulation",
+    sprays: "Spray",
+    supplies: "Research supply",
+  };
   const specifications = {
-    casNumber: product.specifications?.casNumber ?? "137525-51-0",
+    casNumber: product.specifications?.casNumber ?? "—",
 
-    molecularWeight: product.specifications?.molecularWeight ?? "1419.5 g/mol",
+    molecularWeight: product.specifications?.molecularWeight ?? "—",
 
-    molecularFormula:
-      product.specifications?.molecularFormula ?? "C62H98N16O22",
+    molecularFormula: product.specifications?.molecularFormula ?? "—",
 
-    strengths: product.specifications?.strengths ?? variant?.label ?? "10 MG",
+    strengths:
+      product.specifications?.strengths ??
+      (product.variants?.map((v) => v.label).filter(Boolean).join(" · ") ||
+        variant?.label ||
+        "—"),
 
-    form: product.specifications?.form ?? "Lyophilised powder",
+    form: product.specifications?.form ?? FORM_LABELS[product.form] ?? "—",
 
     container: product.specifications?.container ?? "Sealed glass vial",
 
@@ -586,7 +602,7 @@ export default function ProductDetails({ product }) {
     setSelectedPack(size);
     setQuantity(size ?? 1);
   };
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!variant || !canAdd) {
       setCartMessage("Selected quantity is unavailable.");
       return;
@@ -594,13 +610,13 @@ export default function ProductDetails({ product }) {
 
     try {
       if (bundleActive) {
-        addItem(product, variant, 1, { packSize });
+        await addItem(product, variant, 1, { packSize });
 
         if (extraBottles > 0) {
-          addItem(product, variant, extraBottles, { packSize: 1 });
+          await addItem(product, variant, extraBottles, { packSize: 1 });
         }
       } else {
-        addItem(product, variant, quantity, { packSize: 1 });
+        await addItem(product, variant, quantity, { packSize: 1 });
       }
 
       setCartMessage("");
@@ -615,7 +631,7 @@ export default function ProductDetails({ product }) {
         <div className="page-shell">
           <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-10">
             <div className="min-w-0 lg:sticky lg:top-[110px] lg:self-start">
-              <Gallery product={product} />
+              <Gallery product={product} variantImage={variant?.image} />
             </div>
 
             <div className="min-w-0">
@@ -684,6 +700,7 @@ export default function ProductDetails({ product }) {
               <div className="pack-panel relative isolate mt-7 overflow-hidden rounded-[20px] border border-[var(--hairline)] px-3.5 pt-5 pb-5 sm:px-6 sm:pt-6 sm:pb-6">
                 <Packs
                   product={product}
+                  strength={variant?.label}
                   price={unitPrice}
                   selectedPack={selectedPack}
                   setSelectedPack={changePack}

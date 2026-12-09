@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import { ArrowUpRight, Minus, Plus, FlaskConical } from "lucide-react";
 
-import { products } from "@/data/products";
+import { useProducts } from "@/context/CatalogContext";
 import { formatCartMoney, useCart } from "@/context/CartContext";
 import TestingBadge from "../TestingBadge";
 
@@ -14,21 +14,20 @@ import TestingBadge from "../TestingBadge";
 // FEATURED PRODUCT CONFIGURATION
 // ==========================================
 
-const FEATURED_SLUGS = ["vls-3rt", "bpc-157", "vls-2trz"];
-
-const featuredProducts = FEATURED_SLUGS.map((slug) =>
-  products.find(
-    (product) =>
-      product.slug === slug &&
-      product.active !== false &&
-      product.variants?.length > 0,
-  ),
-).filter(Boolean);
+// WooCommerce slugs.
+const FEATURED_SLUGS = ["vls-3rt", "bpc157-10mg", "vls-2-trz"];
 
 const PILL_BASE =
   "inline-flex h-7 items-center justify-center rounded-full border px-3 font-sans text-ng-data leading-none font-semibold whitespace-nowrap transition-all duration-200 sm:h-8";
 
 export default function ShopFeatured() {
+  const products = useProducts();
+  const featuredProducts = FEATURED_SLUGS.map((slug) =>
+    products.find(
+      (product) => product.slug === slug && product.variants?.length > 0,
+    ),
+  ).filter(Boolean);
+
   const { addItem, items, hydrated } = useCart();
 
   const [productIndex, setProductIndex] = useState(0);
@@ -86,12 +85,12 @@ export default function ShopFeatured() {
     setError("");
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!canAdd) return;
 
     try {
       setError("");
-      addItem(product, variant, quantity);
+      await addItem(product, variant, quantity);
       setQuantity(1);
     } catch (error) {
       setError(error.message || "Unable to add product to cart.");
@@ -140,9 +139,9 @@ export default function ShopFeatured() {
                 href={`/products/${product.slug}`}
                 className="relative aspect-[0.85] w-[105px] shrink-0 overflow-hidden rounded-2xl bg-[var(--ivory)] sm:w-[140px]"
               >
-                {product.image ? (
+                {(variant?.image || product.image) ? (
                   <Image
-                    src={product.image}
+                    src={variant?.image || product.image}
                     alt={product.name}
                     fill
                     sizes="140px"
@@ -210,7 +209,7 @@ export default function ShopFeatured() {
                 >
                   <span className="size-1.5 rounded-full bg-current" />
 
-                  {inStock ? "In Stock" : "Out of Stock"}
+                  {inStock ? "In Stock" : "Coming Soon"}
                 </span>
               </div>
             </div>
@@ -279,7 +278,7 @@ export default function ShopFeatured() {
                 className="btn-hero-primary text-ng-data flex min-h-11 items-center justify-center gap-2 px-4 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {!inStock
-                  ? "Out of Stock"
+                  ? "Coming Soon"
                   : !hasPrice
                     ? "Unavailable"
                     : "Add to Cart"}

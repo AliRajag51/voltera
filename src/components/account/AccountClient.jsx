@@ -18,7 +18,7 @@ import {
   Trash2,
   UserRound,
 } from "lucide-react";
-import { coaRecords } from "@/data/coa-records";
+import { useProducts } from "@/context/CatalogContext";
 
 const nav = [
   { slug: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -35,15 +35,6 @@ const money = (n) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
     Number(n) || 0,
   );
-const emptyAddress = {
-  label: "Shipping",
-  full_name: "",
-  address1: "",
-  address2: "",
-  city: "",
-  state: "",
-  postal_code: "",
-};
 async function api(action, data) {
   const res = await fetch(`/api/account/${action}`, {
     method: "POST",
@@ -177,7 +168,7 @@ function AuthForms({ section, onSuccess }) {
       <div className="mx-auto max-w-xl py-12">
         <Panel
           title="Forgot password?"
-          subtitle="For local development, reset links are printed in your Next.js terminal."
+          subtitle="Enter the email you order with and we'll send you a link to set a new password."
         >
           <form onSubmit={(e) => submit(e, "forgot")} className="space-y-5">
             <Field
@@ -188,7 +179,7 @@ function AuthForms({ section, onSuccess }) {
               onChange={change}
               autoComplete="email"
             />
-            <Button busy={busy}>Generate reset link</Button>
+            <Button busy={busy}>Send reset link</Button>
           </form>
           <Link
             href="/account"
@@ -306,7 +297,7 @@ function Orders({ orders }) {
   return (
     <Panel
       title="Orders"
-      subtitle="Your orders will appear here when your checkout saves them to the local database."
+      subtitle="Your recent orders from Voltera Sciences."
     >
       {orders.length ? (
         <div className="divide-border divide-y">
@@ -318,7 +309,14 @@ function Orders({ orders }) {
               <div>
                 <p className="text-primary font-semibold">{o.order_number}</p>
                 <p className="text-muted mt-1 capitalize">
-                  {o.status.replaceAll("_", " ")}
+                  {String(o.status || "").replaceAll("_", " ")}
+                  {o.date
+                    ? ` · ${new Date(o.date).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}`
+                    : ""}
                 </p>
               </div>
               <strong className="text-primary">{money(o.total)}</strong>
@@ -329,7 +327,7 @@ function Orders({ orders }) {
         <Empty
           icon={Package}
           title="No orders yet"
-          description="Your order history will appear here after checkout is connected."
+          description="Orders you place will appear here."
           href="/shop"
           action="Browse compounds"
         />
@@ -337,25 +335,53 @@ function Orders({ orders }) {
     </Panel>
   );
 }
+/* Normalise "BPC-157 + TB-500 – 10MG" and "10mg" so names can be compared. */
+const squash = (value = "") =>
+  String(value).toLowerCase().replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
+
+/* Find the catalogue product + strength an order line refers to. */
+function certificateFor(products, itemName) {
+  const name = squash(itemName);
+  let best = null;
+  for (const product of products) {
+    const productName = squash(product.name);
+    if (!name.startsWith(productName)) continue;
+    const rest = name.slice(productName.length).replace(/^[\s-]+/, "");
+    const variant =
+      product.variants.find((v) => squash(v.label) === rest) ||
+      product.variants.find((v) => rest && squash(v.label).replace(/\s/g, "") === rest.replace(/\s/g, "")) ||
+      (product.variants.length === 1 ? product.variants[0] : null);
+    if (!variant?.coa?.pdfUrl) continue;
+    // Prefer the longest matching product name ("BPC-157 + TB-500" over "BPC-157").
+    if (!best || productName.length > best.productName.length) {
+      best = { productName, product, variant, record: variant.coa };
+    }
+  }
+  return best;
+}
+
 function Downloads({ orders }) {
+  const products = useProducts();
   const docs = [],
     seen = new Set();
   for (const order of orders)
     for (const item of order.items || []) {
-      const slug = item.slug || item.productSlug,
-        variantId = item.variantId || item.variant_id;
-      const record =
-        coaRecords[`${slug}:${variantId}`] || coaRecords[variantId];
-      if (!record?.pdfUrl || record.demo || !slug || !variantId) continue;
-      const key = `${slug}:${variantId}:${record.lot || ""}`;
+      const match = certificateFor(products, item.name);
+      if (!match) continue;
+      const key = `${match.product.slug}:${match.variant.id}:${match.record.lot || ""}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      docs.push({ key, name: item.name, lot: record.lot, url: record.pdfUrl });
+      docs.push({
+        key,
+        name: `${match.product.name} ${match.variant.label}`,
+        lot: match.record.lot,
+        url: match.record.pdfUrl,
+      });
     }
   return (
     <Panel
       title="Downloads & COAs"
-      subtitle="Certificates associated with recorded orders."
+      subtitle="Latest certificate of analysis for the products you have ordered."
     >
       {docs.length ? (
         <div className="space-y-4">
@@ -368,7 +394,8 @@ function Downloads({ orders }) {
               className="border-border text-primary hover:border-secondary/50 hover:bg-primary-soft flex items-center justify-between gap-3 rounded-xl border p-4 transition-colors"
             >
               <span>
-                {d.name} · {d.lot}
+                {d.name}
+                {d.lot ? ` · Batch ${d.lot}` : ""}
               </span>
               <ArrowUpRight size={18} />
             </a>
@@ -378,7 +405,7 @@ function Downloads({ orders }) {
         <Empty
           icon={FileCheck2}
           title="No documents available"
-          description="Verified certificates for your orders will appear here when available."
+          description="Certificates for the products you order will appear here."
           href="/coa"
           action="Browse CoA library"
         />
@@ -386,25 +413,48 @@ function Downloads({ orders }) {
     </Panel>
   );
 }
+/* WooCommerce keeps exactly two addresses per customer: billing and shipping. */
+const ADDRESS_TYPES = [
+  { type: "shipping", label: "Shipping address" },
+  { type: "billing", label: "Billing address" },
+];
+const blankAddress = {
+  first_name: "",
+  last_name: "",
+  company: "",
+  address_1: "",
+  address_2: "",
+  city: "",
+  state: "",
+  postcode: "",
+  country: "US",
+  phone: "",
+  email: "",
+};
+function hasAddress(a) {
+  return Boolean(a && (a.address_1 || a.city || a.postcode));
+}
 function Addresses({ addresses, reload }) {
-  const [editing, setEditing] = useState(false),
-    [form, setForm] = useState(emptyAddress),
+  const [editing, setEditing] = useState(null),
+    [form, setForm] = useState(blankAddress),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const change = (e) =>
     setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
-  const edit = (row) => {
-    setForm(row ? { ...emptyAddress, ...row } : emptyAddress);
-    setEditing(true);
+  const edit = (type) => {
+    setForm({ ...blankAddress, ...(addresses?.[type] || {}) });
+    setEditing(type);
     setError("");
   };
+  const states = editing ? addresses?.[`${editing}_states`] || {} : {};
+  const countries = addresses?.countries || { US: "United States (US)" };
   async function save(e) {
     e.preventDefault();
     setBusy(true);
     setError("");
     try {
-      await api("address-save", form);
-      setEditing(false);
+      await api("address-save", { type: editing, fields: form });
+      setEditing(null);
       reload();
     } catch (e) {
       setError(e.message);
@@ -412,131 +462,118 @@ function Addresses({ addresses, reload }) {
       setBusy(false);
     }
   }
-  async function remove(id) {
-    if (!confirm("Remove this address?")) return;
-    try {
-      await api("address-delete", { id });
-      reload();
-    } catch (e) {
-      setError(e.message);
-    }
+  if (!addresses) {
+    return (
+      <Panel title="Addresses" subtitle="Your saved billing and shipping addresses.">
+        <Empty
+          icon={MapPin}
+          title="Addresses are unavailable"
+          description="We could not load your addresses just now. Please try again shortly."
+        />
+      </Panel>
+    );
   }
   return (
     <Panel
       title="Addresses"
-      subtitle="Manage your saved US shipping addresses."
-      action={
-        !editing && (
-          <button
-            type="button"
-            onClick={() => edit(null)}
-            className="btn-primary h-11 px-5 text-ng-data"
-          >
-            <Plus size={17} /> Add address
-          </button>
-        )
-      }
+      subtitle="Used to prefill checkout. You can still change them there."
     >
       {editing ? (
         <form onSubmit={save} className="space-y-4">
+          <p className="text-primary font-semibold">
+            {ADDRESS_TYPES.find((t) => t.type === editing)?.label}
+          </p>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label="Label"
-              name="label"
-              value={form.label}
-              onChange={change}
-            />
-            <Field
-              label="Full name"
-              name="full_name"
-              value={form.full_name}
-              onChange={change}
-            />
+            <Field label="First name" name="first_name" value={form.first_name} onChange={change} autoComplete="given-name" />
+            <Field label="Last name" name="last_name" value={form.last_name} onChange={change} autoComplete="family-name" />
           </div>
-          <Field
-            label="Address line 1"
-            name="address1"
-            value={form.address1}
-            onChange={change}
-          />
-          <Field
-            label="Address line 2"
-            name="address2"
-            required={false}
-            value={form.address2}
-            onChange={change}
-          />
+          <Field label="Company" name="company" required={false} value={form.company} onChange={change} autoComplete="organization" />
+          <Field label="Address line 1" name="address_1" value={form.address_1} onChange={change} autoComplete="address-line1" />
+          <Field label="Address line 2" name="address_2" required={false} value={form.address_2} onChange={change} autoComplete="address-line2" />
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field
-              label="City"
-              name="city"
-              value={form.city}
-              onChange={change}
-            />
-            <Field
-              label="State"
-              name="state"
-              value={form.state}
-              onChange={change}
-            />
-            <Field
-              label="ZIP"
-              name="postal_code"
-              value={form.postal_code}
-              onChange={change}
-            />
+            <Field label="City" name="city" value={form.city} onChange={change} autoComplete="address-level2" />
+            {Object.keys(states).length ? (
+              <label className="block">
+                <span className="text-charcoal mb-2 block text-ng-data font-semibold">State</span>
+                <select name="state" value={form.state} onChange={change} required className={input}>
+                  <option value="">Select…</option>
+                  {Object.entries(states).map(([code, name]) => (
+                    <option key={code} value={code}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <Field label="State" name="state" required={false} value={form.state} onChange={change} autoComplete="address-level1" />
+            )}
+            <Field label="ZIP" name="postcode" value={form.postcode} onChange={change} autoComplete="postal-code" />
+          </div>
+          <label className="block">
+            <span className="text-charcoal mb-2 block text-ng-data font-semibold">Country</span>
+            <select name="country" value={form.country} onChange={change} required className={input}>
+              {Object.entries(countries).map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Phone" name="phone" type="tel" required={false} value={form.phone} onChange={change} autoComplete="tel" />
+            {editing === "billing" && (
+              <Field label="Email" name="email" type="email" required={false} value={form.email} onChange={change} autoComplete="email" />
+            )}
           </div>
           <div className="flex gap-3">
             <Button busy={busy}>Save address</Button>
             <button
               type="button"
-              onClick={() => setEditing(false)}
+              onClick={() => setEditing(null)}
               className="border-border text-primary hover:bg-primary-soft rounded-full border px-5 text-ng-data font-semibold"
             >
               Cancel
             </button>
           </div>
         </form>
-      ) : addresses.length ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {addresses.map((a) => (
-            <article
-              key={a.id}
-              className="border-border bg-surface rounded-xl border p-5"
-            >
-              <strong className="text-primary">{a.label}</strong>
-              <address className="text-muted mt-3 text-ng-body leading-7 not-italic">
-                {a.full_name}
-                <br />
-                {a.address1} {a.address2}
-                <br />
-                {a.city}, {a.state} {a.postal_code}
-              </address>
-              <div className="mt-4 flex gap-4">
-                <button
-                  type="button"
-                  onClick={() => edit(a)}
-                  className="text-primary hover:text-secondary-dark text-ng-data font-semibold"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => remove(a.id)}
-                  className="flex items-center gap-1 text-ng-data text-red-600"
-                >
-                  <Trash2 size={15} /> Remove
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
       ) : (
-        <Empty
-          icon={MapPin}
-          title="No addresses saved"
-          description="Save a shipping address for future checkout integration."
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          {ADDRESS_TYPES.map(({ type, label }) => {
+            const a = addresses[type];
+            return (
+              <article key={type} className="border-border bg-surface rounded-xl border p-5">
+                <strong className="text-primary">{label}</strong>
+                {hasAddress(a) ? (
+                  <address className="text-muted mt-3 text-ng-body leading-7 not-italic">
+                    {[a.first_name, a.last_name].filter(Boolean).join(" ")}
+                    {a.company && (
+                      <>
+                        <br />
+                        {a.company}
+                      </>
+                    )}
+                    <br />
+                    {a.address_1} {a.address_2}
+                    <br />
+                    {a.city}
+                    {a.state ? `, ${a.state}` : ""} {a.postcode}
+                    <br />
+                    {a.country}
+                  </address>
+                ) : (
+                  <p className="text-muted mt-3 text-ng-body">Not set yet.</p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => edit(type)}
+                  className="text-primary hover:text-secondary-dark mt-4 text-ng-data font-semibold"
+                >
+                  {hasAddress(a) ? "Edit" : "Add address"}
+                </button>
+              </article>
+            );
+          })}
+        </div>
       )}
       {error && (
         <p role="alert" className="mt-4 text-ng-body text-red-600">
@@ -597,6 +634,16 @@ function Details({ user, reload }) {
           value={form.phone || ""}
           onChange={change}
         />
+        {form.email !== user.email && (
+          <Field
+            label="Current password (to change your email)"
+            name="current_password"
+            type="password"
+            value={form.current_password || ""}
+            onChange={change}
+            autoComplete="current-password"
+          />
+        )}
         <Button busy={busy}>Save changes</Button>
         {notice && (
           <p role="status" className="text-primary text-ng-body">
@@ -607,7 +654,8 @@ function Details({ user, reload }) {
     </Panel>
   );
 }
-function Password({ resetToken, onSuccess }) {
+function Password({ reset = null, onSuccess }) {
+  const resetToken = reset?.key ? reset : null;
   const [form, setForm] = useState({
       current_password: "",
       password: "",
@@ -625,10 +673,10 @@ function Password({ resetToken, onSuccess }) {
     }
     setBusy(true);
     try {
-      const res = await api(resetToken ? "reset" : "password", {
-        ...form,
-        token: resetToken,
-      });
+      const res = await api(
+        resetToken ? "reset" : "password",
+        resetToken ? { ...form, ...resetToken } : form,
+      );
       setNotice(res.message);
       setForm({ current_password: "", password: "", confirm: "" });
       if (resetToken) setTimeout(onSuccess, 900);
@@ -679,18 +727,38 @@ function Password({ resetToken, onSuccess }) {
     </Panel>
   );
 }
+/* Only same-origin relative paths are ever followed after sign-in. */
+function safeFrom(value) {
+  if (typeof value !== "string" || !value.startsWith("/")) return null;
+  if (value.startsWith("//") || value.startsWith("/\\") || /[\r\n]/.test(value)) return null;
+  return value;
+}
+
+const NOTICES = {
+  signin_to_checkout: "Sign in to check out. Your cart is saved.",
+  session_expired_at_checkout: "Your session expired. Sign in again to finish checking out.",
+  auth_return_failed: "That sign-in link has expired. Please sign in again.",
+};
+
 export default function AccountClient({ section = "dashboard" }) {
   const router = useRouter(),
-    params = useSearchParams(),
-    token = params.get("token");
-  const [data, setData] = useState({ user: null, orders: [], addresses: [] }),
+    params = useSearchParams();
+  // WooCommerce reset links carry ?key=…&id=… (or &login=…).
+  const reset = {
+    key: params.get("key") || "",
+    id: params.get("id") || "",
+    login: params.get("login") || "",
+  };
+  const from = safeFrom(params.get("from"));
+  const notice = NOTICES[params.get("error")] || "";
+  const [data, setData] = useState({ user: null, orders: [], addresses: null }),
     [ready, setReady] = useState(false);
   const reload = useCallback(async () => {
     try {
       const res = await fetch("/api/account/me", { cache: "no-store" });
       setData(await res.json());
     } catch {
-      setData({ user: null, orders: [], addresses: [] });
+      setData({ user: null, orders: [], addresses: null });
     } finally {
       setReady(true);
     }
@@ -699,9 +767,9 @@ export default function AccountClient({ section = "dashboard" }) {
     reload();
   }, [reload]);
   async function logout() {
-    await api("logout", {});
-    setData({ user: null, orders: [], addresses: [] });
-    router.replace("/account");
+    await api("logout", {}).catch(() => {});
+    // A full load clears the cart drawer and header for the next visitor.
+    window.location.assign("/account");
   }
   const { user, orders, addresses } = data;
   const active = nav.find((n) => n.slug === section) || nav[0];
@@ -762,21 +830,32 @@ export default function AccountClient({ section = "dashboard" }) {
           <p role="status" className="text-muted py-16 text-ng-body">
             Loading account...
           </p>
-        ) : section === "reset-password" && token ? (
+        ) : section === "reset-password" && reset.key && (reset.id || reset.login) ? (
           <div className="mx-auto max-w-xl py-12">
             <Password
-              resetToken={token}
+              reset={reset}
               onSuccess={() => router.replace("/account")}
             />
           </div>
         ) : !user ? (
-          <AuthForms
-            section={section}
-            onSuccess={() => {
-              reload();
-              router.replace("/account");
-            }}
-          />
+          <>
+            {notice && (
+              <p
+                role="status"
+                className="border-secondary/30 text-primary mt-8 rounded-xl border bg-[#FFF8EC] px-4 py-3 text-ng-body font-medium"
+              >
+                {notice}
+              </p>
+            )}
+            <AuthForms
+              section={section}
+              onSuccess={() => {
+                // A full load refreshes the header and the cart, which now
+                // belongs to the account; then continue where they were going.
+                window.location.assign(from || "/account");
+              }}
+            />
+          </>
         ) : (
           <div className="grid items-start gap-7 py-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:py-14">
             <aside className="border-border rounded-2xl border bg-white p-3 shadow-sm lg:sticky lg:top-28">
@@ -869,12 +948,12 @@ export default function AccountClient({ section = "dashboard" }) {
               {active.slug === "payment-methods" && (
                 <Panel
                   title="Payment methods"
-                  subtitle="Saved payment methods require an integrated payment provider."
+                  subtitle="Payment is taken securely at checkout."
                 >
                   <Empty
                     icon={CreditCard}
                     title="No saved payment methods"
-                    description="Card data is not stored by this local account system."
+                    description="Your payment details are entered at checkout and are never stored on this site."
                   />
                 </Panel>
               )}

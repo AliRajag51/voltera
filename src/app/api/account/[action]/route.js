@@ -1,108 +1,342 @@
 import { NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
-import bcrypt from "bcryptjs";
-import { db, digest, getUser, newToken } from "@/lib/local-account";
+import { cookies } from "next/headers";
+import { bridgeApi, bridgeReadApi } from "@/lib/wp/store-api";
+import {
+  AUTH_COOKIE,
+  TOKEN_COOKIE,
+  tokenCookieOptions,
+  cartOwnerMatches,
+  clearCartCookies,
+  clearSessionCookies,
+  isSessionUser,
+  rebindCartOwner,
+  setSessionCookies,
+} from "@/lib/wp/session";
+import { sameOrigin, forbidden } from "@/lib/wp/same-origin";
+import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-const COOKIE = "spectrum_session";
-const TTL = 1000 * 60 * 60 * 24 * 14;
-const cookieOptions = { httpOnly:true, sameSite:"lax", secure:process.env.NODE_ENV==="production", path:"/", maxAge:TTL/1000 };
-const error = (message,status=400) => NextResponse.json({error:message},{status});
-const value = (v,max=250) => String(v ?? "").trim().slice(0,max);
-const emailOf = (v) => value(v,254).toLowerCase();
-const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-const isValidPassword = (v) => typeof v==="string" && v.length>=8 && v.length<=128;
-const userById = (id) => db().prepare("SELECT id,email,first_name,last_name,phone FROM users WHERE id=?").get(id);
-function sessionResponse(user,status=200) {
-  const token=newToken();
-  db().prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)").run(digest(token),user.id,Date.now()+TTL);
-  const res=NextResponse.json({user}, {status});
-  res.cookies.set(COOKIE,token,cookieOptions);
+/*
+ * Customer accounts, backed by WordPress through the NVM Headless Core.
+ *
+ * WordPress performs every check (wp_authenticate, lockouts, reset keys); this
+ * route only carries the answer back and holds the resulting session in an
+ * httpOnly cookie. Credentials pass through in memory for one request and are
+ * never logged or echoed.
+ *
+ *   GET  /api/account/me
+ *   POST /api/account/{login|register|logout|forgot|reset|password|details|address-save}
+ */
+
+const noStore = { "Cache-Control": "private, no-store" };
+
+const MESSAGES = {
+  nvm_bad_credentials: "Those details did not match an account.",
+  nvm_bad_request: "Please fill in every required field.",
+  nvm_throttled: "Too many attempts. Wait a few minutes and try again.",
+  nvm_email_taken: "An account already exists for that email. Try signing in instead.",
+  nvm_bad_email: "That email address is not valid.",
+  nvm_weak_password: "Use a password of at least 8 characters.",
+  nvm_bad_reset_key: "That reset link has expired. Request a new one.",
+  nvm_registration_closed: "Account registration is not open.",
+  nvm_access_denied: "This account cannot sign in here.",
+  nvm_unauthenticated: "Please sign in again.",
+  nvm_invalid_address: "Please check the highlighted address fields.",
+  nvm_bad_password: "That password is not correct.",
+  nvm_update_failed: "That change could not be saved.",
+};
+
+function json(body, status = 200) {
+  return NextResponse.json(body, { status, headers: noStore });
+}
+
+function failure(error, fallback = "Something went wrong. Please try again.") {
+  const code = typeof error?.code === "string" ? error.code : "";
+  const status = error?.status >= 400 && error?.status < 500 ? error.status : 502;
+  const known = MESSAGES[code];
+  // A 4xx bridge message is WordPress's own customer-facing sentence.
+  const message =
+    known || (status < 500 && error?.message && error.message.length < 200 ? error.message : fallback);
+  const body = { error: message, code: code || undefined };
+  if (Array.isArray(error?.fields)) body.fields = error.fields;
+  return json(body, status);
+}
+
+async function readJson(request) {
+  try {
+    return await request.json();
+  } catch {
+    return {};
+  }
+}
+
+const text = (value, max = 200) => String(value ?? "").trim().slice(0, max);
+
+/* ------------------------------------------------------------------- reads */
+
+function mapOrder(order) {
+  return {
+    id: order.id,
+    order_number: `#${order.number ?? order.id}`,
+    date: order.date,
+    status: order.status_label || order.status,
+    status_slug: order.status,
+    total: Number(order.total) || 0,
+    currency: order.currency || "USD",
+    item_count: order.item_count,
+    items: (order.items || []).map((item) => ({
+      name: item.name,
+      quantity: item.quantity,
+    })),
+  };
+}
+
+async function readMe() {
+  const jar = await cookies();
+  const auth = jar.get(AUTH_COOKIE)?.value;
+  if (!auth) return json({ user: null, orders: [], addresses: null });
+
+  let me;
+  try {
+    me = await bridgeReadApi("/me", { auth });
+  } catch (error) {
+    const rejected = error?.status === 401 || error?.status === 403;
+    const res = json(
+      { user: null, orders: [], addresses: null, ...(rejected ? {} : { unavailable: true }) },
+      rejected ? 200 : 503,
+    );
+    if (rejected) clearSessionCookies(res, { clearCart: false });
+    return res;
+  }
+  if (!isSessionUser(me?.user)) return json({ user: null, orders: [], addresses: null });
+
+  const [orders, addresses] = await Promise.all([
+    bridgeReadApi("/me/orders", { auth, limit: 20, page: 1 }).catch(() => null),
+    bridgeReadApi("/me/addresses", { auth }).catch(() => null),
+  ]);
+
+  const billingPhone = addresses?.billing?.phone || "";
+  return json({
+    user: { ...me.user, phone: billingPhone },
+    orders: Array.isArray(orders?.orders) ? orders.orders.map(mapOrder) : [],
+    orders_total: orders?.total ?? 0,
+    addresses: addresses
+      ? {
+          billing: addresses.billing,
+          shipping: addresses.shipping,
+          countries: addresses.countries,
+          billing_states: addresses.billing_states,
+          shipping_states: addresses.shipping_states,
+        }
+      : null,
+  });
+}
+
+export async function GET(request, { params }) {
+  const { action } = await params;
+  if (action !== "me") return json({ error: "Not found." }, 404);
+  return readMe();
+}
+
+/* ------------------------------------------------------------------ writes */
+
+async function signInOrRegister(request, mode, body) {
+  const jar = await cookies();
+  const previousAuth = jar.get(AUTH_COOKIE)?.value || null;
+  const heldCart = cartOwnerMatches(jar, previousAuth)
+    ? jar.get(TOKEN_COOKIE)?.value || null
+    : null;
+
+  const payload = {
+    email: text(body.email, 254),
+    password: String(body.password ?? ""),
+  };
+  if (!payload.email || !payload.password) {
+    return json({ error: MESSAGES.nvm_bad_request }, 400);
+  }
+  if (mode === "register") {
+    payload.first_name = text(body.first_name, 80);
+    payload.last_name = text(body.last_name, 80);
+    if (payload.password.length < 8) return json({ error: MESSAGES.nvm_weak_password }, 400);
+  }
+  // Carry the guest basket to the account.
+  if (heldCart) payload.cart_token = heldCart;
+
+  let result;
+  try {
+    result = await bridgeApi(mode === "register" ? "/register" : "/signin", payload);
+  } catch (error) {
+    return failure(error, "Sign-in is temporarily unavailable. Please try again.");
+  }
+
+  if (!result?.auth || !isSessionUser(result.user)) {
+    return json({ error: "Sign-in is temporarily unavailable. Please try again." }, 502);
+  }
+
+  const res = json({ ok: true, user: result.user });
+  if (!setSessionCookies(res, result)) {
+    return json({ error: "Sign-in is temporarily unavailable. Please try again." }, 502);
+  }
+
+  const accountChanged =
+    previousAuth && previousAuth.split("|")[0] !== result.auth.split("|")[0];
+  const cartToken = accountChanged ? null : result.cart_token || heldCart;
+  if (cartToken) res.cookies.set(TOKEN_COOKIE, cartToken, tokenCookieOptions);
+  else clearCartCookies(res);
+  rebindCartOwner(res, result.auth);
   return res;
 }
-function authenticated(request) { return getUser(request.cookies.get(COOKIE)?.value); }
-export async function GET(request,{params}) {
-  const {action}=await params;
-  if(action!=="me") return error("Not found",404);
-  const user=authenticated(request);
-  if(!user) return NextResponse.json({user:null,orders:[],addresses:[]});
-  const orders=db().prepare("SELECT * FROM orders WHERE user_id=? ORDER BY created_at DESC").all(user.id).map(row=>({...row,items:JSON.parse(row.items)}));
-  const addresses=db().prepare("SELECT * FROM addresses WHERE user_id=? ORDER BY rowid DESC").all(user.id);
-  return NextResponse.json({user,orders,addresses});
+
+async function requireAuth() {
+  const jar = await cookies();
+  return jar.get(AUTH_COOKIE)?.value || null;
 }
-export async function POST(request,{params}) {
-  const {action}=await params;
-  let body;
-  try {body=await request.json();} catch {return error("Invalid request body");}
-  const database=db();
-  if(action==="register") {
-    const email=emailOf(body.email), first=value(body.first_name,80), last=value(body.last_name,80);
-    if(!validEmail(email) || !first || !last || !isValidPassword(body.password)) return error("Provide your name, a valid email and a password of 8–128 characters.");
-    if(database.prepare("SELECT id FROM users WHERE email=?").get(email)) return error("This email is already registered.",409);
-    const id=randomUUID();
-    try { database.prepare("INSERT INTO users(id,email,password_hash,first_name,last_name) VALUES(?,?,?,?,?)").run(id,email,await bcrypt.hash(body.password,12),first,last); }
-    catch { return error("Unable to register this email.",409); }
-    return sessionResponse(userById(id),201);
-  }
-  if(action==="login") {
-    const email=emailOf(body.email), row=database.prepare("SELECT * FROM users WHERE email=?").get(email);
-    if(!row || !await bcrypt.compare(String(body.password||""),row.password_hash)) return error("Invalid email or password.",401);
-    return sessionResponse(userById(row.id));
-  }
-  if(action==="forgot") {
-    const email=emailOf(body.email);
-    const row=database.prepare("SELECT id FROM users WHERE email=?").get(email);
-    if(row && process.env.NODE_ENV!=="production") {
-      const token=newToken();
-      database.prepare("INSERT INTO reset_tokens(token_hash,user_id,expires_at) VALUES(?,?,?)").run(digest(token),row.id,Date.now()+15*60*1000);
-      console.info(`[LOCAL ACCOUNT RESET] http://localhost:3000/account/reset-password?token=${token}`);
+
+export async function POST(request, { params }) {
+  const { action } = await params;
+
+  const strict = ["login", "register", "forgot", "reset"].includes(action);
+  const limit = rateLimit(`account-${action}:${clientKey(request)}`, {
+    max: strict ? 10 : 30,
+    windowMs: 60_000,
+  });
+  if (!limit.ok) return tooManyRequests(limit.retryAfter);
+  if (!sameOrigin(request)) return forbidden();
+
+  const body = await readJson(request);
+
+  if (action === "login") return signInOrRegister(request, "signin", body);
+  if (action === "register") return signInOrRegister(request, "register", body);
+
+  if (action === "forgot") {
+    const email = text(body.email, 254);
+    if (!email) return json({ error: MESSAGES.nvm_bad_email }, 400);
+    try {
+      await bridgeApi("/lost-password", { email });
+    } catch (error) {
+      // Only problems with what was typed are reported; anything else is
+      // answered like a success so the form never reveals who has an account.
+      if (["nvm_bad_email", "nvm_throttled"].includes(error?.code)) return failure(error);
     }
-    return NextResponse.json({message:process.env.NODE_ENV==="production" ? "Email delivery is not configured; ask the site administrator for help." : "If the account exists, a local reset link was printed in your Next.js terminal."});
+    return json({
+      ok: true,
+      message: "If that address has an account, a reset link is on its way.",
+    });
   }
-  if(action==="reset") {
-    const token=value(body.token,100), row=database.prepare("SELECT * FROM reset_tokens WHERE token_hash=? AND expires_at>?").get(digest(token),Date.now());
-    if(!row || !isValidPassword(body.password)) return error("Invalid or expired reset link, or password is too short.");
-    database.transaction(()=>{
-      database.prepare("UPDATE users SET password_hash=? WHERE id=?").run(bcrypt.hashSync(body.password,12),row.user_id);
-      database.prepare("DELETE FROM reset_tokens WHERE user_id=?").run(row.user_id);
-      database.prepare("DELETE FROM sessions WHERE user_id=?").run(row.user_id);
-    })();
-    return NextResponse.json({message:"Password reset. You can now sign in."});
+
+  if (action === "reset") {
+    const key = text(body.key, 200);
+    const login = text(body.login, 200);
+    const id = text(body.id, 20);
+    const password = String(body.password ?? "");
+    if (!key || (!login && !id)) return json({ error: MESSAGES.nvm_bad_reset_key }, 400);
+    if (password.length < 8) return json({ error: MESSAGES.nvm_weak_password }, 400);
+    if (body.confirm !== undefined && body.confirm !== password) {
+      return json({ error: "Passwords do not match." }, 400);
+    }
+    try {
+      const result = await bridgeApi("/reset-password", { key, login, id, new_password: password });
+      if (result?.ok !== true) return json({ error: MESSAGES.nvm_bad_reset_key }, 400);
+    } catch (error) {
+      return failure(error);
+    }
+    const res = json({ ok: true, message: "Password updated. You can sign in now." });
+    clearSessionCookies(res, { clearCart: false });
+    return res;
   }
-  const user=authenticated(request);
-  if(!user) return error("Please sign in.",401);
-  if(action==="logout") {
-    database.prepare("DELETE FROM sessions WHERE token_hash=?").run(digest(request.cookies.get(COOKIE)?.value||""));
-    const res=NextResponse.json({ok:true});res.cookies.set(COOKIE,"",{...cookieOptions,maxAge:0});return res;
+
+  if (action === "logout") {
+    const auth = await requireAuth();
+    if (auth) {
+      try {
+        await bridgeApi("/logout", { auth });
+      } catch {
+        /* The local session is cleared either way. */
+      }
+    }
+    const res = json({ ok: true });
+    clearSessionCookies(res);
+    return res;
   }
-  if(action==="details") {
-    const first=value(body.first_name,80),last=value(body.last_name,80),email=emailOf(body.email),phone=value(body.phone,40);
-    if(!first || !last || !validEmail(email)) return error("Please provide a valid name and email.");
-    try {database.prepare("UPDATE users SET first_name=?,last_name=?,email=?,phone=? WHERE id=?").run(first,last,email,phone,user.id);}
-    catch {return error("That email is already used by another account.",409);}
-    return NextResponse.json({user:userById(user.id)});
+
+  /* Everything below needs a signed-in customer. */
+  const auth = await requireAuth();
+  if (!auth) return json({ error: MESSAGES.nvm_unauthenticated, code: "nvm_unauthenticated" }, 401);
+
+  try {
+    if (action === "password") {
+      const current = String(body.current_password ?? "");
+      const next = String(body.password ?? "");
+      if (next.length < 8) return json({ error: MESSAGES.nvm_weak_password }, 400);
+      if (body.confirm !== undefined && body.confirm !== next) {
+        return json({ error: "Passwords do not match." }, 400);
+      }
+      const result = await bridgeApi("/me/password", {
+        auth,
+        current_password: current,
+        new_password: next,
+      });
+      const res = json({ ok: true, message: "Password updated." });
+      // WordPress rotates the session when a password changes.
+      if (result?.auth) setSessionCookies(res, result);
+      return res;
+    }
+
+    if (action === "details") {
+      const result = await bridgeApi("/me/update", {
+        auth,
+        first_name: text(body.first_name, 80),
+        last_name: text(body.last_name, 80),
+        email: text(body.email, 254),
+        // WordPress asks for it only when the email address changes.
+        current_password: String(body.current_password ?? ""),
+      });
+      if (body.phone !== undefined) {
+        // Phone lives on the billing address in WooCommerce.
+        const current = await bridgeReadApi("/me/addresses", { auth }).catch(() => null);
+        if (current?.billing) {
+          await bridgeApi("/me/address", {
+            auth,
+            type: "billing",
+            fields: { ...current.billing, phone: text(body.phone, 40) },
+          }).catch(() => null);
+        }
+      }
+      const res = json({ ok: true, user: result?.user ?? null });
+      if (result?.auth) setSessionCookies(res, result);
+      return res;
+    }
+
+    if (action === "address-save") {
+      const type = body.type === "shipping" ? "shipping" : body.type === "billing" ? "billing" : null;
+      if (!type) return json({ error: "Unknown address type." }, 400);
+      const fields = {};
+      for (const key of [
+        "first_name",
+        "last_name",
+        "company",
+        "address_1",
+        "address_2",
+        "city",
+        "state",
+        "postcode",
+        "country",
+        "phone",
+        "email",
+      ]) {
+        if (body.fields?.[key] !== undefined) fields[key] = text(body.fields[key], 200);
+      }
+      await bridgeApi("/me/address", { auth, type, fields });
+      return json({ ok: true });
+    }
+  } catch (error) {
+    // A wrong password is a 401 too, but it is not a lost session.
+    if (error?.status === 401 && error?.code !== "nvm_bad_password") {
+      const res = json({ error: MESSAGES.nvm_unauthenticated, code: "nvm_unauthenticated" }, 401);
+      clearSessionCookies(res, { clearCart: false });
+      return res;
+    }
+    return failure(error);
   }
-  if(action==="password") {
-    if(!isValidPassword(body.password)) return error("Password must contain 8–128 characters.");
-    const row=database.prepare("SELECT password_hash FROM users WHERE id=?").get(user.id);
-    if(!await bcrypt.compare(String(body.current_password||""),row.password_hash)) return error("Current password is incorrect.",403);
-    database.prepare("UPDATE users SET password_hash=? WHERE id=?").run(await bcrypt.hash(body.password,12),user.id);
-    return NextResponse.json({message:"Password updated."});
-  }
-  if(action==="address-save") {
-    const data={label:value(body.label,60),full_name:value(body.full_name,150),address1:value(body.address1),address2:value(body.address2),city:value(body.city,100),state:value(body.state,100),postal_code:value(body.postal_code,20)};
-    if(!data.label||!data.full_name||!data.address1||!data.city||!data.state||!data.postal_code) return error("Fill in all required address fields.");
-    const id=value(body.id,60);
-    if(id) {
-      const r=database.prepare(`UPDATE addresses SET label=@label,full_name=@full_name,address1=@address1,address2=@address2,city=@city,state=@state,postal_code=@postal_code WHERE id=@id AND user_id=@user_id`).run({...data,id,user_id:user.id});
-      if(!r.changes) return error("Address not found.",404);
-    } else database.prepare(`INSERT INTO addresses(id,user_id,label,full_name,address1,address2,city,state,postal_code) VALUES(@id,@user_id,@label,@full_name,@address1,@address2,@city,@state,@postal_code)`).run({...data,id:randomUUID(),user_id:user.id});
-    return NextResponse.json({ok:true});
-  }
-  if(action==="address-delete") {
-    database.prepare("DELETE FROM addresses WHERE id=? AND user_id=?").run(value(body.id,60),user.id);
-    return NextResponse.json({ok:true});
-  }
-  return error("Not found",404);
+
+  return json({ error: "Not found." }, 404);
 }

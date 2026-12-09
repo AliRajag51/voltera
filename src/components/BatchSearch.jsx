@@ -1,19 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Search, Check, ChevronDown } from "lucide-react";
 
-import { coaRecords } from "@/data/coa-records";
-
-const BATCH_NUMBERS = [
-  ...new Set(
-    Object.values(coaRecords)
-      .map((record) => record.lot)
-      .filter(Boolean),
-  ),
-];
+import { useProducts } from "@/context/CatalogContext";
 
 export default function BatchSearch() {
+  const products = useProducts();
+  // Real batch numbers from WooCommerce COA Manager.
+  const BATCH_NUMBERS = useMemo(
+    () => [
+      ...new Set(
+        products
+          .flatMap((product) => product.certificates || [])
+          .map((record) => record.lot)
+          .filter(Boolean),
+      ),
+    ],
+    [products],
+  );
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 

@@ -1,4 +1,8 @@
 import CartShell from "@/components/cart/CartShell";
+import { CatalogProvider } from "@/context/CatalogContext";
+import { getCatalog } from "@/lib/wp/catalog";
+import SiteScripts from "@/components/SiteScripts";
+import { GTM_ID } from "@/lib/tracking";
 import FloatingCart from "@/components/FloatingCart";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -103,10 +107,39 @@ const bodyFont = localFont({
   display: "swap",
 });
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // WooCommerce is the catalogue. A failed read renders an empty shop rather
+  // than taking every page down with it.
+  const products = await getCatalog().catch(() => []);
+
   return (
-    <html lang="en" className={`${headingFont.variable} ${bodyFont.variable}`}>
+    <html
+      lang="en"
+      className={`${headingFont.variable} ${bodyFont.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Runs before first paint: a visitor who already passed the
+            researcher gate never sees it flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(localStorage.getItem('spectrum-researcher-verified-v1')==='accepted')document.documentElement.setAttribute('data-researcher','ok')}catch(e){}",
+          }}
+        />
+      </head>
       <body className="font-sans antialiased">
+        <noscript>
+          <iframe
+            title="Google Tag Manager"
+            src={"https://www.googletagmanager.com/ns.html?id=" + GTM_ID}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
+        <SiteScripts />
+        <CatalogProvider products={products}>
         <CartShell>
           <ResearcherGate />
           {/* <NewsletterPopup /> */}
@@ -118,6 +151,7 @@ export default function RootLayout({ children }) {
 
           <Footer />
         </CartShell>
+        </CatalogProvider>
       </body>
     </html>
   );

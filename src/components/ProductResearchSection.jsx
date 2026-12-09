@@ -223,15 +223,20 @@ function CertificateArchive({ product, certificatePdf }) {
   const certificates =
     Array.isArray(product.certificates) && product.certificates.length
       ? product.certificates
-          .filter((certificate) => certificate?.url || certificate?.href)
+          .filter(
+            (certificate) =>
+              certificate?.pdfUrl || certificate?.url || certificate?.href,
+          )
           .map((certificate, index) => ({
             id: certificate.id || index,
-            lot: certificate.lot || "Not specified",
-            date: certificate.date || "—",
+            lot:
+              [certificate.variant, certificate.lot].filter(Boolean).join(" · ") ||
+              "Not specified",
+            date: certificate.testDate || certificate.date || "—",
             purity:
               certificate.purity != null ? String(certificate.purity) : "—",
             laboratory: certificate.laboratory || "—",
-            url: certificate.url || certificate.href,
+            url: certificate.pdfUrl || certificate.url || certificate.href,
           }))
       : certificateUrl
         ? [

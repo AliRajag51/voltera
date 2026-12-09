@@ -7,7 +7,7 @@ import {
   Droplet,
 } from "lucide-react";
 
-import { PRODUCT_FORMS } from "@/data/products";
+import { PRODUCT_FORMS } from "@/data/forms";
 
 const icons = {
   lyophilized: Snowflake,

@@ -3,13 +3,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, ArrowRight, FlaskConical } from "lucide-react";
-import { products } from "@/data/products";
+import { useProducts } from "@/context/CatalogContext";
 
 // =====================================
 // PRODUCT HELPERS
 // =====================================
 
-function getDisplayProducts(currentProduct) {
+function getDisplayProducts(products, currentProduct) {
   const availableProducts = products.filter(
     (product) =>
       product.active !== false && product.slug !== currentProduct?.slug,
@@ -165,7 +165,8 @@ function BestsellerCard({ product }) {
 // =====================================
 
 export default function Bestsellers({ currentProduct = null }) {
-  const displayProducts = getDisplayProducts(currentProduct);
+  const products = useProducts();
+  const displayProducts = getDisplayProducts(products, currentProduct);
 
   if (!displayProducts.length) return null;
 

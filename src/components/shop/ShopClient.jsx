@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 
-import { PRODUCT_FORMS, products } from "@/data/products";
+import { PRODUCT_FORMS } from "@/data/forms";
+import { useProducts } from "@/context/CatalogContext";
 import ProductCard from "../ProductCard";
 import QuickView from "../QuickView";
 import CustomSelect from "../CustomSelect";
@@ -19,8 +20,6 @@ import { isProductOnSale, getProductMaxDiscount } from "@/lib/sales";
 import { getActivePromotions } from "@/data/promotions";
 import ShopFeatured from "./ShopFeatured";
 import ShopCategories from "./ShopCategories";
-
-const catalog = products.filter((product) => product.active !== false);
 
 const getProductPrice = (product) => {
   const price = Number(product.variants?.[product.defaultVariant ?? 0]?.price);
@@ -39,10 +38,11 @@ export default function ShopClient({
   mode = "all",
 }) {
   const isSalesPage = mode === "sale";
+  const catalog = useProducts();
 
   const baseProducts = useMemo(
     () => (isSalesPage ? catalog.filter(isProductOnSale) : catalog),
-    [isSalesPage],
+    [isSalesPage, catalog],
   );
 
   const activePromotions = isSalesPage ? getActivePromotions() : [];

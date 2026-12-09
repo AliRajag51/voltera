@@ -4,14 +4,14 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check, LoaderCircle, ShoppingCart } from "lucide-react";
-import { CUTOUTS } from "@/data/cutouts";
-import { getProductBySlug } from "@/data/products";
+import { getCutout } from "@/data/cutouts";
+import { useCatalog } from "@/context/CatalogContext";
 import { useCart } from "@/context/CartContext";
 
 // The three GLP best sellers, in the order they appear as tiles.
-const GLP_SLUGS = ["vls-3rt", "vls-2trz", "vls-1sm"];
+// WooCommerce slugs.
+const GLP_SLUGS = ["vls-3rt", "vls-2-trz", "vls-3rt-elora"];
 
-const records = GLP_SLUGS.map(getProductBySlug).filter(Boolean);
 
 const formatPrice = (value) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
@@ -27,6 +27,8 @@ export default function PeptideIndex() {
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
   const { addItem } = useCart();
+  const { getProductBySlug } = useCatalog();
+  const records = GLP_SLUGS.map(getProductBySlug).filter(Boolean);
 
   if (records.length < 2) return null;
 
@@ -119,7 +121,7 @@ export default function PeptideIndex() {
 
                     <span className="pidx-tile-vial hidden sm:flex" aria-hidden="true">
                       <Image
-                        src={CUTOUTS[record.slug]}
+                        src={getCutout(record.slug, record.image)}
                         alt=""
                         width={444}
                         height={916}
@@ -152,7 +154,7 @@ export default function PeptideIndex() {
               </span>
               <span aria-hidden="true" className="pidx-pedestal" />
               <Image
-                src={CUTOUTS[active.slug]}
+                src={getCutout(active.slug, active.image)}
                 alt={`Voltera Sciences ${active.name} vial`}
                 width={444}
                 height={916}

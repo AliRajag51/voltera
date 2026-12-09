@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 
-import { products } from "@/data/products";
+import { useProducts } from "@/context/CatalogContext";
 
 import {
   KIT_OPTIONS,
@@ -22,8 +22,7 @@ const KIT_STORAGE_KEY = "voltera-kit-builder-v1";
 // ELIGIBLE PRODUCTS
 // ==========================================
 
-const eligibleProducts = products.filter(
-  (product) =>
+const isKitEligible = (product) =>
     product.active !== false &&
     product.kitEligible !== false &&
     !EXCLUDED_KIT_PRODUCTS.includes(product.slug) &&
@@ -34,11 +33,15 @@ const eligibleProducts = products.filter(
         Number.isFinite(Number(variant.price)) &&
         Number(variant.price) >= 0 &&
         (variant.stock == null || Number(variant.stock) > 0),
-    ),
-);
+    );
 
 export default function KitBuilder() {
   const { addKit } = useCart();
+  const products = useProducts();
+  const eligibleProducts = useMemo(
+    () => products.filter(isKitEligible),
+    [products],
+  );
   const [search, setSearch] = useState("");
   const [selectedKit, setSelectedKit] = useState(KIT_OPTIONS[0]);
 
@@ -111,7 +114,7 @@ export default function KitBuilder() {
         .toLowerCase()
         .includes(term),
     );
-  }, [search]);
+  }, [search, eligibleProducts]);
 
   // ==========================================
   // SELECTED KIT ITEMS
@@ -248,13 +251,13 @@ export default function KitBuilder() {
   // CART INTEGRATION
   // ==========================================
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!isComplete) return;
 
     try {
       setCartMessage("");
 
-      addKit(selectedItems, selectedKit.id);
+      await addKit(selectedItems, selectedKit.id);
 
       setQuantities({});
       setSearch("");

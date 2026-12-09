@@ -45,3 +45,6 @@ yarn-error.log*
 
 # idea files
 .idea
+
+# Local SQLite from the retired local account system
+/.local-data/
