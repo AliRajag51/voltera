@@ -43,8 +43,7 @@ export default function ShopClient({
 
   // The sales page lists reduced products and, while a buy-one-get-one offer is
   // running, every product it covers (all but Bac Water and other supplies).
-  const isBogo = (product) =>
-    isSalesPage && bogoLive && product.form !== "supplies";
+  const isBogo = (product) => bogoLive && product.form !== "supplies";
 
   const baseProducts = useMemo(
     () =>

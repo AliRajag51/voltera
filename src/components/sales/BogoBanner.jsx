@@ -119,7 +119,7 @@ export default function BogoBanner() {
           </Link>
 
           <p className="text-primary mt-4 font-sans text-[13px] font-bold">
-            Supplies excluded. Free item matches the item and strength added.
+            Research Supplies excluded. Free item matches the item and strength added.
             Research use only.
           </p>
         </div>

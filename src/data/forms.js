@@ -4,5 +4,5 @@ export const PRODUCT_FORMS = [
   { slug: "lyophilized", label: "Lyophilized" },
   { slug: "complex-elixirs", label: "Complex / Elixirs" },
   { slug: "sprays", label: "Sprays" },
-  { slug: "supplies", label: "Supplies" },
+  { slug: "supplies", label: "Research Supplies" },
 ];

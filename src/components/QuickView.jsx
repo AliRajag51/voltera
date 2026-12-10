@@ -18,6 +18,7 @@ import {
   BUNDLES_ENABLED,
   PACK_OPTIONS,
   getPackPrice,
+  getPackTier,
   formatMoney,
 } from "@/data/product-detail-config";
 
@@ -28,29 +29,20 @@ export default function QuickView({ product, onClose }) {
   const [selectedVariant, setSelectedVariant] = useState(
     product.defaultVariant ?? 0,
   );
-  const [selectedPack, setSelectedPack] = useState(null);
   const [quantity, setQuantity] = useState(1);
 
   const variant = product.variants[selectedVariant];
 
-  const pack = PACK_OPTIONS.find((item) => item.quantity === selectedPack);
-  const packSize = pack?.quantity ?? 1;
+  // The quantity alone decides the bundle tier: 5 to 9, or 10 and up.
+  const pack = getPackTier(quantity);
+  const selectedPack = pack?.quantity ?? null;
 
   const hasPrice = variant?.price != null;
   const unitPrice = hasPrice ? Number(variant.price) : 0;
 
-  const bundleActive = Boolean(pack && quantity >= packSize);
-  const discount = bundleActive ? pack.discountPercent : 0;
+  const discount = pack?.discountPercent ?? 0;
 
-  const extraBottles = bundleActive ? quantity - packSize : 0;
-
-  const totalPrice = bundleActive
-    ? Math.round(
-        (getPackPrice(unitPrice, packSize, discount) +
-          extraBottles * unitPrice) *
-          100,
-      ) / 100
-    : Math.round(quantity * unitPrice * 100) / 100;
+  const totalPrice = getPackPrice(unitPrice, quantity, discount);
 
   const stock =
     variant?.stock == null ? Infinity : Math.max(0, Number(variant.stock));
@@ -76,25 +68,13 @@ export default function QuickView({ product, onClose }) {
     };
   }, [onClose]);
 
-  useEffect(() => {
-    setQuantity(packSize);
-  }, [selectedVariant, packSize]);
-
   const handleAddToCart = async () => {
     if (!canAdd) return;
 
     try {
       setCartError("");
 
-      if (bundleActive) {
-        await addItem(product, variant, 1, { packSize });
-
-        if (extraBottles > 0) {
-          await addItem(product, variant, extraBottles, { packSize: 1 });
-        }
-      } else {
-        await addItem(product, variant, quantity, { packSize: 1 });
-      }
+      await addItem(product, variant, quantity);
 
       onClose();
     } catch (error) {
@@ -170,7 +150,7 @@ export default function QuickView({ product, onClose }) {
                   {hasPrice ? formatMoney(totalPrice) : "—"}
                 </span>
 
-                {hasPrice && bundleActive && discount > 0 && (
+                {hasPrice && discount > 0 && (
                   <>
                     <span className="text-muted font-sans text-ng-data font-medium line-through sm:text-base">
                       {formatMoney(unitPrice * quantity)}
@@ -249,7 +229,7 @@ export default function QuickView({ product, onClose }) {
                       key={item.quantity}
                       type="button"
                       onClick={() =>
-                        setSelectedPack(selected ? null : item.quantity)
+                        setQuantity(selected ? 1 : item.quantity)
                       }
                       aria-pressed={selected}
                       disabled={

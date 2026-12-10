@@ -11,7 +11,7 @@ import { storeApi } from "./store-api";
  * two of one ordinary product in a throwaway guest cart and sees whether
  * WooCommerce gives one away. Nothing is ordered; the cart simply expires.
  *
- * Asked at most once every ten minutes, and only when the sales page is viewed.
+ * Asked at most once every ten minutes, and only when the shop or sales page is viewed.
  */
 
 const CHECK_EVERY_SECONDS = 600;

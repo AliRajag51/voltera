@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
 const faqs = [
@@ -7,26 +8,31 @@ const faqs = [
       "Research peptides are short chains of amino acids used for laboratory, in-vitro, or analytical science work. They are not approved for human or veterinary use and are intended solely for experimental or research purposes.",
   },
   {
+    question: "What does “research use only” actually mean?",
+    answer:
+      "It means these products are sold for laboratory and in vitro research only. They are not intended for human or veterinary use, not for consumption or administration in any form, and not for use as drugs, supplements, foods, or cosmetics. Nothing we sell is intended to diagnose, treat, cure, or prevent any disease or condition. By ordering you are confirming you are at least 21, and that you have the qualifications and facilities to handle the material safely and lawfully. By purchasing, you accept full responsibility for how these compounds are handled, stored, and used, and Voltera Sciences assumes no liability for misuse.",
+    link: { label: "Legal Disclaimer", href: "/disclaimer" },
+  },
+  {
     question: "How should the peptides be stored?",
     answer:
       "Peptides are best kept in cool, dry conditions. Lyophilized (powder) peptides should be protected from moisture and stored according to the product-specific recommendations. After reconstitution, follow laboratory-specific guidance and the storage instructions indicated on the product page.",
   },
   {
+    question: "Can you tell me how to reconstitute it?",
+    answer:
+      "No. We provide product specifications and storage information, but we cannot provide reconstitution protocols, concentrations, dosing, or administration guidance. Those decisions belong to the qualified researcher and depend entirely on the research application. Storage conditions for each compound are published on its product page.",
+  },
+  {
     question: "How long does shipping take?",
     answer:
-      "Orders placed by 3 PM EST ship the same or next business day. Delivery times depend on the destination; most U.S. orders arrive in 3 business days with standard shipping services.",
+      "Orders placed by 3 PM CT, Monday through Friday, ship the same business day. Orders placed after the cutoff or on weekends ship the next business day. Most orders arrive in 2 to 3 business days with our Express Shipping.",
   },
   {
     question: "What is your refund / return policy?",
     answer:
-      "Because these are specialized research compounds, we do not accept returns once a product has left our facility, unless there is an error on our part or the product fails quality control. If you believe there is a quality issue, contact us with your order number and batch or lot information so we can review the COA and available options.",
-  },
-  {
-    question: "Are you responsible for how your peptides are used?",
-    answer:
-      "No. All compounds sold by Voltera Sciences are for laboratory research use only and are not intended for human or veterinary consumption. We do not condone, support, or accept any misuse of our products.",
-    additional:
-      "By purchasing from our site, you agree that you are solely responsible for how these compounds are handled, stored, and used. Voltera Sciences assumes no liability for misuse or non-research applications.",
+      "Due to the nature of research compounds, we are unable to accept returns once a product has left our facility, except in cases of an error on our part or other limited exceptions outlined in our policy.",
+    link: { label: "View our full Refund and Return Policy", href: "/refund-policy" },
   },
 ];
 
@@ -56,7 +62,16 @@ export default function FAQ() {
 
               <div className="text-primary-dark/80 space-y-3 pb-6 text-[15px] leading-[1.7] sm:pr-12 sm:text-base">
                 <p>{faq.answer}</p>
-                {faq.additional && <p>{faq.additional}</p>}
+                {faq.link && (
+                  <p>
+                    <Link
+                      href={faq.link.href}
+                      className="text-primary hover:text-secondary-dark font-semibold underline underline-offset-4"
+                    >
+                      {faq.link.label}
+                    </Link>
+                  </p>
+                )}
               </div>
             </details>
           ))}

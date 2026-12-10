@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import {
+  Gift,
   Package,
   RotateCcw,
   Plus,
@@ -10,7 +11,12 @@ import {
   Check,
 } from "lucide-react";
 
-import { KIT_OPTIONS, MAX_PER_PRODUCT, formatKitPrice } from "@/data/kit";
+import {
+  KIT_OFFERS_ENABLED,
+  KIT_OPTIONS,
+  MAX_PER_PRODUCT,
+  formatKitPrice,
+} from "@/data/kit";
 
 export default function KitSummary({
   selectedKit,
@@ -25,6 +31,7 @@ export default function KitSummary({
   onReset,
   onAddToCart,
   cartMessage,
+  bogoLive = false,
   compact = false,
   hideCheckout = false,
 }) {
@@ -81,7 +88,7 @@ export default function KitSummary({
           }`}
         >
           <p className="text-ng-data text-muted leading-5">
-            Maximum {MAX_PER_PRODUCT} units of the same product per kit.
+            Maximum {MAX_PER_PRODUCT} items of the same product per kit.
           </p>
 
           {compact && totalQuantity > 0 && (
@@ -134,12 +141,14 @@ export default function KitSummary({
                 </div>
 
                 <span className="font-heading text-primary mt-2 block text-lg leading-none font-semibold">
-                  {kit.size} Vials
+                  {kit.size} Items
                 </span>
 
-                <span className="text-ng-data mt-2 block font-semibold text-[var(--gold-deep)]">
-                  Save {kit.discount}%
-                </span>
+                {kit.discount > 0 && (
+                  <span className="text-ng-data mt-2 block font-semibold text-[var(--gold-deep)]">
+                    Save {kit.discount}%
+                  </span>
+                )}
               </button>
             );
           })}
@@ -152,7 +161,7 @@ export default function KitSummary({
         <div className="mt-4 rounded-2xl border border-[var(--hairline)] bg-[#FAF9F6] p-3.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-ng-data text-primary font-semibold">
-              {totalQuantity} of {selectedKit.size} vials
+              {totalQuantity} of {selectedKit.size} items
             </span>
 
             <span className="text-ng-data font-semibold text-[var(--gold-deep)] tabular-nums">
@@ -178,10 +187,36 @@ export default function KitSummary({
             {isComplete
               ? "Your kit is complete."
               : `${remaining} more ${
-                  remaining === 1 ? "vial" : "vials"
+                  remaining === 1 ? "item" : "items"
                 } needed`}
           </p>
         </div>
+
+        {/* ==========================================
+            WHAT COMES FREE
+        ========================================== */}
+
+        <ul className="mt-3 space-y-1.5">
+          {[
+            // Today's offer makes the cheapest of every two items free; the
+            // launch offer adds a free match for each one.
+            bogoLive &&
+              (KIT_OFFERS_ENABLED
+                ? `+${selectedKit.size} free with BOGO`
+                : `${Math.floor(selectedKit.size / 2)} of ${selectedKit.size} items free with BOGO`),
+            KIT_OFFERS_ENABLED && "Free 10ml bac water included",
+          ]
+            .filter(Boolean)
+            .map((perk) => (
+              <li
+                key={perk}
+                className="text-ng-data flex items-center gap-2 rounded-xl bg-[#FFF8EC] px-3 py-2 font-semibold text-[#8A6418]"
+              >
+                <Gift size={15} aria-hidden="true" className="shrink-0" />
+                {perk}
+              </li>
+            ))}
+        </ul>
 
         {/* ==========================================
             SELECTED PRODUCTS
@@ -194,7 +229,7 @@ export default function KitSummary({
             </h3>
 
             <span className="bg-primary/5 text-ng-data text-primary rounded-full px-2.5 py-1 font-medium">
-              {totalQuantity} items
+              {totalQuantity} {totalQuantity === 1 ? "item" : "items"}
             </span>
           </div>
 
@@ -310,15 +345,17 @@ export default function KitSummary({
             </dd>
           </div>
 
-          <div className="flex items-center justify-between gap-3">
-            <dt className="text-muted">
-              Kit Savings ({selectedKit.discount}%)
-            </dt>
+          {selectedKit.discount > 0 && (
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted">
+                Kit Savings ({selectedKit.discount}%)
+              </dt>
 
-            <dd className="font-semibold text-[var(--gold-deep)] tabular-nums">
-              −{formatKitPrice(savings)}
-            </dd>
-          </div>
+              <dd className="font-semibold text-[var(--gold-deep)] tabular-nums">
+                −{formatKitPrice(savings)}
+              </dd>
+            </div>
+          )}
 
           {/* MOBILE TOTAL IS ALREADY IN THE SHEET FOOTER */}
 
@@ -371,8 +408,9 @@ export default function KitSummary({
         {/* DISCLAIMER */}
 
         <p className="text-ng-label text-muted mt-3 text-center leading-5">
-          Kit savings apply once your kit is complete. Shipping and taxes are
-          excluded.
+          {KIT_OFFERS_ENABLED
+            ? "Kit savings apply once your kit is complete. Shipping and taxes are excluded."
+            : "BOGO savings are applied in your cart. Shipping and taxes are excluded."}
         </p>
       </div>
     </aside>

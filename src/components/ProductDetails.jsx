@@ -28,6 +28,7 @@ import {
   BUNDLES_ENABLED,
   PACK_OPTIONS,
   getPackPrice,
+  getPackTier,
   formatMoney,
 } from "@/data/product-detail-config";
 
@@ -455,7 +456,6 @@ export default function ProductDetails({ product }) {
   const variants = product.variants || [];
 
   const [variantIndex, setVariantIndex] = useState(product.defaultVariant ?? 0);
-  const [selectedPack, setSelectedPack] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [cartMessage, setCartMessage] = useState("");
 
@@ -483,7 +483,6 @@ export default function ProductDetails({ product }) {
 
   useEffect(() => {
     setVariantIndex(product.defaultVariant ?? 0);
-    setSelectedPack(null);
     setQuantity(1);
     setCartMessage("");
   }, [product.slug, product.defaultVariant]);
@@ -498,24 +497,16 @@ export default function ProductDetails({ product }) {
 
   const variant = variants[variantIndex] || variants[0];
 
-  const pack = PACK_OPTIONS.find((item) => item.quantity === selectedPack);
-  const packSize = pack?.quantity ?? 1;
+  // The quantity alone decides the bundle tier: 5 to 9, or 10 and up.
+  const pack = getPackTier(quantity);
+  const selectedPack = pack?.quantity ?? null;
 
   const unitPrice = Number(variant?.price ?? 0);
   const hasPrice = variant?.price != null && Number.isFinite(unitPrice);
 
-  const bundleActive = Boolean(pack && quantity >= packSize);
-  const discountPercent = bundleActive ? pack.discountPercent : 0;
+  const discountPercent = pack?.discountPercent ?? 0;
 
-  const extraBottles = bundleActive ? quantity - packSize : 0;
-
-  const totalPrice = bundleActive
-    ? Math.round(
-        (getPackPrice(unitPrice, packSize, discountPercent) +
-          extraBottles * unitPrice) *
-          100,
-      ) / 100
-    : Math.round(quantity * unitPrice * 100) / 100;
+  const totalPrice = getPackPrice(unitPrice, quantity, discountPercent);
 
   const totalBottles = quantity;
 
@@ -599,10 +590,7 @@ export default function ProductDetails({ product }) {
     setQuantity(selectedPack ?? 1);
   };
 
-  const changePack = (size) => {
-    setSelectedPack(size);
-    setQuantity(size ?? 1);
-  };
+  const changePack = (size) => setQuantity(size ?? 1);
   const handleAddToCart = async () => {
     if (!variant || !canAdd) {
       setCartMessage("Selected quantity is unavailable.");
@@ -610,15 +598,7 @@ export default function ProductDetails({ product }) {
     }
 
     try {
-      if (bundleActive) {
-        await addItem(product, variant, 1, { packSize });
-
-        if (extraBottles > 0) {
-          await addItem(product, variant, extraBottles, { packSize: 1 });
-        }
-      } else {
-        await addItem(product, variant, quantity, { packSize: 1 });
-      }
+      await addItem(product, variant, quantity);
 
       setCartMessage("");
     } catch (error) {

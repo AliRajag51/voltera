@@ -1,26 +1,30 @@
-// Bundle & Save is off for launch, at the client's request. Everything is kept:
-// set this to true to bring the section back. The 5% and 10% discounts must
-// also be created in WooCommerce first, or customers are charged full price.
+// Switches the Bundle & Save section on or off everywhere. These prices are only
+// shown here: the same 10% and 15% must exist in WooCommerce, which is what
+// charges the customer. They do not yet, so the section stays hidden. Set this
+// to true once they do.
 export const BUNDLES_ENABLED = false;
 
 export const PACK_OPTIONS = [
   {
     quantity: 5,
-    label: "5–10 Vials",
-    discountPercent: 5,
+    label: "5–9 Vials",
+    discountPercent: 10,
   },
   {
     quantity: 10,
     label: "10+ Vials",
-    discountPercent: 10,
+    discountPercent: 15,
   },
 ];
 
-export const getDiscountPercent = (quantity) => {
-  if (quantity >= 10) return 10;
-  if (quantity >= 5) return 5;
-  return 0;
-};
+/** The bundle tier a quantity falls in, or null below the first one. */
+export const getPackTier = (quantity) =>
+  BUNDLES_ENABLED
+    ? PACK_OPTIONS.findLast((pack) => quantity >= pack.quantity) || null
+    : null;
+
+export const getDiscountPercent = (quantity) =>
+  getPackTier(quantity)?.discountPercent ?? 0;
 
 export const getPackPrice = (
   unitPrice,

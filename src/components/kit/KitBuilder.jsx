@@ -35,7 +35,7 @@ const isKitEligible = (product) =>
         (variant.stock == null || Number(variant.stock) > 0),
     );
 
-export default function KitBuilder() {
+export default function KitBuilder({ bogoLive = false }) {
   const { addKit } = useCart();
   const products = useProducts();
   const eligibleProducts = useMemo(
@@ -287,6 +287,7 @@ const summaryProps = {
   onReset: handleReset,
   onAddToCart: handleAddToCart,
   cartMessage,
+  bogoLive,
 };
 
 return (
@@ -325,13 +326,15 @@ return (
                     </span>
 
                     <span className="font-heading text-primary mt-1 block text-base font-semibold">
-                      {kit.size} Vials
+                      {kit.size} Items
                     </span>
                   </div>
 
-                  <span className="shrink-0 rounded-full bg-linear-to-r from-[#F5E4B7] to-[#E8C77B] px-2.5 py-1.5 text-[10px] font-bold whitespace-nowrap text-[#594018] sm:text-[11px]">
-                    Save {kit.discount}%
-                  </span>
+                  {kit.discount > 0 && (
+                    <span className="shrink-0 rounded-full bg-linear-to-r from-[#F5E4B7] to-[#E8C77B] px-2.5 py-1.5 text-[10px] font-bold whitespace-nowrap text-[#594018] sm:text-[11px]">
+                      Save {kit.discount}%
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -385,6 +388,8 @@ return (
                   key={product.id}
                   product={product}
                   quantities={quantities}
+                  discount={selectedKit.discount}
+                  bogo={bogoLive && product.form !== "supplies"}
                   onAdd={handleAdd}
                   onRemove={handleRemove}
                   remaining={remaining}

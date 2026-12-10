@@ -45,6 +45,6 @@ export const SHOP_CATEGORIES = [
     label: "Build Your Own Kit",
     icon: PackagePlus,
     href: "/build-your-own-kit",
-    description: "Customize your research kit and unlock exclusive savings.",
+    description: "Choose your own mix of research products.",
   },
 ];

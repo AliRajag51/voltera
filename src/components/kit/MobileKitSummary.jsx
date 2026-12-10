@@ -168,7 +168,7 @@ return (
                   aria-live="polite"
                   className="text-ng-data text-muted font-medium"
                 >
-                  {totalQuantity} of {selectedKit.size} selected
+                  {totalQuantity} of {selectedKit.size} items
                 </p>
 
                 <p className="font-heading text-primary mt-0.5 text-lg leading-none font-semibold tabular-nums">
@@ -260,7 +260,7 @@ return (
                 </h2>
 
                 <p className="text-ng-data text-muted">
-                  {totalQuantity} of {selectedKit.size} selected
+                  {totalQuantity} of {selectedKit.size} items
                 </p>
               </div>
             </div>

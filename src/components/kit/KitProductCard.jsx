@@ -14,6 +14,8 @@ export default function KitProductCard({
   onRemove,
   remaining,
   productLimitReached,
+  discount = 0,
+  bogo = false,
 }) {
   const variants = product.variants ?? [];
 
@@ -33,6 +35,9 @@ export default function KitProductCard({
 
   const hasPrice =
     variant?.price != null && Number.isFinite(Number(variant.price));
+
+  const price = hasPrice ? Number(variant.price) : 0;
+  const kitPrice = Math.round(price * (100 - discount)) / 100;
 
   const stockLimitReached =
     variant?.stock != null && quantity >= Number(variant.stock);
@@ -84,6 +89,12 @@ export default function KitProductCard({
                   strokeWidth={1.2}
                 />
               </div>
+            )}
+            {bogo && (
+              <span className="absolute top-2 left-2 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#D8B46A]/70 bg-[#0b1c3e] px-2.5 py-1.5 font-sans text-[10px] leading-none font-bold tracking-wide text-[#F5D694] shadow-[0_3px_10px_rgba(0,0,0,0.25)] sm:top-3 sm:left-3 sm:text-[11px]">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-[#F1CA7D]" />
+                BOGO DEAL
+              </span>
             )}
           </Link>
 
@@ -169,15 +180,27 @@ export default function KitProductCard({
 
           <div className="mt-auto pt-2 sm:pt-3">
             <div className="flex min-h-[34px] flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-[#EDF2F4] pt-2 sm:min-h-[42px] sm:pt-3">
+              {hasPrice && discount > 0 && (
+                <s className="text-ng-data text-[#91A3AB]">
+                  <span className="sr-only">Regular price </span>
+                  {formatKitPrice(price)}
+                </s>
+              )}
+
               <span className="font-sans text-[16px] font-bold text-[var(--navy)] sm:text-[19px]">
-                {hasPrice
-                  ? formatKitPrice(Number(variant.price))
-                  : "Price pending"}
+                {hasPrice ? formatKitPrice(kitPrice) : "Price pending"}
               </span>
 
+              {hasPrice && discount > 0 && (
+                <span className="text-ng-data font-bold text-[var(--gold-deep)]">
+                  −{discount}%
+                </span>
+              )}
+
               {hasPrice &&
+                discount === 0 &&
                 variant.compareAt != null &&
-                Number(variant.compareAt) > Number(variant.price) && (
+                Number(variant.compareAt) > price && (
                   <span className="text-ng-data text-[#91A3AB] line-through">
                     {formatKitPrice(Number(variant.compareAt))}
                   </span>

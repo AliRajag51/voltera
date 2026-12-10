@@ -60,7 +60,7 @@ export default function AnnouncementBar() {
           </p>
           <p className="mt-1 text-xs leading-snug text-white/80 xl:text-[13px]">
             Add any item and a matching one is automatically added to your
-            cart free. Supplies excluded.
+            cart free. Research Supplies excluded.
           </p>
         </div>
 

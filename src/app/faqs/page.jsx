@@ -48,9 +48,9 @@ const groups = [
     icon: Package,
     items: [
       {
-        question: "How do multi-bottle discounts work?",
+        question: "How does the Buy 1, Get 1 offer work?",
         answer:
-          "On eligible product pages, select a 2-, 5-, or 10-bottle pack. The applicable discount is shown before you add the pack to your cart.",
+          "While the offer is running, the lowest-priced item in every two eligible items you add is free: add two and one is free, add four and two are free. You can mix and match products. Research Supplies are excluded. The discount is applied automatically in your cart.",
       },
       {
         question: "When will I see shipping charges?",
