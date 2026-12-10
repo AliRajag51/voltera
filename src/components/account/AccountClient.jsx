@@ -157,7 +157,9 @@ function AuthForms({ section, onSuccess }) {
   const [forgot, setForgot] = useState({ email: "" });
   const [busy, setBusy] = useState(""),
     [message, setMessage] = useState(""),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    // Which form the error belongs to, so it shows inside that card.
+    [errorIn, setErrorIn] = useState("");
   const changer = (set) => (e) =>
     set((p) => ({ ...p, [e.target.name]: e.target.value }));
   const changeLogin = (e) => {
@@ -185,6 +187,7 @@ function AuthForms({ section, onSuccess }) {
         onSuccess();
       }
     } catch (e) {
+      setErrorIn(action);
       setError(e.message);
       if (action === "login" && e.twoFactor) {
         setUseCode(true);
@@ -275,6 +278,14 @@ function AuthForms({ section, onSuccess }) {
               Forgot password?
             </Link>
           </div>
+          {error && errorIn === "login" && (
+            <p
+              role="alert"
+              className="text-ng-body m-0 rounded-xl bg-red-50 px-4 py-3 font-medium text-red-700"
+            >
+              {error}
+            </p>
+          )}
         </form>
       </section>
       <section className="border-secondary/25 via-primary-soft rounded-2xl border bg-linear-to-br from-white to-white p-5 shadow-sm sm:p-9">
@@ -353,13 +364,16 @@ function AuthForms({ section, onSuccess }) {
             </span>
           </label>
           <Button busy={busy === "register"}>Open an Account</Button>
+          {error && errorIn === "register" && (
+            <p
+              role="alert"
+              className="text-ng-body m-0 rounded-xl bg-red-50 px-4 py-3 font-medium text-red-700"
+            >
+              {error}
+            </p>
+          )}
         </form>
       </section>
-      {error && (
-        <p role="alert" className="text-ng-body text-red-600 lg:col-span-2">
-          {error}
-        </p>
-      )}
     </div>
   );
 }
