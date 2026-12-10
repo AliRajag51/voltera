@@ -4,13 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Droplet } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { KIT_OFFERS_ENABLED, KIT_OPTIONS } from "@/data/kit";
+import { getKitOptions } from "@/data/kit";
 
 /*
  * Sales page: introduces Build Your Own Kit under the BOGO panel.
  *
- * The kit percentages and the free Bac Water appear by themselves once
- * KIT_OFFERS_ENABLED is on, that is, once WooCommerce really gives them.
+ * The kit percentages and the free Bac Water appear for a shopper who really
+ * gets them: `kitOffers`, from the cart.
  */
 
 const VIALS = [
@@ -23,10 +23,10 @@ const VIALS = [
 ];
 
 export default function KitBanner({ bogoOffer = null }) {
-  const { items = [] } = useCart();
+  const { items = [], kitOffers } = useCart();
   // As in the kit builder: the shopper's own cart is the last word.
   const offer = items.some((item) => item.autoFree) ? "match" : bogoOffer;
-  const saves = KIT_OFFERS_ENABLED || Boolean(offer);
+  const saves = kitOffers || Boolean(offer);
 
   // Only once WooCommerce really adds a free match for every item.
   const freeLabel = (size) => (offer === "match" ? `+${size} free` : "");
@@ -54,7 +54,7 @@ export default function KitBanner({ bogoOffer = null }) {
             you want.
           </p>
 
-          {KIT_OFFERS_ENABLED && (
+          {kitOffers && (
             <p className="m-0 mt-3 flex items-center gap-2 font-sans text-[14px] font-semibold text-[#8A6418]">
               <Droplet size={17} aria-hidden="true" className="shrink-0" />
               Free 10ml Bac Water with every kit
@@ -77,7 +77,7 @@ export default function KitBanner({ bogoOffer = null }) {
         </div>
 
         <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0">
-          {KIT_OPTIONS.map((kit) => (
+          {getKitOptions(kitOffers).map((kit) => (
             <li
               key={kit.id}
               className="flex min-w-0 flex-col items-center rounded-2xl border border-[#CADCEE] bg-white px-2 py-3 text-center shadow-sm sm:min-w-[146px] sm:px-4"

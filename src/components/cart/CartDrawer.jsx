@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, ShoppingBag, Trash2, X } from "lucide-react";
 import { formatCartMoney, useCart } from "@/context/CartContext";
+import CartKit from "./CartKit";
 import CartLineItem from "./CartLineItem";
 import CartSuggestions from "./CartSuggestions";
 import FreeShippingProgress from "./FreeShippingProgress";
@@ -14,6 +15,8 @@ export default function CartDrawer() {
     closeCart,
     clearCart,
     items,
+    kits,
+    looseItems,
     itemCount,
     subtotal,
     hydrated,
@@ -208,7 +211,19 @@ export default function CartDrawer() {
                 </div>
               ) : (
                 <div className="mt-2">
-                  {items.map((item) => (
+                  {kits.length > 0 && (
+                    <div className="mt-3 space-y-3">
+                      {kits.map((kit) => (
+                        <CartKit key={kit.id} kit={kit} onNavigate={closeCart} />
+                      ))}
+                    </div>
+                  )}
+                  {kits.length > 0 && looseItems.length > 0 && (
+                    <h3 className="font-heading text-primary mt-5 mb-0 text-[16px] font-semibold">
+                      Other items
+                    </h3>
+                  )}
+                  {looseItems.map((item) => (
                     <CartLineItem
                       key={item.key}
                       item={item}

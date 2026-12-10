@@ -8,7 +8,7 @@ import { useCart } from "@/context/CartContext";
 import KitSummary from "./KitSummary";
 
 export default function MobileKitSummary(props) {
-  const { selectedKit, totalQuantity, total, onAddToCart } = props;
+  const { selectedKit, totalQuantity, total, onAddToCart, editing, saving } = props;
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -301,12 +301,13 @@ return (
 
           <button
             type="button"
+            disabled={saving}
             onClick={isComplete ? handleAddKit : () => setIsOpen(false)}
             className="btn-hero-primary text-ng-data flex min-h-12 w-full items-center justify-center gap-2 px-5 font-semibold"
           >
             {isComplete ? (
               <>
-                Add Kit to Cart
+                {saving ? "Saving…" : editing ? "Save Kit" : "Add Kit to Cart"}
                 <ArrowUpRight size={17} />
               </>
             ) : totalQuantity === 0 ? (

@@ -2,6 +2,7 @@
 
 import { trackAddToCart } from "@/lib/tracking";
 import { useCatalog } from "@/context/CatalogContext";
+import { KIT_OFFERS_ENABLED } from "@/data/kit";
 import {
   createContext,
   useCallback,
@@ -54,6 +55,8 @@ const EMPTY = {
   total: 0,
   fees: [],
   coupons: [],
+  kitOffers: null,
+  kits: [],
 };
 
 // How long to wait for more clicks on +/- before sending one update.
@@ -76,7 +79,7 @@ function withPending(items, adds, edits) {
     );
   }
   for (const add of adds) {
-    const at = view.findIndex((item) => item.id === add.id && !item.free);
+    const at = view.findIndex((item) => item.id === add.id && !item.free && !item.kit);
     if (at >= 0) {
       view[at] = { ...view[at], quantity: view[at].quantity + add.quantity, pending: true };
     } else {
@@ -98,6 +101,7 @@ async function cartRequest(body) {
   if (!res.ok) {
     const error = new Error(data?.error || "Your cart could not be updated.");
     error.cart = data?.cart || null;
+    error.code = data?.code || "";
     error.status = res.status;
     throw error;
   }
@@ -257,9 +261,47 @@ export function CartProvider({ children }) {
     [run, signedIn],
   );
 
-  /** Add each selection of a kit. Kit pricing is whatever WooCommerce applies. */
+  // Whether this shopper gets the kit and bundle offers: WooCommerce's word.
+  const kitOffers = KIT_OFFERS_ENABLED || cart.kitOffers === true;
+  const mayHaveKits = kitOffers || (cart.kitOffers == null && signedIn);
+
+  /**
+   * Put a whole kit in the cart, or with `replace` (a kit's ID) change one that
+   * is already there. A shopper without the kit offers gets the same products
+   * as ordinary items.
+   */
   const addKit = useCallback(
-    async (selections = []) => {
+    async (selections = [], { size, replace = "" } = {}) => {
+      const locked = !signedIn && selections.find((selection) => selection.product?.membersOnly);
+      if (locked) {
+        const gate = new URLSearchParams({
+          catalog: "locked",
+          return_to: "/products/" + locked.product.slug,
+        });
+        window.location.assign("/?" + gate.toString());
+        return null;
+      }
+
+      if (mayHaveKits) {
+        try {
+          const next = await run({
+            action: "kit",
+            op: replace ? "replace" : "add",
+            kit: replace,
+            size,
+            items: selections.map(({ variant, quantity }) => ({
+              id: Number(variant?.wooId ?? variant?.id),
+              quantity,
+            })),
+          });
+          if (!replace) setIsOpen(true);
+          return next;
+        } catch (failure) {
+          if (replace || failure.code !== "kits_unavailable") throw failure;
+          setError("");
+        }
+      }
+
       let last = null;
       for (const selection of selections) {
         const product = selection.product || selection;
@@ -270,7 +312,7 @@ export function CartProvider({ children }) {
       if (last) setIsOpen(true);
       return last;
     },
-    [addItem],
+    [addItem, mayHaveKits, run, signedIn],
   );
 
   const settleEdit = useCallback((key, quantity) => {
@@ -317,17 +359,53 @@ export function CartProvider({ children }) {
   const applyCoupon = useCallback((code) => run({ action: "apply-coupon", code }), [run]);
   const removeCoupon = useCallback((code) => run({ action: "remove-coupon", code }), [run]);
 
-  // Kits no longer exist as a separate cart concept; kept for API compatibility.
-  const removeKit = useCallback(() => Promise.resolve(cart), [cart]);
+  /** Remove a kit: its items, their free matches and its Bac Water. */
+  const removeKit = useCallback(
+    async (id) => {
+      const keys = cart.items.filter((item) => item.kit === id).map((item) => item.key);
+      setEdits((current) => ({
+        ...current,
+        ...Object.fromEntries(keys.map((key) => [key, 0])),
+      }));
+      await run({ action: "kit", op: "remove", kit: id }).catch(() => {});
+      keys.forEach((key) => settleEdit(key, 0));
+    },
+    [cart.items, run, settleEdit],
+  );
 
   const value = useMemo(() => {
     const waiting = adds.length > 0 || Object.keys(edits).length > 0;
     const items = waiting ? withPending(cart.items, adds, edits) : cart.items;
+    const kits = (cart.kits || [])
+      .map((kit) => {
+        const lines = items.filter((item) => item.kit === kit.id);
+        const paid = lines.filter((item) => !item.free);
+        const total = paid.reduce((sum, item) => sum + item.lineTotal, 0);
+        const before = paid.reduce(
+          (sum, item) =>
+            sum + (item.basePrice != null ? item.basePrice * item.quantity : item.lineTotal),
+          0,
+        );
+        return {
+          ...kit,
+          lines: paid,
+          matches: lines.filter((item) => item.free && !item.kitGift),
+          gift: lines.find((item) => item.kitGift) || null,
+          total,
+          savings: Math.max(0, Math.round((before - total) * 100) / 100),
+        };
+      })
+      .filter((kit) => kit.lines.length > 0);
+    const inKit = new Set(kits.map((kit) => kit.id));
     const subtotal = Number(cart.subtotal) || 0;
     const hasThreshold = Number.isFinite(threshold) && threshold > 0;
     const remaining = hasThreshold ? Math.max(0, threshold - subtotal) : 0;
     return {
       items,
+      kits,
+      // Everything that is not part of a kit.
+      looseItems: items.filter((item) => !inKit.has(item.kit)),
+      kitOffers,
       itemCount: waiting
         ? items.reduce((sum, item) => sum + item.quantity, 0)
         : cart.itemCount,
@@ -360,7 +438,7 @@ export function CartProvider({ children }) {
       remaining,
       freeShippingProgress: hasThreshold ? Math.min(100, (subtotal / threshold) * 100) : 100,
       qualifiesForFreeShipping: hasThreshold ? remaining <= 0 : false,
-      kitSavings: 0,
+      kitSavings: kits.reduce((sum, kit) => sum + kit.savings, 0),
     };
   }, [
     cart,
@@ -371,6 +449,7 @@ export function CartProvider({ children }) {
     pending,
     error,
     threshold,
+    kitOffers,
     addItem,
     addKit,
     removeItem,

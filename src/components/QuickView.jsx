@@ -16,7 +16,6 @@ import {
 import { useCart } from "@/context/CartContext";
 import BogoBadge from "./BogoBadge";
 import {
-  BUNDLES_ENABLED,
   PACK_OPTIONS,
   getPackPrice,
   getPackTier,
@@ -24,7 +23,9 @@ import {
 } from "@/data/product-detail-config";
 
 export default function QuickView({ product, onClose }) {
-  const { addItem } = useCart();
+  const { addItem, kitOffers } = useCart();
+  // Bundle & Save: for shoppers who get it, and never on research supplies.
+  const bundles = kitOffers && product.form !== "supplies";
   const [cartError, setCartError] = useState("");
   const titleId = useId();
   const [selectedVariant, setSelectedVariant] = useState(
@@ -35,7 +36,7 @@ export default function QuickView({ product, onClose }) {
   const variant = product.variants[selectedVariant];
 
   // The quantity alone decides the bundle tier: 5 to 9, or 10 and up.
-  const pack = getPackTier(quantity);
+  const pack = getPackTier(quantity, bundles);
   const selectedPack = pack?.quantity ?? null;
 
   const hasPrice = variant?.price != null;
@@ -197,7 +198,7 @@ export default function QuickView({ product, onClose }) {
               </div>
             </div>
 
-            {BUNDLES_ENABLED && (
+            {bundles && (
             <div className="border-primary/10 mt-3 border-t pt-2">
               <div className="mb-2 flex items-center justify-between gap-3">
                 <div>

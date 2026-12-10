@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 
 import {
-  KIT_OFFERS_ENABLED,
   KIT_OPTIONS,
   MAX_PER_PRODUCT,
   formatKitPrice,
@@ -32,6 +31,10 @@ export default function KitSummary({
   onAddToCart,
   cartMessage,
   bogoOffer = null,
+  kitOptions = KIT_OPTIONS,
+  kitOffers = false,
+  editing = false,
+  saving = false,
   compact = false,
   hideCheckout = false,
 }) {
@@ -108,7 +111,7 @@ export default function KitSummary({
         ========================================== */}
 
         <div className="mt-4 grid grid-cols-2 gap-2.5">
-          {KIT_OPTIONS.map((kit) => {
+          {kitOptions.map((kit) => {
             const selected = selectedKit.id === kit.id;
 
             return (
@@ -204,7 +207,7 @@ export default function KitSummary({
               (bogoOffer === "match"
                 ? `+${selectedKit.size} free with BOGO`
                 : `${Math.floor(selectedKit.size / 2)} of ${selectedKit.size} items free with BOGO`),
-            KIT_OFFERS_ENABLED && "Free 10ml bac water included",
+            kitOffers && "Free 10ml bac water included",
           ]
             .filter(Boolean)
             .map((perk) => (
@@ -379,13 +382,13 @@ export default function KitSummary({
         {!hideCheckout && (
           <button
             type="button"
-            disabled={!isComplete}
+            disabled={!isComplete || saving}
             onClick={onAddToCart}
             className="btn-hero-primary text-ng-data mt-4 flex min-h-11 w-full items-center justify-center gap-2 px-4 font-semibold disabled:pointer-events-none disabled:opacity-45"
           >
             {isComplete ? (
               <>
-                Add Kit to Cart
+                {saving ? "Saving…" : editing ? "Save Kit" : "Add Kit to Cart"}
                 <ArrowUpRight size={16} />
               </>
             ) : (
@@ -408,7 +411,7 @@ export default function KitSummary({
         {/* DISCLAIMER */}
 
         <p className="text-ng-label text-muted mt-3 text-center leading-5">
-          {KIT_OFFERS_ENABLED
+          {kitOffers
             ? "Kit savings apply once your kit is complete. Shipping and taxes are excluded."
             : "BOGO savings are applied in your cart. Shipping and taxes are excluded."}
         </p>

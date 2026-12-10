@@ -20,6 +20,7 @@ import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
  *                  { action: "update", key, quantity }
  *                  { action: "remove", key }
  *                  { action: "apply-coupon" | "remove-coupon", code }
+ *                  { action: "kit", op: "add" | "replace" | "remove", kit, size, items }
  *                  { action: "clear" }
  *
  * Writes are sent once and never replayed: a lost answer does not prove
@@ -133,6 +134,57 @@ export async function POST(request) {
         token,
       });
       return reply(normalizeCart(result.data), result.token, auth);
+    }
+
+    if (action === "kit") {
+      const op = String(payload.op || "");
+      if (!["add", "replace", "remove"].includes(op)) {
+        return NextResponse.json({ error: "Unknown kit action." }, { status: 400 });
+      }
+      if (!token) {
+        if (op !== "add") return refusal("Your cart has expired.", 409, null, auth, { ...EMPTY_CART });
+        const started = await storeApi("/cart", { retry: false });
+        token = started.token;
+      }
+      const data = { action: op, kit: String(payload.kit || "").slice(0, 40) };
+      if (op !== "remove") {
+        data.size = Math.floor(Number(payload.size) || 0);
+        data.items = (Array.isArray(payload.items) ? payload.items : [])
+          .slice(0, 20)
+          .map((item) => ({
+            id: Math.floor(Number(item?.id) || 0),
+            quantity: Math.floor(Number(item?.quantity) || 0),
+          }));
+      }
+      try {
+        const result = await storeApi("/cart/extensions", {
+          method: "POST",
+          body: { namespace: "voltera-kit", data },
+          token,
+        });
+        return reply(normalizeCart(result.data), result.token, auth);
+      } catch (error) {
+        // No kit offers for this shopper (or no plugin): the kit is added as
+        // ordinary items instead. Never to be mistaken for an expired cart.
+        const unavailable =
+          (error.code === "voltera_kit_refused" && error.status === 403) ||
+          error.code === "woocommerce_rest_cart_extensions_error";
+        if (!unavailable) {
+          if (error.code !== "voltera_kit_refused") throw error;
+          return refusal(
+            customerMessage(error, "That kit could not be saved."),
+            400,
+            error.token || token,
+            auth,
+          );
+        }
+        const response = NextResponse.json(
+          { error: "Kits are not available yet.", code: "kits_unavailable" },
+          { status: 400, headers: noStore },
+        );
+        setCartToken(response, error.token || token, auth);
+        return response;
+      }
     }
 
     if (action === "update" || action === "remove") {

@@ -25,7 +25,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import {
-  BUNDLES_ENABLED,
   PACK_OPTIONS,
   getPackPrice,
   getPackTier,
@@ -484,7 +483,9 @@ export default function ProductDetails({ product }) {
     return () => observer.disconnect();
   }, []);
 
-  const { addItem } = useCart();
+  const { addItem, kitOffers } = useCart();
+  // Bundle & Save: for shoppers who get it, and never on research supplies.
+  const bundles = kitOffers && product.form !== "supplies";
 
   useEffect(() => {
     setVariantIndex(product.defaultVariant ?? 0);
@@ -503,7 +504,7 @@ export default function ProductDetails({ product }) {
   const variant = variants[variantIndex] || variants[0];
 
   // The quantity alone decides the bundle tier: 5 to 9, or 10 and up.
-  const pack = getPackTier(quantity);
+  const pack = getPackTier(quantity, bundles);
   const selectedPack = pack?.quantity ?? null;
 
   const unitPrice = Number(variant?.price ?? 0);
@@ -683,7 +684,7 @@ export default function ProductDetails({ product }) {
                 />
               </div>
 
-              {BUNDLES_ENABLED && (
+              {bundles && (
                 <div className="pack-panel relative isolate mt-7 overflow-hidden rounded-[20px] border border-[var(--hairline)] px-3.5 pt-5 pb-5 sm:px-6 sm:pt-6 sm:pb-6">
                   <Packs
                     product={product}

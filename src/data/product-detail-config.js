@@ -1,9 +1,6 @@
-// Switches the Bundle & Save section on or off everywhere. These prices are only
-// shown here: the same 10% and 15% must exist in WooCommerce, which is what
-// charges the customer. They do not yet, so the section stays hidden. Set this
-// to true once they do.
-export const BUNDLES_ENABLED = false;
-
+// Bundle & Save. WooCommerce charges these prices (the "Voltera Kit & Bundle
+// Offers" plugin); the section shows only for a shopper who gets them, which is
+// `kitOffers` from the cart. The quantities and percentages match the plugin's.
 export const PACK_OPTIONS = [
   {
     quantity: 5,
@@ -18,19 +15,15 @@ export const PACK_OPTIONS = [
 ];
 
 /** The bundle tier a quantity falls in, or null below the first one. */
-export const getPackTier = (quantity) =>
-  BUNDLES_ENABLED
-    ? PACK_OPTIONS.findLast((pack) => quantity >= pack.quantity) || null
-    : null;
-
-export const getDiscountPercent = (quantity) =>
-  getPackTier(quantity)?.discountPercent ?? 0;
+export const getPackTier = (quantity, active) =>
+  active ? PACK_OPTIONS.findLast((pack) => quantity >= pack.quantity) || null : null;
 
 export const getPackPrice = (
   unitPrice,
   quantity,
-  discountPercent = getDiscountPercent(quantity),
-) => Math.round(unitPrice * quantity * (1 - discountPercent / 100) * 100) / 100;
+  discountPercent = 0,
+  // Rounded per item, as WooCommerce does.
+) => Math.round(Math.round(unitPrice * (1 - discountPercent / 100) * 100) * quantity) / 100;
 
 export const formatMoney = (value) =>
   new Intl.NumberFormat("en-US", {

@@ -51,6 +51,9 @@ export const EMPTY_CART = Object.freeze({
   coupons: [],
   needsShipping: true,
   currency: "USD",
+  // null: WooCommerce has not been asked yet.
+  kitOffers: null,
+  kits: [],
 });
 
 export function normalizeCart(cart) {
@@ -78,6 +81,8 @@ export function normalizeCart(cart) {
     const label = variantLabel(item);
 
     const free = lineTotal === 0 && wasTotal != null;
+    // From the "Voltera Kit & Bundle Offers" plugin: which kit a line belongs to.
+    const kitData = item.extensions?.["voltera-kit"] || {};
 
     return {
       key: item.key,
@@ -95,6 +100,10 @@ export function normalizeCart(cart) {
       wasTotal,
       free,
       gift: free && slug === GIFT_SLUG,
+      kit: typeof kitData.kit === "string" && kitData.kit ? kitData.kit : null,
+      kitGift: kitData.gift === true,
+      // The shop price before a kit or bundle discount.
+      basePrice: kitData.percent > 0 && Number(kitData.base) > 0 ? Number(kitData.base) : null,
       maxStock: Number.isFinite(maximum) && maximum > 0 ? maximum : null,
       editable: item.quantity_limits?.editable !== false,
     };
@@ -132,6 +141,12 @@ export function normalizeCart(cart) {
       discount: toMajor(coupon.totals?.total_discount, minor) ?? 0,
     })),
     needsShipping: cart.needs_shipping !== false,
+    kitOffers: cart.extensions?.["voltera-kit"]?.active === true,
+    kits: (cart.extensions?.["voltera-kit"]?.kits || []).map((kit) => ({
+      id: String(kit.id),
+      size: Number(kit.size),
+      percent: Number(kit.percent),
+    })),
     currency: totals.currency_code || "USD",
   };
 }

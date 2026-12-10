@@ -8,8 +8,10 @@ export const metadata = {
     "Create a customized research kit by selecting compounds from the Voltera Sciences research catalog.",
 };
 
-export default async function BuildYourOwnKitPage() {
-  const bogoOffer = await getBogoOffer();
+export default async function BuildYourOwnKitPage({ searchParams }) {
+  const [params, bogoOffer] = await Promise.all([searchParams, getBogoOffer()]);
+  // "Edit kit" in the cart opens the builder on that kit.
+  const editKit = typeof params?.edit === "string" ? params.edit : "";
 
   return (
     <main className="min-h-screen">
@@ -20,7 +22,7 @@ export default async function BuildYourOwnKitPage() {
         description="Create your own research collection. Select your preferred compounds and add them to your cart together."
       />
 
-      <KitBuilder bogoOffer={bogoOffer} />
+      <KitBuilder key={editKit} bogoOffer={bogoOffer} editKit={editKit} />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 
 import { useProducts } from "@/context/CatalogContext";
@@ -9,6 +10,7 @@ import {
   KIT_OPTIONS,
   MAX_PER_PRODUCT,
   EXCLUDED_KIT_PRODUCTS,
+  getKitOptions,
 } from "@/data/kit";
 
 import KitProductCard from "./KitProductCard";
@@ -35,8 +37,15 @@ const isKitEligible = (product) =>
         (variant.stock == null || Number(variant.stock) > 0),
     );
 
-export default function KitBuilder({ bogoOffer = null }) {
-  const { addKit, items: cartItems = [] } = useCart();
+export default function KitBuilder({ bogoOffer = null, editKit = "" }) {
+  const router = useRouter();
+  const {
+    addKit,
+    items: cartItems = [],
+    kits = [],
+    kitOffers,
+    hydrated: cartReady,
+  } = useCart();
   // This shopper's own cart is the last word: WooCommerce adds a free match
   // only for someone who gets the "buy 1, get the same 1 free" offer.
   const offer = cartItems.some((item) => item.autoFree) ? "match" : bogoOffer;
@@ -46,7 +55,14 @@ export default function KitBuilder({ bogoOffer = null }) {
     [products],
   );
   const [search, setSearch] = useState("");
-  const [selectedKit, setSelectedKit] = useState(KIT_OPTIONS[0]);
+  const kitOptions = useMemo(() => getKitOptions(kitOffers), [kitOffers]);
+  const [kitId, setKitId] = useState(KIT_OPTIONS[0].id);
+  const selectedKit = kitOptions.find((kit) => kit.id === kitId) || kitOptions[0];
+
+  // The kit in the cart being edited, if any.
+  const editing = editKit ? kits.find((kit) => kit.id === editKit) || null : null;
+  const loadedKit = useRef(false);
+  const [saving, setSaving] = useState(false);
 
   const [quantities, setQuantities] = useState({});
   const [cartMessage, setCartMessage] = useState("");
@@ -57,13 +73,14 @@ export default function KitBuilder({ bogoOffer = null }) {
   // ==========================================
 
   useEffect(() => {
+    if (editKit) return; // The cart's kit is loaded instead.
     try {
       const saved = JSON.parse(localStorage.getItem(KIT_STORAGE_KEY) || "null");
 
       if (saved) {
         const kit = KIT_OPTIONS.find((option) => option.id === saved.kitId);
 
-        setSelectedKit(kit || KIT_OPTIONS[0]);
+        setKitId((kit || KIT_OPTIONS[0]).id);
 
         if (saved.quantities && typeof saved.quantities === "object") {
           setQuantities(saved.quantities);
@@ -74,7 +91,31 @@ export default function KitBuilder({ bogoOffer = null }) {
     } finally {
       setHydrated(true);
     }
-  }, []);
+  }, [editKit]);
+
+  // ==========================================
+  // EDIT A KIT FROM THE CART
+  // ==========================================
+
+  useEffect(() => {
+    if (!editing || loadedKit.current) return;
+    loadedKit.current = true;
+
+    const picks = {};
+    for (const line of editing.lines) {
+      for (const product of products) {
+        const variant = product.variants?.find(
+          (option) => Number(option.wooId ?? option.id) === line.id,
+        );
+        if (!variant) continue;
+        const key = `${product.slug}:${variant.id}`;
+        picks[key] = { key, product, variant, quantity: line.quantity };
+        break;
+      }
+    }
+    setKitId((KIT_OPTIONS.find((kit) => kit.size === editing.size) || KIT_OPTIONS[0]).id);
+    setQuantities(picks);
+  }, [editing, products]);
 
   // ==========================================
   // SAVE KIT SELECTIONS
@@ -143,8 +184,14 @@ export default function KitBuilder({ bogoOffer = null }) {
 
   const isComplete = totalQuantity === selectedKit.size;
 
+  // Rounded per item, as WooCommerce does, so this is the price in the cart.
   const savingsCents = isComplete
-    ? Math.round((subtotalCents * selectedKit.discount) / 100)
+    ? selectedItems.reduce((sum, item) => {
+        const price = Math.round(Number(item.variant.price) * 100);
+        return (
+          sum + (price - Math.round((price * (100 - selectedKit.discount)) / 100)) * item.quantity
+        );
+      }, 0)
     : 0;
 
   const subtotal = subtotalCents / 100;
@@ -236,7 +283,7 @@ export default function KitBuilder({ bogoOffer = null }) {
   const handleKitChange = (kit) => {
     if (totalQuantity > kit.size) return;
 
-    setSelectedKit(kit);
+    setKitId(kit.id);
     setCartMessage("");
   };
 
@@ -255,17 +302,27 @@ export default function KitBuilder({ bogoOffer = null }) {
   // ==========================================
 
   const handleAddToCart = async () => {
-    if (!isComplete) return;
+    if (!isComplete || saving) return;
 
     try {
       setCartMessage("");
+      setSaving(true);
 
-      await addKit(selectedItems, selectedKit.id);
+      await addKit(selectedItems, {
+        size: selectedKit.size,
+        replace: editing?.id || "",
+      });
 
+      if (editing) {
+        router.push("/cart");
+        return;
+      }
       setQuantities({});
       setSearch("");
     } catch (error) {
       setCartMessage(error.message || "Unable to add your kit to the cart.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -289,8 +346,16 @@ const summaryProps = {
   onRemove: handleRemove,
   onReset: handleReset,
   onAddToCart: handleAddToCart,
-  cartMessage,
+  cartMessage:
+    cartMessage ||
+    (editKit && cartReady && !editing && !saving
+      ? "That kit is no longer in your cart, so this will be a new one."
+      : ""),
   bogoOffer: offer,
+  kitOptions,
+  kitOffers,
+  editing: Boolean(editing),
+  saving,
 };
 
 return (
@@ -307,7 +372,7 @@ return (
           ========================================== */}
 
           <div className="mb-5 grid grid-cols-2 gap-2.5 lg:hidden">
-            {KIT_OPTIONS.map((kit) => {
+            {kitOptions.map((kit) => {
               const selected = selectedKit.id === kit.id;
 
               return (

@@ -15,6 +15,7 @@ import {
 
 import { formatCartMoney, useCart } from "@/context/CartContext";
 import { useProducts } from "@/context/CatalogContext";
+import CartKit from "@/components/cart/CartKit";
 
 /* ---------------------------------------------------------------------------
    The cart, laid out as a manifest: a plate listing every line on the left and
@@ -451,6 +452,8 @@ function AlsoAvailable() {
 export default function CartPageClient() {
   const {
     items,
+    kits,
+    looseItems,
     itemCount,
     subtotal,
     discount,
@@ -519,8 +522,22 @@ export default function CartPageClient() {
 
                 <DatumRule className="mb-5" />
 
+                {kits.length > 0 && (
+                  <div className="space-y-4">
+                    {kits.map((kit) => (
+                      <CartKit key={kit.id} kit={kit} />
+                    ))}
+                  </div>
+                )}
+
+                {kits.length > 0 && looseItems.length > 0 && (
+                  <h3 className="font-heading text-primary mt-7 mb-4 text-[18px] font-semibold tracking-[-0.02em]">
+                    Other items
+                  </h3>
+                )}
+
                 <ul className="m-0 list-none p-0">
-                  {items.map((item) => (
+                  {looseItems.map((item) => (
                     <ManifestLine item={item} key={item.key} />
                   ))}
                 </ul>
@@ -545,7 +562,7 @@ export default function CartPageClient() {
                       <dt className="text-[13px] font-semibold text-[var(--gold-deep)]">
                         Offer saving
                         <span className="block font-sans text-[11px] font-medium text-[var(--gold-deep)]/70">
-                          Buy 1, get 1 free — already in the lines above
+                          Already in the lines above
                         </span>
                       </dt>
                       <dd className="m-0 text-[15px] font-bold tabular-nums text-[var(--gold-deep)]">
