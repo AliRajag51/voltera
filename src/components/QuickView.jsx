@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import {
+  BUNDLES_ENABLED,
   PACK_OPTIONS,
   getPackPrice,
   formatMoney,
@@ -214,6 +215,7 @@ export default function QuickView({ product, onClose }) {
               </div>
             </div>
 
+            {BUNDLES_ENABLED && (
             <div className="border-primary/10 mt-3 border-t pt-2">
               <div className="mb-2 flex items-center justify-between gap-3">
                 <div>
@@ -313,6 +315,7 @@ export default function QuickView({ product, onClose }) {
                 })}
               </div>
             </div>
+            )}
 
             <div className="border-primary/10 mt-3 border-t pt-3">
               <div className="flex w-full items-center gap-3">

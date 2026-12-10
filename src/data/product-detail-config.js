@@ -1,3 +1,8 @@
+// Bundle & Save is off for launch, at the client's request. Everything is kept:
+// set this to true to bring the section back. The 5% and 10% discounts must
+// also be created in WooCommerce first, or customers are charged full price.
+export const BUNDLES_ENABLED = false;
+
 export const PACK_OPTIONS = [
   {
     quantity: 5,

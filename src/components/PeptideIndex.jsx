@@ -18,8 +18,11 @@ const formatPrice = (value) =>
     Number(value),
   );
 
-// "VLS-3RT" -> "3RT": the short code shown big on each tile.
-const symbolFor = (name) => name.replace(/^VLS-/i, "");
+// The short code shown big on each tile: "VLS-3RT" -> "3RT". A blend's full name
+// is too long for that, so it gets a short one.
+const SYMBOLS = { "vls-3rt-elora": "3RT + Elora" };
+const symbolFor = (record) =>
+  SYMBOLS[record.slug] ?? record.name.replace(/^VLS-/i, "");
 
 export default function PeptideIndex() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -85,7 +88,7 @@ export default function PeptideIndex() {
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-6">
           {/* Record tiles */}
-          <div className="min-w-0">
+          <div className="flex min-w-0 flex-col">
             <div className="pidx-records-head">
               <span>Compound records</span>
               <span>
@@ -94,7 +97,7 @@ export default function PeptideIndex() {
               </span>
             </div>
 
-            <div role="group" aria-label="GLP best sellers" className="grid grid-cols-3 gap-2.5 sm:gap-[15px]">
+            <div role="group" aria-label="GLP best sellers" className="grid grid-cols-3 gap-2.5 sm:gap-[15px] lg:flex-1">
               {records.map((record, index) => {
                 const isActive = index === activeIndex;
                 const from = Math.min(...record.variants.map((item) => item.price));
@@ -125,12 +128,12 @@ export default function PeptideIndex() {
                         alt=""
                         width={444}
                         height={916}
-                        sizes="80px"
+                        sizes="(min-width: 1024px) 160px, 80px"
                         className="h-full w-auto object-contain"
                       />
                     </span>
 
-                    <span className="pidx-tile-symbol">{symbolFor(record.name)}</span>
+                    <span className="pidx-tile-symbol">{symbolFor(record)}</span>
                     <span className="pidx-tile-name">{record.name}</span>
                     <span className="pidx-tile-from">
                       From <strong>{formatPrice(from)}</strong>
@@ -150,7 +153,7 @@ export default function PeptideIndex() {
 
             <div className="pidx-stage" key={`${active.slug}-stage`}>
               <span aria-hidden="true" className="pidx-watermark">
-                {symbolFor(active.name)}
+                {symbolFor(active).split(" ")[0]}
               </span>
               <span aria-hidden="true" className="pidx-pedestal" />
               <Image

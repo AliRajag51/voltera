@@ -8,6 +8,7 @@ export const CUTOUTS = {
   tesamorelin: "/pngs/vials/tesamorelin.png",
   "vls-1sm": "/pngs/vials/vls-1sm.png",
   // WooCommerce slugs
+  "vls-3rt-elora": "/pngs/vials/vls-3rt-elora.png",
   "vls-2-trz": "/pngs/vials/vls-2trz.png",
   "tesamorelin-10mg": "/pngs/vials/tesamorelin.png",
 };

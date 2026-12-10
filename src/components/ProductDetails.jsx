@@ -25,6 +25,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import {
+  BUNDLES_ENABLED,
   PACK_OPTIONS,
   getPackPrice,
   formatMoney,
@@ -697,16 +698,18 @@ export default function ProductDetails({ product }) {
                 />
               </div>
 
-              <div className="pack-panel relative isolate mt-7 overflow-hidden rounded-[20px] border border-[var(--hairline)] px-3.5 pt-5 pb-5 sm:px-6 sm:pt-6 sm:pb-6">
-                <Packs
-                  product={product}
-                  strength={variant?.label}
-                  price={unitPrice}
-                  selectedPack={selectedPack}
-                  setSelectedPack={changePack}
-                  stock={variant?.inStock === false ? 0 : stock}
-                />
-              </div>
+              {BUNDLES_ENABLED && (
+                <div className="pack-panel relative isolate mt-7 overflow-hidden rounded-[20px] border border-[var(--hairline)] px-3.5 pt-5 pb-5 sm:px-6 sm:pt-6 sm:pb-6">
+                  <Packs
+                    product={product}
+                    strength={variant?.label}
+                    price={unitPrice}
+                    selectedPack={selectedPack}
+                    setSelectedPack={changePack}
+                    stock={variant?.inStock === false ? 0 : stock}
+                  />
+                </div>
+              )}
 
               <div className="mt-6">
                 <div className="flex w-full min-w-0 items-center gap-2 sm:gap-3">

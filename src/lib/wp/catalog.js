@@ -184,7 +184,10 @@ function mapProduct(product, variations) {
 
   let variants;
   if (product.type === "variable") {
+    // A strength switched off in WooCommerce ("Enabled" unticked) is private there;
+    // WordPress hides it, so it is hidden here too.
     variants = variations
+      .filter((variation) => variation.status === "publish")
       .map((variation) => mapVariation(variation, product))
       .filter((variant) => variant.price != null)
       .sort((a, b) => a.menuOrder - b.menuOrder || amountOf(a.label) - amountOf(b.label));

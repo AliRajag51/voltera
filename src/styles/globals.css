@@ -847,6 +847,7 @@
 }
 
 .pidx-tile-row {
+  margin-bottom: 8px;
   display: flex;
   width: 100%;
   justify-content: space-between;
@@ -872,8 +873,13 @@
   .pidx-tile-vial { height: 120px; margin-top: 12px; }
 }
 
+/* Tiles stretch to the inspector's height, so the vial fills the extra room. */
 @media (min-width: 1024px) {
-  .pidx-tile-vial { height: 150px; }
+  .pidx-tile-vial { height: 220px; margin-top: auto; }
+}
+
+@media (min-width: 1280px) {
+  .pidx-tile-vial { height: 310px; }
 }
 
 .pidx-tile:hover .pidx-tile-vial,
@@ -991,8 +997,13 @@
 .pidx-vial {
   position: relative;
   width: auto;
-  height: 82%;
+  /* Fixed, not a percentage: a % of an auto grid row let the vial overflow. */
+  height: 176px;
   filter: drop-shadow(0 22px 22px rgb(0 0 0 / 50%));
+}
+
+@media (min-width: 640px) {
+  .pidx-vial { height: 212px; }
 }
 
 .pidx-record { padding: 18px; }
