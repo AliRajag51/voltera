@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
  * Request-level rules, mirroring what volterasciences.com does today.
  *
  * 1. Affiliate attribution (AffiliateWP). An affiliate link lands here as
- *    ?ref=<id or slug>. Remember it in a first-party cookie for the same 30
+ *    ?ref=<id or slug> or /ref/<id or slug>. Remember it in a first-party cookie for the same 30
  *    days AffiliateWP uses; the checkout handoff carries it to WordPress.
  *    First referrer wins, as in AffiliateWP ("credit last" is off).
  *
@@ -20,6 +20,10 @@ const THIRTY_DAYS = 60 * 60 * 24 * 30;
 
 const PROTECTED = [/^\/shop(\/|$)/, /^\/products\//, /^\/cart(\/|$)/, /^\/checkout(\/|$)/, /^\/coa(\/|$)/];
 
+// AffiliateWP "pretty" links: /ref/<affiliate>, or <any page>/ref/<affiliate>,
+// optionally followed by /<campaign>.
+const REF_PATH = /^(.*?)\/ref\/([^/]+)(?:\/[^/]+)?\/?$/;
+
 function isProtected(pathname) {
   return PROTECTED.some((pattern) => pattern.test(pathname));
 }
@@ -27,6 +31,15 @@ function isProtected(pathname) {
 export function middleware(request) {
   const { pathname, search, searchParams } = request.nextUrl;
   const signedIn = Boolean(request.cookies.get("wp_auth")?.value);
+
+  // Turn a pretty link into the ?ref= form, which the rules below handle.
+  const pretty = pathname.match(REF_PATH);
+  if (pretty) {
+    const target = new URL((pretty[1] || "/").replace(/^\/{2,}/, "/"), request.url);
+    target.search = search;
+    target.searchParams.set("ref", pretty[2]);
+    return NextResponse.redirect(target, 302);
+  }
 
   let response;
 

@@ -10,6 +10,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 // import NewsletterPopup from "@/components/NewsletterPopup";
 import ResearcherGate from "@/components/ResearcherGate";
+import WelcomePopup from "@/components/WelcomePopup";
 
 import "@/styles/globals.css";
 
@@ -149,6 +150,7 @@ export default async function RootLayout({ children }) {
         <CartShell>
           <ResearcherGate />
           {!signedIn && <MembersCatalogPopup />}
+          {signedIn && <WelcomePopup />}
           {/* <NewsletterPopup /> */}
           <FloatingCart />
 

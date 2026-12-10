@@ -19,6 +19,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useProducts } from "@/context/CatalogContext";
+import { queueWelcome } from "@/lib/welcome";
 
 const nav = [
   { slug: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -163,7 +164,10 @@ function AuthForms({ section, onSuccess }) {
     try {
       const result = await api(action, data);
       if (action === "forgot") setMessage(result.message);
-      else onSuccess();
+      else {
+        if (action === "register") queueWelcome();
+        onSuccess();
+      }
     } catch (e) {
       setError(e.message);
     } finally {

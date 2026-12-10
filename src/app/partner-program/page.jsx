@@ -207,8 +207,6 @@ function PartnerHero() {
           <div className="mt-4 flex flex-wrap items-center gap-2.5">
             <a
               href={links.register}
-              target="_blank"
-              rel="noopener noreferrer"
               className="hero-btn hero-btn-navy inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-bold sm:h-12 sm:px-7"
             >
               Register
@@ -217,8 +215,6 @@ function PartnerHero() {
 
             <a
               href={links.login}
-              target="_blank"
-              rel="noopener noreferrer"
               className="hero-btn hero-btn-outline inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-bold sm:h-12 sm:px-7"
             >
               Login
@@ -227,8 +223,6 @@ function PartnerHero() {
 
             <a
               href={links.dashboard}
-              target="_blank"
-              rel="noopener noreferrer"
               className="group text-primary inline-flex h-11 items-center gap-2 rounded px-2 text-[15px] font-semibold sm:h-12 transition-colors hover:text-[var(--navy-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--navy)]"
             >
               Affiliate Dashboard
@@ -562,8 +556,6 @@ function GettingStarted() {
                 {href && (
                   <a
                     href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="hero-btn hero-btn-navy mt-3 inline-flex h-10 w-fit items-center gap-1.5 rounded-full px-4 text-[14px] font-bold"
                   >
                     {action}
@@ -595,6 +587,40 @@ function GettingStarted() {
   );
 }
 
+function ApplySection() {
+  return (
+    <section className="bg-white py-10 md:py-14">
+      <div className="page-shell">
+        <div className="pidx relative isolate overflow-hidden rounded-[20px] px-5 py-9 text-center text-white sm:px-8 md:py-12">
+          <p className="text-ng-label font-bold tracking-[0.16em] text-[#a9d3ef] uppercase">
+            Ready to Begin?
+          </p>
+          <h2 className="font-heading mt-2 text-[clamp(24px,2.6vw,36px)] leading-[1.12] font-semibold tracking-[-0.025em]">
+            Become a Voltera Sciences affiliate.
+          </h2>
+          <p className="text-ng-body mx-auto mt-2.5 max-w-[52ch] text-white/80">
+            Apply today to join a selective network of research-focused partners.
+          </p>
+          <a
+            href={links.register}
+            className="pack-chip mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-[15px] font-bold"
+          >
+            Start Your Application
+            <ArrowUpRight size={18} />
+          </a>
+        </div>
+
+        <p className="text-ng-data text-muted mx-auto mt-5 max-w-[80ch] text-center">
+          <strong className="text-primary font-semibold">Disclaimer:</strong>{" "}
+          Affiliate program features, commission rates, bonuses, payout options,
+          and other benefits are subject to change at Voltera Sciences’
+          discretion.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export default function PartnerProgramPage() {
   return (
     <main className="bg-background min-h-screen">
@@ -603,6 +629,7 @@ export default function PartnerProgramPage() {
       <PromotionSection />
       <PayoutSection />
       <GettingStarted />
+      <ApplySection />
     </main>
   );
 }
