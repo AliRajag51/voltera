@@ -1,21 +1,48 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CircleCheck } from "lucide-react";
 import { getCutout } from "@/data/cutouts";
 
 export default function CTASection() {
-  const handleSubmit = (event) => {
-    event.preventDefault();
+  const [status, setStatus] = useState("idle"); // idle | sending | done
+  const [error, setError] = useState("");
 
-    // The newsletter popup collects consent and sends the request.
-    window.dispatchEvent(
-      new CustomEvent("newsletter:open", {
-        detail: { email: new FormData(event.currentTarget).get("email") },
-      }),
-    );
-  };
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (status === "sending") return;
+    const form = new FormData(event.currentTarget);
+    setStatus("sending");
+    setError("");
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.get("email"),
+          company_website: form.get("company_website"),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok !== true) {
+        throw new Error(
+          res.status === 429
+            ? "Too many attempts. Please wait a few minutes and try again."
+            : data.error,
+        );
+      }
+      setStatus("done");
+    } catch (failure) {
+      setError(
+        failure instanceof TypeError || !failure.message
+          ? "We couldn't sign you up just now. Please try again."
+          : failure.message,
+      );
+      setStatus("idle");
+    }
+  }
 
   return (
     <section
@@ -72,15 +99,33 @@ export default function CTASection() {
             Lab notices from Voltera Sciences
           </h3>
           <p className="text-primary-dark/80 mt-1.5 text-[15px] leading-relaxed">
-            New compounds, batch certificates and restock notices for your lab.
-            Unsubscribe anytime.
+            New compounds, batch certificates, restock notices and offers by
+            email. Unsubscribe anytime.
           </p>
         </div>
 
+        {status === "done" ? (
+          <p
+            role="status"
+            className="text-primary m-0 flex items-center justify-center gap-2.5 rounded-full bg-white px-5 py-4 text-[15px] font-semibold"
+          >
+            <CircleCheck size={20} aria-hidden="true" className="shrink-0" />
+            You&apos;re subscribed. Thank you!
+          </p>
+        ) : (
+        <div>
         <form
           onSubmit={handleSubmit}
-          className="cta-form flex items-center gap-2 rounded-full bg-white p-1.5"
+          className="cta-form relative flex items-center gap-2 rounded-full bg-white p-1.5"
         >
+          <input
+            type="text"
+            name="company_website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="pointer-events-none absolute size-px opacity-0"
+          />
           <label htmlFor="cta-email" className="sr-only">
             Email address
           </label>
@@ -96,11 +141,19 @@ export default function CTASection() {
           />
           <button
             type="submit"
-            className="bg-primary hover:bg-primary-light h-11 shrink-0 rounded-full px-4 text-sm font-bold text-white sm:px-7"
+            disabled={status === "sending"}
+            className="bg-primary hover:bg-primary-light h-11 shrink-0 rounded-full px-4 text-sm font-bold text-white disabled:opacity-60 sm:px-7"
           >
-            Subscribe
+            {status === "sending" ? "Sending…" : "Subscribe"}
           </button>
         </form>
+        {error && (
+          <p role="alert" className="m-0 mt-2 px-4 text-sm font-medium text-red-700">
+            {error}
+          </p>
+        )}
+        </div>
+        )}
       </div>
     </section>
   );
