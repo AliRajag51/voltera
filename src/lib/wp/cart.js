@@ -34,6 +34,11 @@ function variantLabel(item) {
   return values.join(" / ");
 }
 
+// The automatic gift at $150 / $250. WordPress adds it, keeps it at exactly one
+// and puts it back if removed. Bac Water is excluded from the BOGO, so a free
+// one in the cart can only be that gift.
+const GIFT_SLUG = "bw";
+
 export const EMPTY_CART = Object.freeze({
   items: [],
   itemCount: 0,
@@ -72,6 +77,8 @@ export function normalizeCart(cart) {
     const slug = slugFromPermalink(item.permalink);
     const label = variantLabel(item);
 
+    const free = lineTotal === 0 && wasTotal != null;
+
     return {
       key: item.key,
       id: item.id,
@@ -86,7 +93,8 @@ export function normalizeCart(cart) {
       lineSubtotal,
       lineTotal,
       wasTotal,
-      free: lineTotal === 0 && wasTotal != null,
+      free,
+      gift: free && slug === GIFT_SLUG,
       maxStock: Number.isFinite(maximum) && maximum > 0 ? maximum : null,
       editable: item.quantity_limits?.editable !== false,
     };

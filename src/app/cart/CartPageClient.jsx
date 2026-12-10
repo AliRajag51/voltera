@@ -278,6 +278,13 @@ function ManifestLine({ item }) {
           )}
         </div>
 
+        {item.gift ? (
+          <div>
+            <span className="text-ng-data inline-flex h-9 items-center rounded-full bg-[#FFF3D6] px-3.5 font-semibold text-[#8A6418]">
+              1 gift
+            </span>
+          </div>
+        ) : (
         <div className="flex items-center gap-2.5">
           <div className="border-primary/15 inline-flex shrink-0 items-center gap-0.5 rounded-full border bg-white p-0.5">
             <button
@@ -323,6 +330,7 @@ function ManifestLine({ item }) {
             Remove
           </button>
         </div>
+        )}
       </div>
     </li>
   );

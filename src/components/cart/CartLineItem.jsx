@@ -56,6 +56,13 @@ export default function CartLineItem({ item, onNavigate }) {
             )}
           </span>
         </div>
+        {item.gift ? (
+          <div className="mt-3">
+            <span className="text-ng-data inline-flex h-9 items-center rounded-full bg-[#FFF3D6] px-3.5 font-semibold text-[#8A6418]">
+              1 gift
+            </span>
+          </div>
+        ) : (
         <div className="mt-3 flex items-center justify-between gap-2">
           <div className="flex h-9 items-center overflow-hidden rounded-full border border-[#dce7f1] bg-white">
             <button
@@ -90,6 +97,7 @@ export default function CartLineItem({ item, onNavigate }) {
             <Trash2 size={13} /> Remove
           </button>
         </div>
+        )}
       </div>
     </article>
   );
