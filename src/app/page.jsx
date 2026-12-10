@@ -125,17 +125,17 @@ export default function HomePage() {
       >
         <div className="collection-band relative isolate mx-auto grid aspect-[941/1672] max-w-7xl content-start items-start gap-6 overflow-hidden rounded-[20px] px-5 pt-10 text-center sm:aspect-auto sm:min-h-[900px] sm:px-10 md:aspect-auto md:min-h-[38vw] md:grid-cols-2 md:content-center md:items-center md:py-8 md:text-left lg:px-16 xl:min-h-[512px]">
           <Image
-            src="/assets-v/precision-blue-mobile.png"
+            src="/assets-v/precision-blue-sprays-mobile.png"
             fill
             sizes="100vw"
-            alt="Floating PT-141 spray, VLS-3RT 10 MG vial and MT 2 spray"
+            alt="Floating PT-141 spray, VLS-3RT 10 MG vial and MT-2 spray"
             className="object-cover object-bottom md:hidden"
           />
           <Image
-            src="/assets-v/precision-blue-3rt.png"
+            src="/assets-v/precision-blue-sprays-desktop.png"
             fill
             sizes="(min-width: 1280px) 1280px, 100vw"
-            alt="Floating PT-141 spray, VLS-3RT 10 MG vial and MT 2 spray"
+            alt="Floating PT-141 spray, VLS-3RT 10 MG vial and MT-2 spray"
             className="hidden object-fill md:block"
           />
           <div className="relative mx-auto w-full max-w-[490px] md:mx-0">
