@@ -314,10 +314,13 @@ export async function getCatalog() {
     .sort((a, b) => a.menuOrder - b.menuOrder || a.name.localeCompare(b.name));
 }
 
-/** The catalogue a visitor may see: members-only products need a session. */
-export async function getVisibleCatalog(signedIn) {
-  const catalog = await getCatalog();
-  return signedIn ? catalog : catalog.filter((product) => !product.membersOnly);
+/**
+ * The catalogue as listed. As on WordPress, every visitor sees every product;
+ * a signed-out visitor who opens a product (or adds a members-only one) is
+ * sent to the "Unlock Our Complete Catalog" popup instead.
+ */
+export async function getVisibleCatalog() {
+  return getCatalog();
 }
 
 export async function getCatalogProduct(slug) {

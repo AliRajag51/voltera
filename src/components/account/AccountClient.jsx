@@ -137,30 +137,37 @@ function Empty({ icon: Icon, title, description, href, action }) {
   );
 }
 function AuthForms({ section, onSuccess }) {
-  const [form, setForm] = useState({
+  // Each form keeps its own values: typing in one never fills the other.
+  const [login, setLogin] = useState({ email: "", password: "" });
+  const [register, setRegister] = useState({
     first_name: "",
     last_name: "",
     email: "",
     password: "",
   });
-  const [busy, setBusy] = useState(false),
+  const [forgot, setForgot] = useState({ email: "" });
+  const [busy, setBusy] = useState(""),
     [message, setMessage] = useState(""),
     [error, setError] = useState("");
-  const change = (e) =>
-    setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
+  const changer = (set) => (e) =>
+    set((p) => ({ ...p, [e.target.name]: e.target.value }));
+  const changeLogin = changer(setLogin),
+    changeRegister = changer(setRegister),
+    changeForgot = changer(setForgot);
   async function submit(e, action) {
     e.preventDefault();
-    setBusy(true);
+    setBusy(action);
     setMessage("");
     setError("");
+    const data = action === "login" ? login : action === "register" ? register : forgot;
     try {
-      const result = await api(action, form);
+      const result = await api(action, data);
       if (action === "forgot") setMessage(result.message);
       else onSuccess();
     } catch (e) {
       setError(e.message);
     } finally {
-      setBusy(false);
+      setBusy("");
     }
   }
   if (section === "lost-password")
@@ -175,11 +182,11 @@ function AuthForms({ section, onSuccess }) {
               label="Email address"
               name="email"
               type="email"
-              value={form.email}
-              onChange={change}
+              value={forgot.email}
+              onChange={changeForgot}
               autoComplete="email"
             />
-            <Button busy={busy}>Send reset link</Button>
+            <Button busy={busy === "forgot"}>Send reset link</Button>
           </form>
           <Link
             href="/account"
@@ -214,20 +221,20 @@ function AuthForms({ section, onSuccess }) {
             label="Email"
             name="email"
             type="email"
-            value={form.email}
-            onChange={change}
+            value={login.email}
+            onChange={changeLogin}
             autoComplete="email"
           />
           <Field
             label="Password"
             name="password"
             type="password"
-            value={form.password}
-            onChange={change}
+            value={login.password}
+            onChange={changeLogin}
             autoComplete="current-password"
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Button busy={busy}>Sign in</Button>
+            <Button busy={busy === "login"}>Sign in</Button>
             <Link
               href="/account/lost-password"
               className="text-primary hover:text-secondary-dark text-ng-data font-semibold"
@@ -252,15 +259,15 @@ function AuthForms({ section, onSuccess }) {
             <Field
               label="First name"
               name="first_name"
-              value={form.first_name}
-              onChange={change}
+              value={register.first_name}
+              onChange={changeRegister}
               autoComplete="given-name"
             />
             <Field
               label="Last name"
               name="last_name"
-              value={form.last_name}
-              onChange={change}
+              value={register.last_name}
+              onChange={changeRegister}
               autoComplete="family-name"
             />
           </div>
@@ -268,8 +275,8 @@ function AuthForms({ section, onSuccess }) {
             label="Email"
             name="email"
             type="email"
-            value={form.email}
-            onChange={change}
+            value={register.email}
+            onChange={changeRegister}
             autoComplete="email"
           />
           <Field
@@ -277,12 +284,12 @@ function AuthForms({ section, onSuccess }) {
             name="password"
             type="password"
             minLength={8}
-            value={form.password}
-            onChange={change}
+            value={register.password}
+            onChange={changeRegister}
             autoComplete="new-password"
           />
           <p className="text-muted text-ng-body">At least 8 characters.</p>
-          <Button busy={busy}>Open an Account</Button>
+          <Button busy={busy === "register"}>Open an Account</Button>
         </form>
       </section>
       {error && (

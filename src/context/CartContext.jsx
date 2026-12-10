@@ -1,6 +1,7 @@
 "use client";
 
 import { trackAddToCart } from "@/lib/tracking";
+import { useCatalog } from "@/context/CatalogContext";
 import {
   createContext,
   useCallback,
@@ -69,6 +70,7 @@ async function cartRequest(body) {
 }
 
 export function CartProvider({ children }) {
+  const { signedIn } = useCatalog();
   const [cart, setCart] = useState(EMPTY);
   const [isOpen, setIsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -145,6 +147,12 @@ export function CartProvider({ children }) {
    */
   const addItem = useCallback(
     async (product, variant, quantity = 1, options = {}) => {
+      // As on WordPress: members-only products need an account.
+      if (!signedIn && product?.membersOnly) {
+        const gate = new URLSearchParams({ catalog: "locked", return_to: "/products/" + product.slug });
+        window.location.assign("/?" + gate.toString());
+        return null;
+      }
       const id = Number(variant?.wooId ?? variant?.id ?? product?.wooId ?? product?.id);
       if (!Number.isSafeInteger(id) || id <= 0) {
         throw new Error("This product cannot be added right now.");
@@ -160,7 +168,7 @@ export function CartProvider({ children }) {
       if (options.open !== false) setIsOpen(true);
       return next;
     },
-    [run],
+    [run, signedIn],
   );
 
   /** Add each selection of a kit. Kit pricing is whatever WooCommerce applies. */

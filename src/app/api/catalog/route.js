@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { getVisibleCatalog } from "@/lib/wp/catalog";
 
-/* The public catalogue. Members-only products only for a signed-in visitor. */
-export async function GET(request) {
-  const signedIn = Boolean(request.cookies.get("wp_auth")?.value);
+/* The catalogue, listed for every visitor as on WordPress. */
+export async function GET() {
   try {
-    const products = await getVisibleCatalog(signedIn);
+    const products = await getVisibleCatalog();
     return NextResponse.json(
       { products },
       { headers: { "Cache-Control": "private, max-age=60" } },

@@ -112,10 +112,11 @@ const bodyFont = localFont({
 export default async function RootLayout({ children }) {
   // WooCommerce is the catalogue. A failed read renders an empty shop rather
   // than taking every page down with it.
-  // Members-only products are listed only for a signed-in visitor, as on
-  // WordPress. WordPress still validates the session on every account action.
+  // Every product is listed for everyone, as on WordPress. A signed-out visitor
+  // is gated when opening a product page (middleware) or adding a members-only
+  // product to the cart (CartContext).
   const signedIn = Boolean((await cookies()).get("wp_auth")?.value);
-  const products = await getVisibleCatalog(signedIn).catch(() => []);
+  const products = await getVisibleCatalog().catch(() => []);
 
   return (
     <html
@@ -144,7 +145,7 @@ export default async function RootLayout({ children }) {
           />
         </noscript>
         <SiteScripts />
-        <CatalogProvider products={products}>
+        <CatalogProvider products={products} signedIn={signedIn}>
         <CartShell>
           <ResearcherGate />
           {!signedIn && <MembersCatalogPopup />}
