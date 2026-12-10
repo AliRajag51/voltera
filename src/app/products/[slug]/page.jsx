@@ -21,8 +21,10 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default async function ProductPage({ params }) {
-  const { slug } = await params;
+export default async function ProductPage({ params, searchParams }) {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
+  // Opened from Build Your Own Kit, which has its own 5 / 10 discount.
+  const fromKit = query?.from === "kit";
   const product = await getCatalogProduct(slug).catch(() => null);
 
   if (!product || product.active === false) notFound();
@@ -30,7 +32,7 @@ export default async function ProductPage({ params }) {
   return (
     <>
       <ProductViewTracker productId={product.id} />
-      <ProductDetails product={product} />
+      <ProductDetails product={product} fromKit={fromKit} />
     </>
   );
 }

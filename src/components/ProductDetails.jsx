@@ -456,7 +456,7 @@ function ProductAccordion({ title, children }) {
   );
 }
 
-export default function ProductDetails({ product }) {
+export default function ProductDetails({ product, fromKit = false }) {
   const variants = product.variants || [];
 
   const [variantIndex, setVariantIndex] = useState(product.defaultVariant ?? 0);
@@ -484,8 +484,9 @@ export default function ProductDetails({ product }) {
   }, []);
 
   const { addItem, kitOffers } = useCart();
-  // Bundle & Save: for shoppers who get it, and never on research supplies.
-  const bundles = kitOffers && product.form !== "supplies";
+  // Bundle & Save: for shoppers who get it, never on research supplies, and not
+  // shown to someone who is building a kit.
+  const bundles = kitOffers && product.form !== "supplies" && !fromKit;
 
   useEffect(() => {
     setVariantIndex(product.defaultVariant ?? 0);

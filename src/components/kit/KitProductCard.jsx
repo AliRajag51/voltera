@@ -69,7 +69,7 @@ export default function KitProductCard({
 
         <div className="relative aspect-square overflow-hidden rounded-[18px] bg-[var(--ivory)] sm:rounded-[22px]">
           <Link
-            href={`/products/${product.slug}`}
+            href={`/products/${product.slug}?from=kit`}
             aria-label={`View ${product.name}`}
             className="relative block h-full w-full"
           >
@@ -119,7 +119,7 @@ export default function KitProductCard({
         <div className="flex min-w-0 flex-1 flex-col px-1 pt-2 pb-1 sm:px-1.5 sm:pt-4 sm:pb-1.5">
           {/* TITLE */}
 
-          <Link href={`/products/${product.slug}`} className="block">
+          <Link href={`/products/${product.slug}?from=kit`} className="block">
             <h3 className="font-heading group-hover:text-primary text-ng-body leading-[1.25] font-medium tracking-[-0.03em] text-[var(--navy)] transition-colors sm:text-base md:text-lg">
               {product.name}
             </h3>
