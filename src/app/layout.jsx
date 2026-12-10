@@ -14,7 +14,7 @@ import ResearcherGate from "@/components/ResearcherGate";
 import "@/styles/globals.css";
 
 import localFont from "next/font/local";
-const SITE_URL = "https://voltera-iota.vercel.app";
+const SITE_URL = "https://www.volterasciences.com";
 const OG_IMAGE = `${SITE_URL}/brand/og-image-v3.png`;
 
 export const metadata = {

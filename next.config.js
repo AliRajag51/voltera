@@ -27,11 +27,14 @@ const config = {
   },
   async redirects() {
     return [
-      // {
-      //   source: "/partner-program",
-      //   destination: "/",
-      //   permanent: false,
-      // },
+      // The Vercel address sends visitors to the real domain. Only that exact
+      // host is matched: volterasciences.com (WordPress) is never redirected.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "voltera-roan.vercel.app" }],
+        destination: "https://www.volterasciences.com/:path*",
+        permanent: false,
+      },
     ];
   },
 };
