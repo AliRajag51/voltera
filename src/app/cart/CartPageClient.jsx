@@ -278,10 +278,10 @@ function ManifestLine({ item }) {
           )}
         </div>
 
-        {item.gift ? (
+        {item.gift || item.autoFree ? (
           <div>
             <span className="text-ng-data inline-flex h-9 items-center rounded-full bg-[#FFF3D6] px-3.5 font-semibold text-[#8A6418]">
-              1 gift
+              {item.gift ? "1 gift" : `${item.quantity} free with BOGO`}
             </span>
           </div>
         ) : (

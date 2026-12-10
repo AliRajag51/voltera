@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check, LoaderCircle, ShoppingCart } from "lucide-react";
 import { getCutout } from "@/data/cutouts";
+import BogoBadge from "@/components/BogoBadge";
 import { useCatalog } from "@/context/CatalogContext";
 import { useCart } from "@/context/CartContext";
 
@@ -152,6 +153,7 @@ export default function PeptideIndex() {
             </div>
 
             <div className="pidx-stage" key={`${active.slug}-stage`}>
+              <BogoBadge product={active} className="absolute top-4 left-4 z-10" />
               <span aria-hidden="true" className="pidx-watermark">
                 {symbolFor(active).split(" ")[0]}
               </span>

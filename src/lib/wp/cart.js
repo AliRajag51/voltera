@@ -100,6 +100,17 @@ export function normalizeCart(cart) {
     };
   });
 
+  // A free line whose product is also in the cart at full price was added by
+  // the "buy 1 get the same 1 free" offer. WooCommerce sets its quantity from
+  // the paid line, so it has no controls of its own. (A free line with no paid
+  // twin is the shopper's own item, made free by the mix-and-match offer.)
+  for (const item of items) {
+    item.autoFree =
+      item.free &&
+      !item.gift &&
+      items.some((other) => other.id === item.id && !other.free && other.lineTotal > 0);
+  }
+
   return {
     items,
     itemCount: Number(cart.items_count) || items.reduce((sum, item) => sum + item.quantity, 0),

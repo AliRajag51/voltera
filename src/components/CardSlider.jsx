@@ -18,6 +18,7 @@ import {
 import { useProducts } from "@/context/CatalogContext";
 
 import { useCart } from "@/context/CartContext";
+import BogoBadge from "./BogoBadge";
 
 function formatPrice(value) {
   if (value == null || !Number.isFinite(Number(value))) {
@@ -139,11 +140,14 @@ function ProductCard({ product, isNew }) {
           </div>
         )}
 
-        {hasDiscount && (
-          <div className="absolute top-2 left-2 z-20 inline-flex items-center gap-1 rounded-lg border border-[#D8B46A]/50 bg-linear-to-r from-[#F5E4B7] via-[#E8C77B] to-[#D9AA57] px-2.5 py-1.5 font-sans text-[10px] leading-none font-bold tracking-wide text-[#594018] shadow-[0_3px_10px_rgba(0,0,0,0.12)] sm:top-3 sm:left-3 sm:text-[11px]">
-            {savePercent > 0 ? `−${savePercent}%` : "SALE"}
-          </div>
-        )}
+        <div className="absolute top-2 left-2 z-20 flex flex-col items-start gap-1.5 sm:top-3 sm:left-3">
+          <BogoBadge product={product} />
+          {hasDiscount && (
+            <span className="inline-flex items-center gap-1 rounded-lg border border-[#D8B46A]/50 bg-linear-to-r from-[#F5E4B7] via-[#E8C77B] to-[#D9AA57] px-2.5 py-1.5 font-sans text-[10px] leading-none font-bold tracking-wide text-[#594018] shadow-[0_3px_10px_rgba(0,0,0,0.12)] sm:text-[11px]">
+              {savePercent > 0 ? `−${savePercent}%` : "SALE"}
+            </span>
+          )}
+        </div>
       </Link>
 
       <div className="flex flex-1 flex-col px-2 pt-3 pb-2 sm:px-3 sm:pt-4 sm:pb-3">

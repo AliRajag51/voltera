@@ -33,6 +33,7 @@ import {
 } from "@/data/product-detail-config";
 
 import { useCart } from "@/context/CartContext";
+import BogoBadge from "./BogoBadge";
 import CardSlider from "./CardSlider";
 import ProductResearchSection from "./ProductResearchSection";
 import TestingBadge from "./TestingBadge";
@@ -88,6 +89,10 @@ function Gallery({ product, variantImage }) {
             <FlaskConical size={80} className="text-primary/25" />
           </div>
         )}
+        <BogoBadge
+          product={product}
+          className="absolute top-4 left-4 z-10 px-3! py-2! text-[12px]! sm:top-5 sm:left-5"
+        />
       </div>
 
       {/* PRODUCT THUMBNAILS */}

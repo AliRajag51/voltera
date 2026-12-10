@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Minus, Plus, ArrowUpRight, FlaskConical } from "lucide-react";
 
 import { formatKitPrice } from "@/data/kit";
+import BogoBadge from "../BogoBadge";
 
 export default function KitProductCard({
   product,
@@ -15,7 +16,6 @@ export default function KitProductCard({
   remaining,
   productLimitReached,
   discount = 0,
-  bogo = false,
 }) {
   const variants = product.variants ?? [];
 
@@ -90,12 +90,7 @@ export default function KitProductCard({
                 />
               </div>
             )}
-            {bogo && (
-              <span className="absolute top-2 left-2 z-20 inline-flex items-center gap-1.5 rounded-lg border border-[#D8B46A]/70 bg-[#0b1c3e] px-2.5 py-1.5 font-sans text-[10px] leading-none font-bold tracking-wide text-[#F5D694] shadow-[0_3px_10px_rgba(0,0,0,0.25)] sm:top-3 sm:left-3 sm:text-[11px]">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-[#F1CA7D]" />
-                BOGO DEAL
-              </span>
-            )}
+            <BogoBadge product={product} className="absolute top-2 left-2 z-20 sm:top-3 sm:left-3" />
           </Link>
 
           {/* VIEW COA */}

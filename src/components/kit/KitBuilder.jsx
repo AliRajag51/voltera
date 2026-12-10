@@ -389,7 +389,6 @@ return (
                   product={product}
                   quantities={quantities}
                   discount={selectedKit.discount}
-                  bogo={bogoLive && product.form !== "supplies"}
                   onAdd={handleAdd}
                   onRemove={handleRemove}
                   remaining={remaining}
