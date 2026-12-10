@@ -36,13 +36,26 @@ export default function ShopClient({
   initialSearch = "",
   initialCategory = "all",
   mode = "all",
+  bogoLive = false,
 }) {
   const isSalesPage = mode === "sale";
   const catalog = useProducts();
 
+  // The sales page lists reduced products and, while a buy-one-get-one offer is
+  // running, every product it covers (all but Bac Water and other supplies).
+  const isBogo = (product) =>
+    isSalesPage && bogoLive && product.form !== "supplies";
+
   const baseProducts = useMemo(
-    () => (isSalesPage ? catalog.filter(isProductOnSale) : catalog),
-    [isSalesPage, catalog],
+    () =>
+      isSalesPage
+        ? catalog.filter(
+            (product) =>
+              isProductOnSale(product) ||
+              (bogoLive && product.form !== "supplies"),
+          )
+        : catalog,
+    [isSalesPage, bogoLive, catalog],
   );
 
   const activePromotions = isSalesPage ? getActivePromotions() : [];
@@ -230,6 +243,7 @@ export default function ShopClient({
                   key={product.id}
                   product={product}
                   preferSaleVariant={isSalesPage}
+                  bogo={isBogo(product)}
                   onQuickView={setQuickViewProduct}
                 />
               ))}

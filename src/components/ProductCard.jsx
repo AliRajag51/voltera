@@ -34,6 +34,7 @@ export default function ProductCard({
   product,
   onQuickView,
   preferSaleVariant = false,
+  bogo = false,
 }) {
   const [selectedVariant, setSelectedVariant] = useState(() => {
     if (preferSaleVariant) {
@@ -123,9 +124,19 @@ export default function ProductCard({
                 />
               </div>
             )}
-            {isOnSale && (
-              <div className="absolute top-2 left-2 z-20 inline-flex items-center gap-1 rounded-lg border border-[#D8B46A]/50 bg-linear-to-r from-[#F5E4B7] via-[#E8C77B] to-[#D9AA57] px-2.5 py-1.5 font-sans text-[10px] leading-none font-bold tracking-wide text-[#594018] shadow-[0_3px_10px_rgba(0,0,0,0.12)] sm:top-3 sm:left-3 sm:text-[11px]">
-                {discountPercentage > 0 ? `−${discountPercentage}%` : "SALE"}
+            {(isOnSale || bogo) && (
+              <div className="absolute top-2 left-2 z-20 flex flex-col items-start gap-1.5 font-sans text-[10px] leading-none font-bold tracking-wide sm:top-3 sm:left-3 sm:text-[11px]">
+                {bogo && (
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8B46A]/70 bg-[#0b1c3e] px-2.5 py-1.5 text-[#F5D694] shadow-[0_3px_10px_rgba(0,0,0,0.25)]">
+                    <span aria-hidden="true" className="size-1.5 rounded-full bg-[#F1CA7D]" />
+                    BOGO DEAL
+                  </span>
+                )}
+                {isOnSale && (
+                  <span className="inline-flex items-center gap-1 rounded-lg border border-[#D8B46A]/50 bg-linear-to-r from-[#F5E4B7] via-[#E8C77B] to-[#D9AA57] px-2.5 py-1.5 text-[#594018] shadow-[0_3px_10px_rgba(0,0,0,0.12)]">
+                    {discountPercentage > 0 ? `−${discountPercentage}%` : "SALE"}
+                  </span>
+                )}
               </div>
             )}
           </Link>
