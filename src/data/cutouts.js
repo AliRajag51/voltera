@@ -6,7 +6,7 @@ export const CUTOUTS = {
   "vls-2trz": "/pngs/vials/vls-2trz.png",
   "ghk-cu": "/pngs/vials/ghk-cu.png",
   tesamorelin: "/pngs/vials/tesamorelin.png",
-  "vls-1sm": "/pngs/vials/vls-1sm.png",
+  "mots-c": "/pngs/vials/mots-c.png",
   // WooCommerce slugs
   "vls-3rt-elora": "/pngs/vials/vls-3rt-elora.png",
   "vls-2-trz": "/pngs/vials/vls-2trz.png",

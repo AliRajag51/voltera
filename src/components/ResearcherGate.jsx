@@ -36,7 +36,7 @@ const VIALS = [
     delay: "-6s",
   },
   {
-    name: "vls-1sm",
+    name: "mots-c",
     side: "right",
     position: "64%",
     offset: "8%",
