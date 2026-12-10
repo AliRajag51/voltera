@@ -47,8 +47,9 @@ export default function KitBuilder({ bogoOffer = null, editKit = "" }) {
     hydrated: cartReady,
   } = useCart();
   // This shopper's own cart is the last word: WooCommerce adds a free match
-  // only for someone who gets the "buy 1, get the same 1 free" offer.
-  const offer = cartItems.some((item) => item.autoFree) ? "match" : bogoOffer;
+  // only for someone who gets the "buy 1, get the same 1 free" offer. The kit
+  // offers go to the same people as that offer, so either one is the sign.
+  const offer = kitOffers || cartItems.some((item) => item.autoFree) ? "match" : bogoOffer;
   const products = useProducts();
   const eligibleProducts = useMemo(
     () => products.filter(isKitEligible),

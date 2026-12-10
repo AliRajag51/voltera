@@ -25,7 +25,7 @@ const VIALS = [
 export default function KitBanner({ bogoOffer = null }) {
   const { items = [], kitOffers } = useCart();
   // As in the kit builder: the shopper's own cart is the last word.
-  const offer = items.some((item) => item.autoFree) ? "match" : bogoOffer;
+  const offer = kitOffers || items.some((item) => item.autoFree) ? "match" : bogoOffer;
   const saves = kitOffers || Boolean(offer);
 
   // Only once WooCommerce really adds a free match for every item.

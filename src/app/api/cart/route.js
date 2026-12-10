@@ -53,6 +53,24 @@ function refusal(message, status, token, auth, cart) {
   return response;
 }
 
+/*
+ * After something is taken out, WooCommerce can still list its buy-one-get-one
+ * free match in that one answer; the next read has it right. A free line with
+ * no paid twin is the sign, so only then is the cart read again.
+ */
+async function settled(result) {
+  const cart = normalizeCart(result.data);
+  if (!cart.items.some((item) => item.free && !item.gift && !item.autoFree)) {
+    return { cart, token: result.token };
+  }
+  try {
+    const fresh = await storeApi("/cart", { token: result.token, retry: false });
+    return { cart: normalizeCart(fresh.data), token: fresh.token };
+  } catch {
+    return { cart, token: result.token };
+  }
+}
+
 /* WooCommerce's own refusal text, cleaned of HTML, for 4xx answers only. */
 function customerMessage(error, fallback) {
   const raw = String(error?.upstreamMessage || "")
@@ -162,7 +180,8 @@ export async function POST(request) {
           body: { namespace: "voltera-kit", data },
           token,
         });
-        return reply(normalizeCart(result.data), result.token, auth);
+        const after = await settled(result);
+        return reply(after.cart, after.token, auth);
       } catch (error) {
         // No kit offers for this shopper (or no plugin): the kit is added as
         // ordinary items instead. Never to be mistaken for an expired cart.
@@ -211,7 +230,8 @@ export async function POST(request) {
           body: { key },
           token,
         });
-        return reply(normalizeCart(result.data), result.token, auth);
+        const after = await settled(result);
+        return reply(after.cart, after.token, auth);
       } catch (error) {
         // A double tap removes the line twice; answer with the cart as it is.
         if (error.status === 409 || error.code === "woocommerce_rest_cart_invalid_key") {
