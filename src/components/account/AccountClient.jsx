@@ -282,6 +282,16 @@ function AuthForms({ section, onSuccess }) {
         <p className="text-muted mt-2 text-ng-body leading-7">
           Order history and batch certificates, filed under one address.
         </p>
+        {/* WordPress's registration offer. The code is shown right after sign-up
+            (WelcomePopup), so this does not promise an email. */}
+        <div className="mt-5 rounded-xl border border-[#ca972b]/60 bg-[#FFF8EC] px-4 py-3.5 sm:px-5">
+          <strong className="font-heading block text-[17px] leading-snug font-semibold text-[#8A6418] sm:text-[19px]">
+            Get 15% off your first order
+          </strong>
+          <span className="text-primary mt-1 block text-ng-body">
+            Register today and get your 15%-off coupon code instantly.
+          </span>
+        </div>
         <form
           onSubmit={(e) => submit(e, "register")}
           className="mt-7 space-y-5"
