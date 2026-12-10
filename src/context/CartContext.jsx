@@ -227,7 +227,8 @@ export function CartProvider({ children }) {
           productId: String(product?.id ?? id),
           slug: product?.slug || "",
           name: product?.name || "",
-          variantLabel: variant?.label && variant.label !== "Standard" ? variant.label : "",
+          // WooCommerce labels only real variations, so a single-strength product has none.
+          variantLabel: variant?.attributes?.length ? variant.label : "",
           image: variant?.image || product?.image || null,
           quantity: units,
           unitPrice: price,

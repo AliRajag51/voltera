@@ -236,6 +236,8 @@ function CertificateArchive({ product, certificatePdf }) {
             purity:
               certificate.purity != null ? String(certificate.purity) : "—",
             laboratory: certificate.laboratory || "—",
+            // WooCommerce's COA Manager marks one per strength.
+            current: certificate.latest === true,
             url: certificate.pdfUrl || certificate.url || certificate.href,
           }))
       : certificateUrl
@@ -316,8 +318,15 @@ function CertificateArchive({ product, certificatePdf }) {
                       className="border-primary/10 border-t transition-colors duration-200 hover:bg-[#FAFBFE]"
                     >
                       <td className="px-4 py-4">
-                        <span className="text-primary text-ng-data font-sans font-semibold">
-                          {certificate.lot}
+                        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                          <span className="text-primary text-ng-data font-sans font-semibold">
+                            {certificate.lot}
+                          </span>
+                          {certificate.current && (
+                            <span className="inline-flex items-center rounded-full border border-[#D8B46A]/60 bg-[#FFF3D6] px-2.5 py-1 font-sans text-[11px] leading-none font-bold tracking-wide whitespace-nowrap text-[#8A6418]">
+                              Current Batch
+                            </span>
+                          )}
                         </span>
                       </td>
 

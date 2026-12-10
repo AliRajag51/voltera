@@ -173,6 +173,34 @@ function defaultVariantIndex(product, variants) {
   return firstInStock >= 0 ? firstInStock : 0;
 }
 
+// Sizes printed on the package of products whose name and certificate give none.
+const PACKAGE_SIZE = {
+  "copper-peptide-tallow-lip-balm": "5g",
+  "ghk-cu-spiral-syringe-serum": "10g",
+  "pdrn-spiral-syringe-serum": "10g",
+  "snap-8-ghk-serum": "30ml",
+};
+
+const AMOUNT = /\d+(?:\.\d+)?\s*(?:mg|ml|mcg|iu|g)\b/gi;
+
+/**
+ * The dosage of a product sold in one strength only: the one in its name
+ * ("MT-2 10MG"), else its certificate, its WooCommerce size, or its package.
+ * A blend names two amounts, so its total comes from the certificate.
+ */
+function singleStrength(product, name, records) {
+  const named = name.match(AMOUNT) || [];
+  if (named.length === 1) return strengthLabel(named[0]);
+
+  const labeled = records.map((record) => record.labeled).find(Boolean);
+  const tested = String(labeled || "").match(/^(\d+(?:\.\d+)?)\s*([a-z]+)?/i);
+  if (tested) return `${Number(tested[1])}${(tested[2] || "mg").toLowerCase()}`;
+
+  const option = (product.attributes || []).find((attribute) => attribute?.options?.length)
+    ?.options?.[0];
+  return option ? strengthLabel(option) : PACKAGE_SIZE[product.slug] || "Standard";
+}
+
 function mapProduct(product, variations) {
   const name = decodeText(product.name);
   const categories = (product.categories || []).map((category) => ({
@@ -193,13 +221,11 @@ function mapProduct(product, variations) {
       .sort((a, b) => a.menuOrder - b.menuOrder || amountOf(a.label) - amountOf(b.label));
   } else {
     const records = coaRecordsOf(product);
-    const label = (product.attributes || []).find((attribute) => attribute?.options?.length)
-      ?.options?.[0];
     variants = [
       {
         id: String(product.id),
         wooId: product.id,
-        label: label ? strengthLabel(label) : "Standard",
+        label: singleStrength(product, name, records),
         attributes: [],
         image: null,
         menuOrder: 0,
