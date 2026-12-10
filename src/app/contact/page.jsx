@@ -34,21 +34,41 @@ export default function ContactPage() {
     message: "",
   });
   const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
 
   const update = (event) => {
     setForm((value) => ({ ...value, [event.target.name]: event.target.value }));
     setNotice("");
+    setError("");
   };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    if (!event.currentTarget.reportValidity()) return;
-    const subject = `[Voltera Sciences] ${form.subject}`;
-    const body = `Name: ${form.name}\nEmail: ${form.email}\nSubject: ${form.subject}\n\nMessage:\n${form.message}`;
-    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setNotice(
-      "Your email application should open with your message. Send the email there to complete your inquiry.",
-    );
+    if (sending || !event.currentTarget.reportValidity()) return;
+    const company_website = event.currentTarget.elements.company_website?.value || "";
+    setSending(true);
+    setNotice("");
+    setError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, company_website }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "");
+      setNotice(data.message || "Thank you. Your message has been sent.");
+      setForm({ name: "", email: "", subject: subjects[0], message: "" });
+    } catch (failure) {
+      setError(
+        failure.message && failure.name === "Error"
+          ? failure.message
+          : `We couldn't confirm that your message was sent. Please email ${email} instead.`,
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -200,12 +220,18 @@ export default function ContactPage() {
                     className={`${fieldClass} resize-y py-4 leading-relaxed`}
                   />
                 </div>
+                {/* Hidden from people; only bots fill it in. */}
+                <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">
+                  <input type="text" name="company_website" tabIndex={-1} autoComplete="off" />
+                </div>
                 <div className="border-border border-t pt-5">
                   <button
                     type="submit"
-                    className="btn-primary h-13 w-full gap-2 px-7 text-base sm:w-auto"
+                    disabled={sending}
+                    aria-busy={sending}
+                    className="disabled:cursor-wait disabled:opacity-60 btn-primary h-13 w-full gap-2 px-7 text-base sm:w-auto"
                   >
-                    Prepare Email <ArrowUpRight size={19} />
+                    {sending ? "Sending…" : "Send Message"} <ArrowUpRight size={19} />
                   </button>
                   {notice && (
                     <p
@@ -216,10 +242,14 @@ export default function ContactPage() {
                       {notice}
                     </p>
                   )}
-                  <p className="text-muted mt-4 text-ng-body leading-6">
-                    This form opens your email application. Messages are not
-                    sent directly through the website.
-                  </p>
+                  {error && (
+                    <p
+                      role="alert"
+                      className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-ng-body leading-relaxed text-red-700"
+                    >
+                      {error}
+                    </p>
+                  )}
                 </div>
               </form>
             </div>
