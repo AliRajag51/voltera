@@ -294,18 +294,23 @@ async function getPublicIds() {
  * Cached per request URL for CATALOG_REVALIDATE seconds (default 300).
  */
 export async function getCatalog() {
-  const [products, publicIds] = await Promise.all([
+  const [products, variations, publicIds] = await Promise.all([
     allPages("/products?status=publish&orderby=menu_order&order=asc"),
+    // Every strength of every product in one request. Asking product by product
+    // took a dozen requests per refresh and overloaded WordPress. A failure is
+    // thrown, never read as "no strengths": that would hide those products.
+    allPages("/variations"),
     // If the public list cannot be read, treat everything as members-only
     // rather than risk showing a restricted product.
     getPublicIds().catch(() => new Set()),
   ]);
 
-  const variable = products.filter((product) => product.type === "variable");
-  const variationLists = await Promise.all(
-    variable.map((product) => allPages(`/products/${product.id}/variations`).catch(() => [])),
-  );
-  const byParent = new Map(variable.map((product, index) => [product.id, variationLists[index]]));
+  const byParent = new Map();
+  for (const variation of variations) {
+    const list = byParent.get(variation.parent_id);
+    if (list) list.push(variation);
+    else byParent.set(variation.parent_id, [variation]);
+  }
 
   return products
     .filter((product) => ["simple", "variable"].includes(product.type))

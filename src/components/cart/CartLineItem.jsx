@@ -40,12 +40,14 @@ export default function CartLineItem({ item, onNavigate }) {
           </div>
           {/* WooCommerce's line total: it already reflects BOGO and sale prices. */}
           <span className="flex shrink-0 flex-col items-end text-ng-data font-bold text-[var(--navy)]">
-            {item.wasTotal != null && (
+            {!item.pending && item.wasTotal != null && (
               <s className="text-[11px] font-medium text-[#788aa0]">
                 {formatCartMoney(item.wasTotal)}
               </s>
             )}
-            {item.free ? (
+            {item.pending ? (
+              <span className="text-[12px] font-semibold text-[#788aa0]">Updating…</span>
+            ) : item.free ? (
               <span className="rounded-full bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold tracking-wide text-[#8A6418]">
                 FREE
               </span>

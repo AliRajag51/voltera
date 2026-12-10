@@ -242,12 +242,14 @@ function ManifestLine({ item }) {
 
           {/* WooCommerce's own line total: BOGO and sale prices are already in it. */}
           <p className="text-primary m-0 flex shrink-0 flex-col items-end text-[15px] font-bold tabular-nums">
-            {item.wasTotal != null && (
+            {!item.pending && item.wasTotal != null && (
               <s className="text-muted text-[12px] font-medium">
                 {formatCartMoney(item.wasTotal)}
               </s>
             )}
-            {item.free ? (
+            {item.pending ? (
+              <span className="text-muted text-[13px] font-semibold">Updating…</span>
+            ) : item.free ? (
               <span className="rounded-full bg-[#FFF3D6] px-2.5 py-0.5 text-[12px] font-bold tracking-wide text-[#8A6418]">
                 FREE
               </span>
@@ -450,6 +452,7 @@ export default function CartPageClient() {
     fees,
     coupons,
     hydrated,
+    busy,
     error,
   } = useCart();
 
@@ -596,7 +599,7 @@ export default function CartPageClient() {
                       Total
                     </dt>
                     <dd className="font-heading text-primary m-0 text-[22px] font-semibold tabular-nums tracking-[-0.03em]">
-                      {formatCartMoney(total || subtotal)}
+                      {busy ? "Updating…" : formatCartMoney(total || subtotal)}
                     </dd>
                   </div>
                 </dl>
@@ -604,7 +607,9 @@ export default function CartPageClient() {
                 <div className="mt-5 grid gap-2">
                   <Link
                     href="/checkout"
-                    className="bg-primary hover:bg-primary-light group inline-flex h-[52px] items-center justify-center gap-2 rounded-full px-7 font-sans text-[13px] font-semibold text-white transition-colors"
+                    aria-disabled={busy}
+                    onClick={(event) => busy && event.preventDefault()}
+                    className="aria-disabled:cursor-wait aria-disabled:opacity-60 bg-primary hover:bg-primary-light group inline-flex h-[52px] items-center justify-center gap-2 rounded-full px-7 font-sans text-[13px] font-semibold text-white transition-colors"
                   >
                     Checkout
                     <ArrowRight

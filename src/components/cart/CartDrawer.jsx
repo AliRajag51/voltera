@@ -9,8 +9,17 @@ import CartSuggestions from "./CartSuggestions";
 import FreeShippingProgress from "./FreeShippingProgress";
 
 export default function CartDrawer() {
-  const { isOpen, closeCart, clearCart, items, itemCount, subtotal, hydrated } =
-    useCart();
+  const {
+    isOpen,
+    closeCart,
+    clearCart,
+    items,
+    itemCount,
+    subtotal,
+    hydrated,
+    busy,
+    error,
+  } = useCart();
 
   const closeRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
@@ -171,6 +180,12 @@ export default function CartDrawer() {
             <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pt-3 pb-6 sm:px-5">
               <FreeShippingProgress compact />
 
+              {error && (
+                <p role="alert" className="text-ng-data mt-3 font-sans text-red-600">
+                  {error}
+                </p>
+              )}
+
               {!items.length ? (
                 <div className="flex min-h-[300px] flex-col items-center justify-center px-3 text-center">
                   <h3 className="font-heading text-primary mt-6 text-lg">
@@ -218,7 +233,13 @@ export default function CartDrawer() {
                   </div>
 
                   <span className="font-heading text-primary text-[21px]">
-                    {formatCartMoney(subtotal)}
+                    {busy ? (
+                      <span className="text-muted font-sans text-[15px] font-semibold">
+                        Updating…
+                      </span>
+                    ) : (
+                      formatCartMoney(subtotal)
+                    )}
                   </span>
                 </div>
 
@@ -242,8 +263,9 @@ export default function CartDrawer() {
 
                   <Link
                     href="/checkout"
-                    onClick={closeCart}
-                    className="btn-primary text-ng-data h-12 min-w-0 gap-2 px-3 whitespace-nowrap"
+                    aria-disabled={busy}
+                    onClick={(event) => (busy ? event.preventDefault() : closeCart())}
+                    className="aria-disabled:cursor-wait aria-disabled:opacity-60 btn-primary text-ng-data h-12 min-w-0 gap-2 px-3 whitespace-nowrap"
                   >
                     Checkout
                     <ArrowRight size={16} strokeWidth={1.8} />

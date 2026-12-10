@@ -1,16 +1,9 @@
 import { notFound } from "next/navigation";
 import ProductDetails from "@/components/ProductDetails";
-import { getCatalog, getCatalogProduct } from "@/lib/wp/catalog";
+import { getCatalogProduct } from "@/lib/wp/catalog";
 
 // Product pages are regenerated from WooCommerce in the background.
 export const revalidate = 300;
-
-export async function generateStaticParams() {
-  const products = await getCatalog().catch(() => []);
-  return products
-    .filter((product) => product.active !== false)
-    .map((product) => ({ slug: product.slug }));
-}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
