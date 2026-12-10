@@ -31,7 +31,7 @@ export default function KitSummary({
   onReset,
   onAddToCart,
   cartMessage,
-  bogoLive = false,
+  bogoOffer = null,
   compact = false,
   hideCheckout = false,
 }) {
@@ -198,10 +198,10 @@ export default function KitSummary({
 
         <ul className="mt-3 space-y-1.5">
           {[
-            // Today's offer makes the cheapest of every two items free; the
-            // launch offer adds a free match for each one.
-            bogoLive &&
-              (KIT_OFFERS_ENABLED
+            // "match" adds a free one for each item; "mix" makes the cheapest
+            // of every two items free.
+            bogoOffer &&
+              (bogoOffer === "match"
                 ? `+${selectedKit.size} free with BOGO`
                 : `${Math.floor(selectedKit.size / 2)} of ${selectedKit.size} items free with BOGO`),
             KIT_OFFERS_ENABLED && "Free 10ml bac water included",

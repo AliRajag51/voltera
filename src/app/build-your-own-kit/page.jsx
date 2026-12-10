@@ -1,6 +1,6 @@
 import PageHero from "@/components/PageHero";
 import KitBuilder from "@/components/kit/KitBuilder";
-import { isBogoLive } from "@/lib/wp/bogo";
+import { getBogoOffer } from "@/lib/wp/bogo";
 
 export const metadata = {
   title: "Build Your Own Kit | Voltera Sciences",
@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 export default async function BuildYourOwnKitPage() {
-  const bogoLive = await isBogoLive();
+  const bogoOffer = await getBogoOffer();
 
   return (
     <main className="min-h-screen">
@@ -20,7 +20,7 @@ export default async function BuildYourOwnKitPage() {
         description="Create your own research collection. Select your preferred compounds and add them to your cart together."
       />
 
-      <KitBuilder bogoLive={bogoLive} />
+      <KitBuilder bogoOffer={bogoOffer} />
     </main>
   );
 }

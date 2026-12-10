@@ -35,8 +35,11 @@ const isKitEligible = (product) =>
         (variant.stock == null || Number(variant.stock) > 0),
     );
 
-export default function KitBuilder({ bogoLive = false }) {
-  const { addKit } = useCart();
+export default function KitBuilder({ bogoOffer = null }) {
+  const { addKit, items: cartItems = [] } = useCart();
+  // This shopper's own cart is the last word: WooCommerce adds a free match
+  // only for someone who gets the "buy 1, get the same 1 free" offer.
+  const offer = cartItems.some((item) => item.autoFree) ? "match" : bogoOffer;
   const products = useProducts();
   const eligibleProducts = useMemo(
     () => products.filter(isKitEligible),
@@ -287,7 +290,7 @@ const summaryProps = {
   onReset: handleReset,
   onAddToCart: handleAddToCart,
   cartMessage,
-  bogoLive,
+  bogoOffer: offer,
 };
 
 return (

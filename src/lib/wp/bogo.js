@@ -22,8 +22,14 @@ const TOO_OLD_MS = 60 * 60 * 1000;
 /** Bac Water and other supplies are never part of the BOGO. */
 export const isBogoProduct = (product) => product.form !== "supplies";
 
-/** True or false for one product; throws if its cart line cannot be read. */
-async function givesOneAway(id) {
+/**
+ * What two of one product get, or null for no offer. Throws if its cart line
+ * cannot be read.
+ *
+ *   "match"  a free one is added for each one bought (the two become four)
+ *   "mix"    the cheaper item of every two is free (two, paying for one)
+ */
+async function offerOn(id) {
   const { token } = await storeApi("/cart", { retry: false });
   const { data } = await storeApi("/cart/add-item", {
     method: "POST",
@@ -35,11 +41,13 @@ async function givesOneAway(id) {
   if (!lines.length) throw new Error("BOGO check: the test item is not in the cart.");
 
   // Either a line of this product is free, or its units cost half on average.
-  return lines.some((item) => {
+  const live = lines.some((item) => {
     const full = Number(item.prices?.regular_price) * Number(item.quantity);
     const pays = Number(item.totals?.line_total);
     return full > 0 && Number.isFinite(pays) && pays <= full * 0.55;
   });
+  if (!live) return null;
+  return lines.reduce((sum, item) => sum + Number(item.quantity), 0) > 2 ? "match" : "mix";
 }
 
 async function checkCart() {
@@ -58,24 +66,28 @@ async function checkCart() {
   if (!ids.length) throw new Error("BOGO check: no product to test with.");
 
   // "No" has to be confirmed with a second product before it is believed.
-  let live = await givesOneAway(ids[0]);
-  if (!live && ids.length > 1) live = await givesOneAway(ids[1]);
-  return { live, at: Date.now() };
+  let offer = await offerOn(ids[0]);
+  if (!offer && ids.length > 1) offer = await offerOn(ids[1]);
+  return { offer, at: Date.now() };
 }
 
-const cachedCheck = unstable_cache(checkCart, ["bogo-live-v2"], {
+const cachedCheck = unstable_cache(checkCart, ["bogo-live-v3"], {
   revalidate: CHECK_EVERY_SECONDS,
 });
 
-/** False when it cannot be checked. */
-export async function isBogoLive() {
+/** "match", "mix", or null: no offer, or it cannot be checked. */
+export async function getBogoOffer() {
   try {
     const saved = await cachedCheck();
     // A failed refresh keeps the last answer; do not lean on it for long.
-    if (Date.now() - saved.at < TOO_OLD_MS) return saved.live;
-    return (await checkCart()).live;
+    if (Date.now() - saved.at < TOO_OLD_MS) return saved.offer;
+    return (await checkCart()).offer;
   } catch (error) {
     console.error("BOGO check failed:", error?.message);
-    return false;
+    return null;
   }
+}
+
+export async function isBogoLive() {
+  return Boolean(await getBogoOffer());
 }
