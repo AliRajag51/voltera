@@ -151,6 +151,8 @@ function AuthForms({ section, onSuccess }) {
     last_name: "",
     email: "",
     password: "",
+    // Ticked to begin with, as on WordPress's own sign-up form.
+    marketing_consent: true,
   });
   const [forgot, setForgot] = useState({ email: "" });
   const [busy, setBusy] = useState(""),
@@ -330,6 +332,26 @@ function AuthForms({ section, onSuccess }) {
             autoComplete="new-password"
           />
           <p className="text-muted text-ng-body">At least 8 characters.</p>
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#ca972b]/50 bg-[#FFF8EC] px-4 py-3.5">
+            <input
+              type="checkbox"
+              name="marketing_consent"
+              checked={register.marketing_consent}
+              onChange={(e) =>
+                setRegister((p) => ({ ...p, marketing_consent: e.target.checked }))
+              }
+              className="mt-0.5 size-5 shrink-0 accent-[#ca972b]"
+            />
+            <span>
+              <strong className="text-ng-body block font-semibold text-[#8A6418]">
+                Keep me subscribed to email updates.
+              </strong>
+              <span className="text-primary text-ng-data mt-0.5 block leading-relaxed">
+                Receive product news, offers and marketing emails. You can
+                unsubscribe at any time.
+              </span>
+            </span>
+          </label>
           <Button busy={busy === "register"}>Open an Account</Button>
         </form>
       </section>

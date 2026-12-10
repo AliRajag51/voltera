@@ -165,8 +165,16 @@ export async function storeApi(
 /**
  * Call the NVM Headless Core plugin. Every route is POST so credentials and
  * tokens stay out of URLs. Mutations are sent exactly once.
+ *
+ * `form: true` posts the body as an ordinary form, for the one route
+ * (/register) whose WordPress hooks read $_POST.
  */
-export async function bridgeApi(path, body = {}, timeoutMs = READ_TIMEOUT_MS) {
+export async function bridgeApi(
+  path,
+  body = {},
+  timeoutMs = READ_TIMEOUT_MS,
+  { form = false } = {},
+) {
   const base = requireUrl();
   const key = process.env.NVM_BRIDGE_KEY;
   if (!key) {
@@ -180,8 +188,11 @@ export async function bridgeApi(path, body = {}, timeoutMs = READ_TIMEOUT_MS) {
     `${base}/wp-json/nvm/v1${path}`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-NVM-Bridge-Key": key },
-      body: JSON.stringify(body),
+      headers: {
+        "Content-Type": form ? "application/x-www-form-urlencoded" : "application/json",
+        "X-NVM-Bridge-Key": key,
+      },
+      body: form ? new URLSearchParams(body).toString() : JSON.stringify(body),
       cache: "no-store",
     },
     timeoutMs,

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import ProductDetails from "@/components/ProductDetails";
+import ProductViewTracker from "@/components/ProductViewTracker";
 import { getCatalogProduct } from "@/lib/wp/catalog";
 
 // Product pages are regenerated from WooCommerce in the background.
@@ -26,5 +27,10 @@ export default async function ProductPage({ params }) {
 
   if (!product || product.active === false) notFound();
 
-  return <ProductDetails product={product} />;
+  return (
+    <>
+      <ProductViewTracker productId={product.id} />
+      <ProductDetails product={product} />
+    </>
+  );
 }

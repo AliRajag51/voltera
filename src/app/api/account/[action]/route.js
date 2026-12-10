@@ -168,13 +168,18 @@ async function signInOrRegister(request, mode, body) {
     payload.first_name = text(body.first_name, 80);
     payload.last_name = text(body.last_name, 80);
     if (payload.password.length < 8) return json({ error: MESSAGES.nvm_weak_password }, 400);
+    // The field WordPress's own sign-up form posts; absent means "no".
+    if (body.marketing_consent === true) payload.ogoliv_marketing_consent = "1";
   }
   // Carry the guest basket to the account.
   if (heldCart) payload.cart_token = heldCart;
 
   let result;
   try {
-    result = await bridgeApi(mode === "register" ? "/register" : "/signin", payload);
+    result =
+      mode === "register"
+        ? await bridgeApi("/register", payload, undefined, { form: true })
+        : await bridgeApi("/signin", payload);
   } catch (error) {
     if (mode === "signin" && error?.code === "nvm_bad_credentials") {
       if (code) {
