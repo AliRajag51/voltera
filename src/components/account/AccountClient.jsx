@@ -139,7 +139,8 @@ function Empty({ icon: Icon, title, description, href, action }) {
 }
 function AuthForms({ section, onSuccess }) {
   // Each form keeps its own values: typing in one never fills the other.
-  const [login, setLogin] = useState({ email: "", password: "" });
+  const [login, setLogin] = useState({ email: "", password: "", code: "" });
+  const [useCode, setUseCode] = useState(false);
   const [register, setRegister] = useState({
     first_name: "",
     last_name: "",
@@ -237,6 +238,24 @@ function AuthForms({ section, onSuccess }) {
             onChange={changeLogin}
             autoComplete="current-password"
           />
+          {useCode ? (
+            <Field
+              label="Two-factor code"
+              name="code"
+              value={login.code}
+              onChange={changeLogin}
+              required={false}
+              autoComplete="one-time-code"
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setUseCode(true)}
+              className="text-muted hover:text-primary text-ng-data underline underline-offset-4"
+            >
+              Have a two-factor code? (admin accounts)
+            </button>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Button busy={busy === "login"}>Sign in</Button>
             <Link

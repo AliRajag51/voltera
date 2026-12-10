@@ -153,6 +153,15 @@ async function signInOrRegister(request, mode, body) {
   if (!payload.email || !payload.password) {
     return json({ error: MESSAGES.nvm_bad_request }, 400);
   }
+  // Two-factor accounts (WordPress admins): Wordfence accepts the code directly
+  // after the password, and does all the checking itself.
+  if (mode === "signin") {
+    const code = text(body.code, 40).replace(/[\s-]/g, "");
+    if (code && !/^(\d{6}|[a-f0-9]{16})$/i.test(code)) {
+      return json({ error: "Enter the 6-digit code from your authenticator app." }, 400);
+    }
+    payload.password += code;
+  }
   if (mode === "register") {
     payload.first_name = text(body.first_name, 80);
     payload.last_name = text(body.last_name, 80);
