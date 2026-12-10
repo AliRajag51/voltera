@@ -14,6 +14,7 @@ import Link from "next/link";
 
 import ActiveOffers from "../sales/ActiveOffers";
 import BogoBanner from "../sales/BogoBanner";
+import KitBanner from "../sales/KitBanner";
 
 import { isProductOnSale, getProductMaxDiscount } from "@/lib/sales";
 
@@ -37,6 +38,7 @@ export default function ShopClient({
   initialCategory = "all",
   mode = "all",
   bogoLive = false,
+  bogoOffer = null,
 }) {
   const isSalesPage = mode === "sale";
   const catalog = useProducts();
@@ -127,6 +129,8 @@ export default function ShopClient({
   return (
     <main className="min-h-screen">
       {isSalesPage ? <BogoBanner /> : <ShopFeatured />}
+
+      {isSalesPage && <KitBanner bogoOffer={bogoOffer} />}
 
       {isSalesPage && <ActiveOffers promotions={activePromotions} />}
 

@@ -7,16 +7,16 @@ import { ArrowDown, ChevronRight } from "lucide-react";
    Headline on the left, the pair of vials on the right, and what the offer
    adds up to along the bottom.
 
-   The wording holds for both offers WooCommerce can run: mix and match (the
-   lower-priced item of each pair is free) and buy one, get the same one free.
+   The wording is the launch offer's: buy one, get the same one free, added to
+   the cart automatically.
    --------------------------------------------------------------------------- */
 
 const VIAL = "/pngs/vials/vls-3rt.png";
 
 const deals = [
-  { take: 2, pay: 1 },
-  { take: 6, pay: 3 },
-  { take: 10, pay: 5 },
+  { add: 1, take: 2 },
+  { add: 3, take: 6 },
+  { add: 5, take: 10 },
 ];
 
 function Vial({ free = false, className = "" }) {
@@ -46,7 +46,7 @@ function Vial({ free = false, className = "" }) {
 
 export default function BogoBanner() {
   return (
-    <header className="page-hero-background px-2.5 pt-[104px] pb-4 sm:px-6 sm:pt-[116px] sm:pb-6 lg:px-10">
+    <header className="page-hero-background px-2.5 pt-[104px] sm:px-6 sm:pt-[116px] lg:px-10">
       <div className="mx-auto max-w-7xl">
         <nav
           aria-label="Breadcrumb"
@@ -69,8 +69,11 @@ export default function BogoBanner() {
             {/* OFFER */}
 
             <div className="md:pb-12 lg:pb-14">
-              <p className="m-0 font-sans text-[13px] font-semibold text-[#F1CA7D]">
+              <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-2 font-sans text-[13px] font-semibold text-[#F1CA7D]">
                 Limited time offer
+                <span className="rounded-full border border-[#F1CA7D]/45 px-3 py-1 leading-none">
+                  Best for 1 to 4 items
+                </span>
               </p>
 
               <h1 className="font-heading mt-3 text-[clamp(44px,6.4vw,84px)] leading-[0.98] font-semibold tracking-[-0.045em] text-white">
@@ -81,8 +84,8 @@ export default function BogoBanner() {
               </h1>
 
               <p className="mt-5 max-w-[40ch] font-sans text-[16px] leading-[1.6] text-[#D5E1F5] sm:text-[17px]">
-                Get one free for every one you pay for. No code needed, your
-                savings appear in the cart.
+                Every item you add comes with a matching one free. It appears
+                in your cart automatically. No code needed.
               </p>
 
               <Link
@@ -92,6 +95,11 @@ export default function BogoBanner() {
                 Shop the offer
                 <ArrowDown size={17} aria-hidden="true" />
               </Link>
+
+              <p className="m-0 mt-5 max-w-[46ch] font-sans text-[13px] leading-[1.6] text-[#B9CAE6]">
+                Research Supplies excluded. Free item matches the item and
+                strength added. Research use only.
+              </p>
             </div>
 
             {/* THE PAIR */}
@@ -115,26 +123,22 @@ export default function BogoBanner() {
           {/* WHAT IT ADDS UP TO */}
 
           <ul className="m-0 grid list-none grid-cols-3 border-t border-white/15 bg-[#04102c]/55 p-0">
-            {deals.map(({ take, pay }) => (
+            {deals.map(({ add, take }) => (
               <li
                 key={take}
                 className="flex flex-col items-center gap-0.5 border-l border-white/15 px-2 py-4 text-center first:border-l-0 sm:flex-row sm:justify-center sm:gap-3 sm:py-5"
               >
                 <span className="font-heading text-[19px] leading-tight font-semibold tracking-[-0.02em] text-white sm:text-[24px]">
-                  Take {take}
+                  Add {add}
                 </span>
                 <span className="font-sans text-[13px] font-semibold text-[#F1CA7D] sm:text-[16px]">
-                  pay for {pay}
+                  take home {take}
                 </span>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="text-muted mt-4 px-2 text-center font-sans text-[13px] leading-relaxed">
-          The lower-priced item in each pair is free. Research Supplies
-          excluded. Research use only.
-        </p>
       </div>
     </header>
   );

@@ -1,5 +1,5 @@
 import ShopClient from "@/components/shop/ShopClient";
-import { isBogoLive } from "@/lib/wp/bogo";
+import { getBogoOffer } from "@/lib/wp/bogo";
 
 export const metadata = {
   title: "Sales & Special Offers | Voltera Sciences",
@@ -8,7 +8,7 @@ export const metadata = {
 };
 
 export default async function SalesPage({ searchParams }) {
-  const [params, bogoLive] = await Promise.all([searchParams, isBogoLive()]);
+  const [params, bogoOffer] = await Promise.all([searchParams, getBogoOffer()]);
 
   return (
     <ShopClient
@@ -20,7 +20,8 @@ export default async function SalesPage({ searchParams }) {
       initialSearch={params?.search || ""}
       initialCategory={params?.category || "all"}
       mode="sale"
-      bogoLive={bogoLive}
+      bogoLive={Boolean(bogoOffer)}
+      bogoOffer={bogoOffer}
     />
   );
 }
