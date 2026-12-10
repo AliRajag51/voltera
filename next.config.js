@@ -3,6 +3,7 @@
  * This is especially useful for Docker builds.
  */
 import "./src/env.js";
+import { oldLinkRedirects } from "./src/old-links.js";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 
 /** @type {import("next").NextConfig} */
@@ -35,6 +36,7 @@ const config = {
         destination: "https://www.volterasciences.com/:path*",
         permanent: false,
       },
+      ...oldLinkRedirects(),
     ];
   },
 };

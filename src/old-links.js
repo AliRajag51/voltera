@@ -1,0 +1,65 @@
+/*
+ * Old WordPress addresses -> the matching page on this site, so bookmarks,
+ * search results and partner links keep working. Query strings (?ref=, utm_*)
+ * are carried over by Next. Order matters: the first match wins.
+ */
+
+/* Pages that moved for good. */
+const MOVED = [
+  // Products and categories. ":rest*" keeps partner links (/product/x/ref/7).
+  ["/product/:slug/:rest*", "/products/:slug/:rest*"],
+  ["/product-category/bac-water/:rest*", "/shop?category=supplies"],
+  ["/product-category/:slug/:rest*", "/shop?category=:slug"],
+  ["/product-tag/:rest*", "/shop"],
+  ["/shop/page/:rest*", "/shop"],
+
+  // Certificates
+  ["/coa-library/:rest*", "/coa"],
+
+  // Account
+  ["/my-account/orders/:rest*", "/account/orders"],
+  ["/my-account/view-order/:rest*", "/account/orders"],
+  ["/my-account/downloads/:rest*", "/account/downloads"],
+  ["/my-account/edit-address/:rest*", "/account/addresses"],
+  ["/my-account/edit-account/:rest*", "/account/details"],
+  ["/my-account/payment-methods/:rest*", "/account/payment-methods"],
+  ["/my-account/lost-password/:rest*", "/account/lost-password"],
+  ["/my-account/:rest*", "/account"],
+
+  // Policies and other pages
+  ["/terms-conditions", "/terms-and-conditions"],
+  ["/refund-returns", "/refund-policy"],
+  ["/shipping-policy-new", "/shipping-policy"],
+  ["/thank-you", "/"],
+  ["/hello-world", "/"],
+];
+
+/* Affiliate pages still live on WordPress. Only www sends visitors there, so
+   this can never loop if another host ever serves this site. */
+const WORDPRESS_ONLY = ["/affiliate-area", "/affiliate-login", "/affiliate-registration"];
+
+export function oldLinkRedirects() {
+  return [
+    // A password-reset link from a WooCommerce email.
+    {
+      source: "/my-account/lost-password",
+      has: [{ type: "query", key: "key" }],
+      destination: "/account/reset-password",
+      permanent: true,
+    },
+    // WordPress's search: /?s=bpc&post_type=product
+    {
+      source: "/",
+      has: [{ type: "query", key: "s", value: "(?<term>.+)" }],
+      destination: "/shop?search=:term",
+      permanent: true,
+    },
+    ...MOVED.map(([source, destination]) => ({ source, destination, permanent: true })),
+    ...WORDPRESS_ONLY.map((path) => ({
+      source: `${path}/:rest*`,
+      has: [{ type: "host", value: "www.volterasciences.com" }],
+      destination: `https://volterasciences.com${path}/:rest*`,
+      permanent: false,
+    })),
+  ];
+}
