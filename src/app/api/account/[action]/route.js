@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { needsTwoFactorCode } from "@/lib/wp/two-factor";
 import { bridgeApi, bridgeReadApi } from "@/lib/wp/store-api";
 import {
   AUTH_COOKIE,
@@ -155,8 +156,9 @@ async function signInOrRegister(request, mode, body) {
   }
   // Two-factor accounts (WordPress admins): Wordfence accepts the code directly
   // after the password, and does all the checking itself.
+  let code = "";
   if (mode === "signin") {
-    const code = text(body.code, 40).replace(/[\s-]/g, "");
+    code = text(body.code, 40).replace(/[\s-]/g, "");
     if (code && !/^(\d{6}|[a-f0-9]{16})$/i.test(code)) {
       return json({ error: "Enter the 6-digit code from your authenticator app." }, 400);
     }
@@ -174,6 +176,20 @@ async function signInOrRegister(request, mode, body) {
   try {
     result = await bridgeApi(mode === "register" ? "/register" : "/signin", payload);
   } catch (error) {
+    if (mode === "signin" && error?.code === "nvm_bad_credentials") {
+      if (code) {
+        return json(
+          { error: "That password or code is not correct. Try the newest code.", twoFactor: true },
+          401,
+        );
+      }
+      if (await needsTwoFactorCode(payload.email, payload.password)) {
+        return json(
+          { error: "Enter the 6-digit code from your authenticator app.", twoFactor: true },
+          401,
+        );
+      }
+    }
     return failure(error, "Sign-in is temporarily unavailable. Please try again.");
   }
 

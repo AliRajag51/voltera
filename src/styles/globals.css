@@ -2044,8 +2044,20 @@
 }
 
 /* White sections that follow another white section share one gap. */
-.section-flow > :is(#shipping-coverage ~ section) {
+.section-flow > :is(#faqs + section) {
   padding-top: 0;
+}
+
+/* Homepage rhythm: white and blue sections alternate in the order they appear. */
+.section-flow > :is(.why-band, #how-it-works) {
+  background:
+    radial-gradient(40% 60% at 4% 70%, rgb(206 227 247 / 85%), transparent 72%),
+    radial-gradient(38% 60% at 96% 20%, rgb(196 220 242 / 80%), transparent 72%),
+    linear-gradient(180deg, #f4f9fe 0%, #e9f3fc 55%, #f6faff 100%);
+}
+
+.section-flow > #shipping-coverage {
+  background: #fff;
 }
 
 /* Solid navy fills (buttons, chips, icon tiles) use the CTA navy everywhere.

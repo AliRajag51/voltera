@@ -168,19 +168,20 @@ export default function HomePage() {
 
       <WhyChooseUs />
 
-      <CardSlider />
+      <ResearchShowcase />
 
       <ProductVerification />
 
-      <ResearchShowcase />
+      <CardSlider />
 
       <HowItWork />
+
+      <USShippingCoverage />
 
       <PeptideIndex />
 
       {/* <FiveChecks /> */}
 
-      <USShippingCoverage />
       <Faqs />
       <CTASection />
     </main>

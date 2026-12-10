@@ -43,7 +43,11 @@ async function api(action, data) {
     body: JSON.stringify(data),
   });
   const json = await res.json();
-  if (!res.ok) throw new Error(json.error || "Request failed.");
+  if (!res.ok) {
+    const error = new Error(json.error || "Request failed.");
+    error.twoFactor = json.twoFactor === true;
+    throw error;
+  }
   return json;
 }
 function Field({
@@ -140,6 +144,7 @@ function Empty({ icon: Icon, title, description, href, action }) {
 function AuthForms({ section, onSuccess }) {
   // Each form keeps its own values: typing in one never fills the other.
   const [login, setLogin] = useState({ email: "", password: "", code: "" });
+  // Shown only when WordPress says this account needs a two-factor code.
   const [useCode, setUseCode] = useState(false);
   const [register, setRegister] = useState({
     first_name: "",
@@ -153,7 +158,15 @@ function AuthForms({ section, onSuccess }) {
     [error, setError] = useState("");
   const changer = (set) => (e) =>
     set((p) => ({ ...p, [e.target.name]: e.target.value }));
-  const changeLogin = changer(setLogin),
+  const changeLogin = (e) => {
+      // Another account: it may not need a code.
+      if (e.target.name === "email" && useCode) {
+        setUseCode(false);
+        setLogin((p) => ({ ...p, email: e.target.value, code: "" }));
+        return;
+      }
+      changer(setLogin)(e);
+    },
     changeRegister = changer(setRegister),
     changeForgot = changer(setForgot);
   async function submit(e, action) {
@@ -171,6 +184,10 @@ function AuthForms({ section, onSuccess }) {
       }
     } catch (e) {
       setError(e.message);
+      if (action === "login" && e.twoFactor) {
+        setUseCode(true);
+        setLogin((p) => ({ ...p, code: "" }));
+      }
     } finally {
       setBusy("");
     }
@@ -238,23 +255,14 @@ function AuthForms({ section, onSuccess }) {
             onChange={changeLogin}
             autoComplete="current-password"
           />
-          {useCode ? (
+          {useCode && (
             <Field
               label="Two-factor code"
               name="code"
               value={login.code}
               onChange={changeLogin}
-              required={false}
               autoComplete="one-time-code"
             />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setUseCode(true)}
-              className="text-muted hover:text-primary text-ng-data underline underline-offset-4"
-            >
-              Have a two-factor code? (admin accounts)
-            </button>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Button busy={busy === "login"}>Sign in</Button>
