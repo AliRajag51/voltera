@@ -120,7 +120,7 @@ export default function KitProductCard({
           {/* TITLE */}
 
           <Link href={`/products/${product.slug}`} className="block">
-            <h3 className="font-heading group-hover:text-primary text-ng-body min-h-[36px] leading-[1.25] font-medium tracking-[-0.03em] text-[var(--navy)] transition-colors sm:min-h-[42px] sm:text-base md:text-lg">
+            <h3 className="font-heading group-hover:text-primary text-ng-body leading-[1.25] font-medium tracking-[-0.03em] text-[var(--navy)] transition-colors sm:text-base md:text-lg">
               {product.name}
             </h3>
           </Link>
@@ -129,7 +129,7 @@ export default function KitProductCard({
             VARIANT SELECTOR
         ========================================== */}
 
-          <div className="mt-1 min-h-[24px] sm:mt-0 sm:min-h-[32px]">
+          <div className="mt-2 min-h-[24px] sm:mt-3 sm:min-h-[32px]">
             {variants.length > 1 ? (
               <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-1.5">
                 {variants.map((item, index) => {
@@ -162,7 +162,7 @@ export default function KitProductCard({
               <span
                 aria-current="true"
                 title={variant?.label}
-                className={`${PILL_BASE} ${PILL_SELECTED}`}
+                className={`${PILL_BASE} ${PILL_SELECTED} align-top`}
               >
                 {shortLabel(variant?.label ?? "Standard")}
               </span>
