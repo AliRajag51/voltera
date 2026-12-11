@@ -43,6 +43,13 @@ export function oldLinkRedirects() {
     // Vercel's own address for this site: send visitors to the real one. API
     // calls are left alone so nothing in progress breaks.
     {
+      // On Vercel the pattern below does not match the home page.
+      source: "/",
+      has: [{ type: "host", value: "voltera-roan.vercel.app" }],
+      destination: "https://www.volterasciences.com/",
+      permanent: false,
+    },
+    {
       source: "/:path((?!api/|_next/).*)",
       has: [{ type: "host", value: "voltera-roan.vercel.app" }],
       destination: "https://www.volterasciences.com/:path",
