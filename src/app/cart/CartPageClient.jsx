@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  LoaderCircle,
   ArrowRight,
   Check,
   Minus,
@@ -215,7 +216,13 @@ function ManifestLine({ item }) {
     : null;
 
   return (
-    <li className="border-primary/10 flex gap-3.5 border-t py-3.5 first:border-t-0 first:pt-0 sm:gap-4">
+    <li
+      aria-busy={item.removing || undefined}
+      inert={item.removing}
+      className={`border-primary/10 flex gap-3.5 border-t py-3.5 transition-opacity first:border-t-0 first:pt-0 sm:gap-4 ${
+        item.removing ? "opacity-50" : ""
+      }`}
+    >
       <Link
         href={`/products/${item.slug}`}
         aria-label={`View ${item.name}`}
@@ -249,7 +256,16 @@ function ManifestLine({ item }) {
               </s>
             )}
             {item.pending ? (
-              <span className="text-muted text-[13px] font-semibold">Updating…</span>
+              <span className="text-muted text-[13px] font-semibold">
+                {(item.removing || String(item.key).startsWith("pending-")) && (
+                  <LoaderCircle
+                    size={13}
+                    aria-hidden="true"
+                    className="mr-1 inline animate-spin motion-reduce:animate-none"
+                  />
+                )}
+                {item.removing ? "Removing…" : String(item.key).startsWith("pending-") ? "Adding…" : "Updating…"}
+              </span>
             ) : item.free ? (
               <span className="rounded-full bg-[#FFF3D6] px-2.5 py-0.5 text-[12px] font-bold tracking-wide text-[#8A6418]">
                 FREE

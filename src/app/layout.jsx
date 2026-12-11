@@ -1,6 +1,7 @@
 import CartShell from "@/components/cart/CartShell";
 import { CatalogProvider } from "@/context/CatalogContext";
 import { cookies } from "next/headers";
+import { isBogoKnownLive } from "@/lib/wp/bogo";
 import { getVisibleCatalog } from "@/lib/wp/catalog";
 import MembersCatalogPopup from "@/components/MembersCatalogPopup";
 import SiteScripts from "@/components/SiteScripts";
@@ -118,6 +119,7 @@ export default async function RootLayout({ children }) {
   // product to the cart (CartContext).
   const signedIn = Boolean((await cookies()).get("wp_auth")?.value);
   const products = await getVisibleCatalog().catch(() => []);
+  const bogoLive = await isBogoKnownLive();
 
   return (
     <html
@@ -146,7 +148,7 @@ export default async function RootLayout({ children }) {
           />
         </noscript>
         <SiteScripts />
-        <CatalogProvider products={products} signedIn={signedIn}>
+        <CatalogProvider products={products} signedIn={signedIn} bogoLive={bogoLive}>
         <CartShell>
           <ResearcherGate />
           {!signedIn && <MembersCatalogPopup />}

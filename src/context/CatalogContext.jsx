@@ -9,11 +9,21 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
  */
 const CatalogContext = createContext(null);
 
-export function CatalogProvider({ products = [], signedIn = false, children }) {
-  // Whether a buy-one-get-one offer is running; unknown reads as "no".
-  const [bogoLive, setBogoLive] = useState(false);
+export function CatalogProvider({
+  products = [],
+  signedIn = false,
+  bogoLive: bogoKnownLive = false,
+  children,
+}) {
+  // Whether a buy-one-get-one offer is running. The server usually knows, so
+  // badges come with the page; otherwise ask, and until then it reads as "no".
+  const [bogoLive, setBogoLive] = useState(bogoKnownLive);
 
   useEffect(() => {
+    if (bogoKnownLive) {
+      setBogoLive(true);
+      return;
+    }
     let active = true;
     fetch("/api/bogo")
       .then((res) => (res.ok ? res.json() : null))
@@ -22,7 +32,7 @@ export function CatalogProvider({ products = [], signedIn = false, children }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [bogoKnownLive]);
 
   const value = useMemo(() => {
     const active = products.filter((product) => product.active !== false);

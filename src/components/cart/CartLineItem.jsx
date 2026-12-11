@@ -2,14 +2,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { LoaderCircle, Minus, Plus, Trash2 } from "lucide-react";
 import { formatCartMoney, useCart } from "@/context/CartContext";
 
 export default function CartLineItem({ item, onNavigate }) {
   const { updateQuantity, removeItem } = useCart();
   const canIncrease = item.maxStock == null || item.quantity < item.maxStock;
   return (
-    <article className="flex gap-3 border-b border-[#e5edf5] py-4 last:border-b-0">
+    <article
+      aria-busy={item.removing || undefined}
+      inert={item.removing}
+      className={`flex gap-3 border-b border-[#e5edf5] py-4 transition-opacity last:border-b-0 ${
+        item.removing ? "opacity-50" : ""
+      }`}
+    >
       <Link
         href={`/products/${item.slug}`}
         onClick={onNavigate}
@@ -46,7 +52,16 @@ export default function CartLineItem({ item, onNavigate }) {
               </s>
             )}
             {item.pending ? (
-              <span className="text-[12px] font-semibold text-[#788aa0]">Updating…</span>
+              <span className="text-[12px] font-semibold text-[#788aa0]">
+                {(item.removing || String(item.key).startsWith("pending-")) && (
+                  <LoaderCircle
+                    size={13}
+                    aria-hidden="true"
+                    className="mr-1 inline animate-spin motion-reduce:animate-none"
+                  />
+                )}
+                {item.removing ? "Removing…" : String(item.key).startsWith("pending-") ? "Adding…" : "Updating…"}
+              </span>
             ) : item.free ? (
               <span className="rounded-full bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-bold tracking-wide text-[#8A6418]">
                 FREE

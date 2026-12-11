@@ -18,6 +18,7 @@ import { storeApi } from "./store-api";
 
 const CHECK_EVERY_SECONDS = 600;
 const TOO_OLD_MS = 60 * 60 * 1000;
+const REST_AFTER_FAILURE_MS = 60 * 1000;
 
 /** Bac Water and other supplies are never part of the BOGO. */
 export const isBogoProduct = (product) => product.form !== "supplies";
@@ -50,7 +51,7 @@ async function offerOn(id) {
   return lines.reduce((sum, item) => sum + Number(item.quantity), 0) > 2 ? "match" : "mix";
 }
 
-async function checkCart() {
+async function askCart() {
   const catalog = await getCatalog();
   const ids = catalog
     .filter(
@@ -69,6 +70,29 @@ async function checkCart() {
   let offer = await offerOn(ids[0]);
   if (!offer && ids.length > 1) offer = await offerOn(ids[1]);
   return { offer, at: Date.now() };
+}
+
+let asking = null;
+let failedAt = 0;
+
+/**
+ * One question at a time, and a rest after a failed one, so that busy pages
+ * never pile checks onto a WordPress that is already slow.
+ */
+async function checkCart() {
+  if (asking) return asking;
+  if (Date.now() - failedAt < REST_AFTER_FAILURE_MS) {
+    throw new Error("the last check failed; waiting before another.");
+  }
+  asking = askCart()
+    .catch((error) => {
+      failedAt = Date.now();
+      throw error;
+    })
+    .finally(() => {
+      asking = null;
+    });
+  return asking;
 }
 
 const cachedCheck = unstable_cache(checkCart, ["bogo-live-v3"], {
@@ -90,4 +114,19 @@ export async function getBogoOffer() {
 
 export async function isBogoLive() {
   return Boolean(await getBogoOffer());
+}
+
+/**
+ * For every page: true when the offer is known to be running, without keeping
+ * the page waiting. The answer is nearly always saved already; when it is not,
+ * this says false and the browser asks /api/bogo.
+ */
+export async function isBogoKnownLive(waitMs = 400) {
+  let timer;
+  const tooSlow = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(false), waitMs);
+  });
+  const live = await Promise.race([isBogoLive(), tooSlow]);
+  clearTimeout(timer);
+  return live;
 }

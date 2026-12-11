@@ -34,7 +34,11 @@ export default function CartKit({ kit, onNavigate }) {
   return (
     <section
       aria-label={`Your Kit of ${kit.size} items`}
-      className="overflow-hidden rounded-[20px] border border-[#D8B46A]/70 bg-[#FFFCF5]"
+      aria-busy={kit.removing || undefined}
+      inert={kit.removing}
+      className={`overflow-hidden rounded-[20px] border border-[#D8B46A]/70 bg-[#FFFCF5] transition-opacity ${
+        kit.removing ? "opacity-50" : ""
+      }`}
     >
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[#D8B46A]/40 bg-[#FFF6E3] px-4 py-3.5">
         <div>
@@ -48,8 +52,8 @@ export default function CartKit({ kit, onNavigate }) {
           )}
         </div>
         <span className="rounded-full bg-white px-3 py-1 font-sans text-[13px] font-bold whitespace-nowrap text-[#8A6418] tabular-nums">
-          Kit savings: {kit.percent}%
-          {kit.savings > 0 && ` (−${formatCartMoney(kit.savings)})`}
+          {kit.removing ? "Removing…" : `Kit savings: ${kit.percent}%`}
+          {!kit.removing && kit.savings > 0 && ` (−${formatCartMoney(kit.savings)})`}
         </span>
       </header>
 

@@ -117,6 +117,7 @@ export default function CartDrawer() {
 
               <p className="text-muted text-ng-data mt-1 font-sans">
                 {itemCount} {itemCount === 1 ? "item" : "items"} in your cart
+                {busy && " · Updating…"}
               </p>
             </div>
           </div>
@@ -126,12 +127,13 @@ export default function CartDrawer() {
               <>
                 <button
                   type="button"
+                  disabled={busy}
                   onClick={() => {
                     closeRef.current?.focus();
                     clearCart();
                   }}
                   aria-label="Clear all cart items"
-                  className="group border-primary/10 text-muted text-ng-data inline-flex h-8 items-center justify-center gap-1.5 rounded-full border bg-white px-2.5 font-sans font-semibold whitespace-nowrap transition-all duration-300 hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:h-9 sm:px-3"
+                  className="group border-primary/10 text-muted text-ng-data inline-flex h-8 items-center justify-center gap-1.5 rounded-full border bg-white px-2.5 font-sans font-semibold whitespace-nowrap transition-all duration-300 hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:pointer-events-none disabled:opacity-50 sm:h-9 sm:px-3"
                 >
                   <Trash2
                     size={14}

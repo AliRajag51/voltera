@@ -20,10 +20,10 @@ import {
  * price — WooCommerce applies sale prices, BOGO and discount rules, and its
  * totals are the only ones shown.
  *
- * WooCommerce takes seconds to answer, so a change is shown at once and marked
- * `pending`: the line and its quantity appear straight away, its price reads
- * "Updating…" until WooCommerce's own figure arrives, and a refused change
- * simply disappears again.
+ * WooCommerce takes seconds to answer. Until it does, the line being changed is
+ * marked `pending` ("Adding…", "Updating…") or `removing` ("Removing…"). A line
+ * leaves the cart only when WooCommerce says it has; counts and totals are
+ * always WooCommerce's. A refused change simply goes back, with the reason.
  *
  * The public API (addItem, addKit, removeItem, updateQuantity, clearCart, the
  * drawer controls and the free-shipping figures) is unchanged, so the
@@ -63,6 +63,8 @@ const EMPTY = {
 const QUANTITY_PAUSE_MS = 400;
 // Returning to the tab re-reads the cart at most this often.
 const REFRESH_EVERY_MS = 15_000;
+// A change that has no answer by then is checked against the real cart.
+const ANSWER_WITHIN_MS = 60_000;
 
 const isPendingKey = (key) => String(key).startsWith("pending-");
 
@@ -71,26 +73,34 @@ function withPending(items, adds, edits) {
   const view = [];
   for (const item of items) {
     const wanted = edits[item.key];
-    if (wanted === 0) continue;
     view.push(
-      wanted != null && wanted !== item.quantity
-        ? { ...item, quantity: wanted, pending: true }
-        : item,
+      wanted === 0
+        ? { ...item, pending: true, removing: true }
+        : wanted != null && wanted !== item.quantity
+          ? { ...item, quantity: wanted, pending: true }
+          : item,
     );
   }
   for (const add of adds) {
-    const at = view.findIndex((item) => item.id === add.id && !item.free && !item.kit);
+    const at = view.findIndex(
+      (item) => item.id === add.id && !item.free && !item.kit && !item.removing,
+    );
     if (at >= 0) {
       view[at] = { ...view[at], quantity: view[at].quantity + add.quantity, pending: true };
     } else {
       view.push(add);
     }
   }
-  // What is being taken out takes its free match along, and gifts never stay
-  // in a cart with nothing paid for.
-  const paid = new Set(view.filter((item) => !item.free).map((item) => item.id));
-  if (!paid.size) return [];
-  return view.filter((item) => !item.autoFree || paid.has(item.id));
+  // What is being taken out takes its free match along.
+  const leaving = new Set(view.filter((item) => item.removing).map((item) => item.id));
+  const staying = new Set(
+    view.filter((item) => !item.free && !item.removing).map((item) => item.id),
+  );
+  return view.map((item) =>
+    item.autoFree && !item.removing && leaving.has(item.id) && !staying.has(item.id)
+      ? { ...item, pending: true, removing: true }
+      : item,
+  );
 }
 
 async function cartRequest(body) {
@@ -100,6 +110,9 @@ async function cartRequest(body) {
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
     credentials: "same-origin",
+    signal: AbortSignal.timeout(ANSWER_WITHIN_MS),
+  }).catch(() => {
+    throw new Error("The store did not answer. Please check your cart and try again.");
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -110,6 +123,69 @@ async function cartRequest(body) {
     throw error;
   }
   return data.cart || EMPTY;
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Two tabs share one WooCommerce cart, so their changes take turns.
+const CART_LOCK = "voltera-cart-write";
+const LOCK_PATIENCE_MS = 8_000;
+
+function inTurn(change) {
+  return typeof navigator !== "undefined" && navigator.locks?.request
+    ? navigator.locks.request(CART_LOCK, change)
+    : change();
+}
+
+/** Resolves once no other tab is changing the cart, or after a few seconds. */
+async function othersDone() {
+  if (typeof navigator === "undefined" || !navigator.locks?.request) return;
+  await navigator.locks
+    .request(CART_LOCK, { signal: AbortSignal.timeout(LOCK_PATIENCE_MS) }, () => {})
+    .catch(() => {});
+}
+
+/** Does the cart already show what this removal or quantity change asked for? */
+function reflects(cart, body) {
+  if (body.action === "remove") return !cart.items.some((item) => item.key === body.key);
+  if (body.action === "update") {
+    return cart.items.some((item) => item.key === body.key && item.quantity === body.quantity);
+  }
+  if (body.action === "clear") return !cart.items.length;
+  if (body.action === "kit" && body.op === "remove") {
+    return !cart.items.some((item) => item.kit === body.kit);
+  }
+  return false;
+}
+
+// Asking twice to take a line out, or to set it to 3, is harmless. Asking twice
+// to add one is not, so an add is never sent again.
+const canRepeat = (body) => body.action === "remove" || body.action === "update";
+
+/**
+ * Make one change. When the store does not answer, the change may still have
+ * happened: the real cart is read before calling it a failure, and a harmless
+ * change is tried once more.
+ */
+async function change(body) {
+  try {
+    return await cartRequest(body);
+  } catch (failure) {
+    if (failure.cart || (failure.status && failure.status < 500)) throw failure;
+    await wait(500);
+    let real = await cartRequest().catch(() => null);
+    if (real && reflects(real, body)) return real;
+    if (real && canRepeat(body)) {
+      try {
+        return await cartRequest(body);
+      } catch {
+        real = (await cartRequest().catch(() => null)) || real;
+        if (reflects(real, body)) return real;
+      }
+    }
+    failure.cart = real;
+    throw failure;
+  }
 }
 
 export function CartProvider({ children }) {
@@ -133,22 +209,22 @@ export function CartProvider({ children }) {
   // Serialise writes so two quick clicks cannot race each other's token.
   const queue = useRef(Promise.resolve());
 
-  const run = useCallback((body) => {
+  // `settle` drops the change's mark in the same update as the answer, so the
+  // two are never both counted.
+  const run = useCallback((body, settle) => {
     activity.current += 1;
     writing.current += 1;
+    setError("");
     const task = queue.current.then(async () => {
       setPending((count) => count + 1);
-      setError("");
       try {
-        const next = await cartRequest(body);
+        const next = await inTurn(() => change(body));
         setCart(next);
+        settle?.();
         return next;
       } catch (failure) {
         if (failure.cart) setCart(failure.cart);
-        else if (!failure.status || failure.status >= 500) {
-          // No answer does not mean no change: show what the cart really holds.
-          await cartRequest().then(setCart).catch(() => {});
-        }
+        settle?.();
         setError(failure.message);
         throw failure;
       } finally {
@@ -162,8 +238,11 @@ export function CartProvider({ children }) {
   }, []);
 
   const refresh = useCallback(async () => {
-    const started = activity.current;
     lastRefresh.current = Date.now();
+    // Never read while a change is on its way, in this tab or another.
+    await queue.current;
+    await othersDone();
+    const started = activity.current;
     try {
       const next = await cartRequest();
       if (activity.current === started && writing.current === 0) setCart(next);
@@ -249,12 +328,9 @@ export function CartProvider({ children }) {
       ]);
       if (options.open !== false) setIsOpen(true);
 
-      let next;
-      try {
-        next = await run({ action: "add", id, quantity: units });
-      } finally {
-        setAdds((list) => list.filter((add) => add.key !== key));
-      }
+      const next = await run({ action: "add", id, quantity: units }, () =>
+        setAdds((list) => list.filter((add) => add.key !== key)),
+      );
       try {
         trackAddToCart({ product, variant, quantity: units });
       } catch {
@@ -334,8 +410,7 @@ export function CartProvider({ children }) {
       if (isPendingKey(key)) return;
       clearTimeout(timers.current[key]);
       setEdits((current) => ({ ...current, [key]: 0 }));
-      await run({ action: "remove", key }).catch(() => {});
-      settleEdit(key, 0);
+      await run({ action: "remove", key }, () => settleEdit(key, 0)).catch(() => {});
     },
     [run, settleEdit],
   );
@@ -352,14 +427,22 @@ export function CartProvider({ children }) {
       setEdits((current) => ({ ...current, [key]: next }));
       // Several quick clicks become one request.
       timers.current[key] = setTimeout(async () => {
-        await run({ action: "update", key, quantity: next }).catch(() => {});
-        settleEdit(key, next);
+        await run({ action: "update", key, quantity: next }, () =>
+          settleEdit(key, next),
+        ).catch(() => {});
       }, QUANTITY_PAUSE_MS);
     },
     [run, removeItem, settleEdit],
   );
 
-  const clearCart = useCallback(() => run({ action: "clear" }), [run]);
+  const clearCart = useCallback(async () => {
+    const keys = cart.items.map((item) => item.key);
+    keys.forEach((key) => clearTimeout(timers.current[key]));
+    setEdits(Object.fromEntries(keys.map((key) => [key, 0])));
+    await run({ action: "clear" }, () => keys.forEach((key) => settleEdit(key, 0))).catch(
+      () => {},
+    );
+  }, [cart.items, run, settleEdit]);
   const applyCoupon = useCallback((code) => run({ action: "apply-coupon", code }), [run]);
   const removeCoupon = useCallback((code) => run({ action: "remove-coupon", code }), [run]);
 
@@ -371,8 +454,9 @@ export function CartProvider({ children }) {
         ...current,
         ...Object.fromEntries(keys.map((key) => [key, 0])),
       }));
-      await run({ action: "kit", op: "remove", kit: id }).catch(() => {});
-      keys.forEach((key) => settleEdit(key, 0));
+      await run({ action: "kit", op: "remove", kit: id }, () =>
+        keys.forEach((key) => settleEdit(key, 0)),
+      ).catch(() => {});
     },
     [cart.items, run, settleEdit],
   );
@@ -392,6 +476,7 @@ export function CartProvider({ children }) {
         );
         return {
           ...kit,
+          removing: paid.length > 0 && paid.every((item) => item.removing),
           lines: paid,
           matches: lines.filter((item) => item.free && !item.kitGift),
           gift: lines.find((item) => item.kitGift) || null,
@@ -410,9 +495,7 @@ export function CartProvider({ children }) {
       // Everything that is not part of a kit.
       looseItems: items.filter((item) => !inKit.has(item.kit)),
       kitOffers,
-      itemCount: waiting
-        ? items.reduce((sum, item) => sum + item.quantity, 0)
-        : cart.itemCount,
+      itemCount: cart.itemCount,
       subtotal,
       discount: cart.discount,
       shipping: cart.shipping,
