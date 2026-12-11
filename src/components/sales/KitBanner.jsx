@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Droplet } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { getKitOptions } from "@/data/kit";
 
@@ -53,13 +53,6 @@ export default function KitBanner({ bogoOffer = null }) {
             Buying 5 or more? Pick a kit size, then mix and match the products
             you want.
           </p>
-
-          {kitOffers && (
-            <p className="m-0 mt-3 flex items-center gap-2 font-sans text-[14px] font-semibold text-[#8A6418]">
-              <Droplet size={17} aria-hidden="true" className="shrink-0" />
-              Free 10ml Bac Water with every kit
-            </p>
-          )}
         </div>
 
         <div aria-hidden="true" className="hidden items-end xl:flex">
@@ -104,11 +97,42 @@ export default function KitBanner({ bogoOffer = null }) {
 
         <Link
           href="/build-your-own-kit"
-          className="bg-primary hover:bg-primary-light inline-flex h-13 items-center justify-center gap-2.5 rounded-full px-8 font-sans text-[15px] font-bold whitespace-nowrap text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold-deep)]"
+          className="bg-primary hover:bg-primary-light inline-flex max-lg:order-2 h-13 items-center justify-center gap-2.5 rounded-full px-8 font-sans text-[15px] font-bold whitespace-nowrap text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold-deep)]"
         >
           Build your kit
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
+
+        {/* Comes with every kit. On a phone it sits above the button. */}
+        {kitOffers && (
+          <div className="relative col-span-full overflow-hidden rounded-[20px] border border-[#E9CB8C] bg-[linear-gradient(100deg,#FFF6E0_0%,#FFFBF1_46%,#EDF5FD_100%)] max-lg:order-1 lg:-mb-1">
+            <div className="flex items-center gap-4 pr-4 pl-5 sm:gap-6 sm:pr-8 sm:pl-8">
+              <div aria-hidden="true" className="w-[48px] shrink-0 py-3 sm:w-[54px]">
+                <Image
+                  src="/pngs/vials/bac-water-10ml.png"
+                  alt=""
+                  width={444}
+                  height={916}
+                  sizes="54px"
+                  className="h-auto w-full rotate-[5deg] drop-shadow-[0_8px_12px_rgba(21,46,77,0.28)]"
+                />
+              </div>
+
+              <p className="m-0 min-w-0 flex-1 py-4">
+                <span className="font-heading text-primary block text-[19px] leading-tight font-semibold tracking-[-0.025em] sm:text-[24px]">
+                  10ml Bac Water, on us
+                </span>
+                <span className="text-muted mt-1 block font-sans text-[13.5px] leading-snug sm:text-[15px]">
+                  Comes free with every kit you build.
+                </span>
+              </p>
+
+              <span className="shrink-0 rounded-full bg-[image:var(--gold-metal)] px-3.5 py-1.5 font-sans text-[13px] font-extrabold tracking-wide text-[#3d2807] shadow-[0_6px_14px_rgba(152,98,29,0.22)] sm:px-5 sm:py-2 sm:text-[15px]">
+                FREE
+              </span>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -9,8 +9,18 @@ const benefits = [
     description: "With Venmo, Cash App or Zelle",
     icon: Wallet,
   },
-  { title: "$150+", description: "Free ground shipping", icon: Truck },
-  { title: "$250+", description: "Free two-day shipping", icon: Zap },
+  {
+    title: "$150+",
+    description: "Free ground shipping",
+    gift: "+ 3ml Bac Water",
+    icon: Truck,
+  },
+  {
+    title: "$250+",
+    description: "Free two-day shipping",
+    gift: "+ 10ml Bac Water",
+    icon: Zap,
+  },
 ];
 
 // Falling gold dots. Fixed positions so server and client render the same.
@@ -66,7 +76,7 @@ export default function AnnouncementBar() {
 
         <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-5">
           <dl className="sale-bar-steps grid flex-1 grid-cols-3 gap-2 lg:flex lg:gap-3">
-            {benefits.map(({ title, description, icon: Icon }) => (
+            {benefits.map(({ title, description, gift, icon: Icon }) => (
               <div
                 key={title}
                 className="sale-bar-step relative flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-1.5 py-2.5 text-center xl:flex-row xl:gap-2.5 xl:px-3 xl:text-left"
@@ -83,6 +93,11 @@ export default function AnnouncementBar() {
                   </dt>
                   <dd className="mt-0.5 text-[11px] leading-tight text-white/80 xl:text-xs">
                     {description}
+                    {gift && (
+                      <span className="sale-bar-gift mt-0.5 block font-bold xl:whitespace-nowrap">
+                        {gift}
+                      </span>
+                    )}
                   </dd>
                 </div>
               </div>

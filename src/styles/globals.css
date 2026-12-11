@@ -1818,7 +1818,8 @@
   background: linear-gradient(110deg, #d9a94f, #ffedb5 50%, #d9a94f);
 }
 
-.sale-bar-free { color: var(--gold-light); }
+.sale-bar-free,
+.sale-bar-gift { color: var(--gold-light); }
 
 .sale-bar-step {
   border: 1px solid rgb(232 199 123 / 32%);

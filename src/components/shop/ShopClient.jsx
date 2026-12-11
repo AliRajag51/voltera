@@ -15,6 +15,7 @@ import Link from "next/link";
 import ActiveOffers from "../sales/ActiveOffers";
 import BogoBanner from "../sales/BogoBanner";
 import KitBanner from "../sales/KitBanner";
+import RewardTiers from "../sales/RewardTiers";
 
 import { isProductOnSale, getProductMaxDiscount } from "@/lib/sales";
 
@@ -129,6 +130,8 @@ export default function ShopClient({
   return (
     <main className="min-h-screen">
       {isSalesPage ? <BogoBanner /> : <ShopFeatured />}
+
+      {isSalesPage && <RewardTiers />}
 
       {isSalesPage && <KitBanner bogoOffer={bogoOffer} />}
 
