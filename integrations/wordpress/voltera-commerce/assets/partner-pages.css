@@ -1,0 +1,116 @@
+/* Partner pages (modules/partner-pages.php): the storefront's look. Loaded after checkout-experience.css. */
+
+body.vpp .vpp-page { min-height: 100vh; display: flex; flex-direction: column; background: #f6f9fb; }
+body.vpp .vco::before { display: none; }
+.vpp-shell { width: min(1256px, calc(100% - 24px)); margin: 0 auto; padding: 0 32px; box-sizing: border-box; }
+body.vpp .vco-head { margin-bottom: -92px; }
+
+/* Hero */
+.vpp-hero {
+	padding: 128px 0 44px;
+	border-bottom: 1px solid #d9e2e8;
+	background:
+		radial-gradient(34% 44% at 80% 34%, rgb(196 220 242 / 80%), transparent 72%),
+		radial-gradient(28% 38% at 4% 8%, rgb(206 227 247 / 85%), transparent 72%),
+		radial-gradient(26% 34% at 44% 96%, rgb(206 227 247 / 75%), transparent 72%),
+		radial-gradient(22% 30% at 98% 92%, rgb(214 232 248 / 70%), transparent 72%),
+		#fff;
+}
+.vpp-crumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; font-size: 14px; color: #5b6773; }
+.vpp-page .vpp-crumbs a { color: #5b6773; text-decoration: none; }
+.vpp-page .vpp-crumbs a:hover { color: #152e4d; text-decoration: underline; }
+.vpp-crumbs strong { color: #152e4d; font-weight: 600; }
+.vco.vpp-page .vpp-hero h1 { margin: 0; font: 600 clamp(32px, 4.2vw, 52px)/1.1 Poppins, sans-serif; letter-spacing: -.03em; color: #152e4d; }
+.vpp-hero h1 span { background: linear-gradient(160deg, #3a8fd0, #152e4d 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vpp-page .vpp-hero p { margin: 12px 0 0; max-width: 52ch; font-size: 17px; line-height: 1.6; color: #5b6773; }
+
+/* Cards */
+.vpp-main { flex: 1; padding: 36px 0 72px; }
+.vpp-card { min-width: 0; padding: 36px; background: #fff; border: 1px solid #d9e2e8; border-radius: 24px; box-shadow: 0 14px 34px -26px rgb(21 46 77 / 45%); box-sizing: border-box; }
+.vpp-split { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: 24px; max-width: 1040px; margin: 0 auto; align-items: stretch; }
+.vpp-panel {
+	display: flex; flex-direction: column; padding: 40px; border-radius: 24px; color: #fff;
+	background:
+		linear-gradient(rgb(255 255 255 / 3.5%) 1px, transparent 1px) 0 0 / 64px 64px,
+		linear-gradient(90deg, rgb(255 255 255 / 3.5%) 1px, transparent 1px) 0 0 / 64px 64px,
+		radial-gradient(70% 70% at 8% 4%, rgb(58 143 208 / 24%), transparent 64%),
+		radial-gradient(54% 56% at 96% 96%, rgb(202 139 48 / 16%), transparent 68%),
+		linear-gradient(170deg, #152e4d, #0e2139);
+}
+.vpp-page .vpp-panel p { margin: 0; }
+.vpp-page .vpp-panel__big { font: 600 76px/1 Poppins, sans-serif; letter-spacing: -.05em; color: #eac46e; }
+.vpp-panel__big small { font-size: .55em; }
+.vpp-page .vpp-panel__lead { margin: 8px 0 28px; font-size: 17px; line-height: 1.45; color: #dbe7f3; }
+.vpp-page .vpp-panel ul { margin: 0; padding: 24px 0 0; display: grid; gap: 18px; border-top: 1px solid rgb(255 255 255 / 14%); }
+.vpp-panel li { display: flex; gap: 12px; font-size: 14.5px; line-height: 1.5; color: #c9d9e8; }
+.vpp-panel li svg { flex: none; margin-top: 1px; color: #eac46e; }
+.vpp-panel li strong { display: block; color: #fff; font-weight: 600; }
+.vpp-page .vpp-panel__note { margin-top: auto; padding-top: 28px; font-size: 13px; color: #a9bdd1; }
+
+/* AffiliateWP's login and application forms */
+.vpp-page .affwp-form, .vpp-page .affwp-form-fields, .vpp-page .affwp-form fieldset { margin: 0; padding: 0; border: 0; background: none; max-width: none; }
+.vco.vpp-page .affwp-form-heading, .vco.vpp-page .affwp-form legend { margin: 0 0 22px; padding: 0; font: 600 26px/1.2 Poppins, sans-serif; letter-spacing: -.025em; color: #152e4d; }
+.vpp-page .affwp-form p { margin: 0 0 16px; }
+.vpp-page .affwp-form label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 600; color: #152e4d; }
+.vpp-page .affwp-form label .required { font-weight: 500; font-size: 12.5px; color: #8a96a3; }
+.vpp-page .affwp-form :is(input[type="text"], input[type="email"], input[type="password"], input[type="url"], input[type="tel"], select, textarea) {
+	display: block; width: 100%; height: 52px; margin: 0; padding: 0 16px; box-sizing: border-box;
+	border: 1px solid #bccad6; border-radius: 12px; background: #fff !important; color: #152e4d !important;
+	font: 500 16px/1.4 "DM Sans", sans-serif; box-shadow: none; outline: 0; transition: border-color .15s, box-shadow .15s;
+}
+.vpp-page .affwp-form textarea { height: auto; min-height: 120px; padding: 13px 16px; resize: vertical; }
+.vpp-page .affwp-form :is(input, select, textarea):focus { border-color: #2b4c74; box-shadow: 0 0 0 3px rgb(43 76 116 / 18%); }
+.vpp-page .affwp-form label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 10px; font-weight: 500; cursor: pointer; }
+.vpp-page .affwp-form :is(input[type="submit"], button[type="submit"], .button) {
+	display: block; width: 100%; height: 54px; margin: 6px 0 0; padding: 0 24px; border: 0; border-radius: 12px; cursor: pointer;
+	background: #152e4d; color: #fff; font: 500 17px/1 Poppins, sans-serif; letter-spacing: .01em; text-transform: none; box-shadow: none; transition: background .2s, color .2s, transform .15s;
+}
+.vpp-page .affwp-form :is(input[type="submit"], button[type="submit"], .button):hover { background: #eac46e; color: #152e4d; transform: translateY(-1px); }
+.vpp-page .affwp-form :is(input[type="submit"], button[type="submit"], .button):focus-visible { outline: 3px solid #eac46e; outline-offset: 3px; }
+.vpp-page .affwp-form p.affwp-lost-password, .vpp-page p.affwp-login-link, .vpp-page p.vpp-switch, .vpp-page p.affwp-join { margin: 18px 0 0; text-align: center; font-size: 14.5px; color: #5b6773; }
+.vpp-page .vpp-card a { color: #2b4c74; font-weight: 600; text-underline-offset: 3px; }
+.vpp-page p.vpp-switch { padding-top: 18px; border-top: 1px solid #d9e2e8; }
+.vpp-page .affwp-errors { margin: 0 0 20px; padding: 14px 16px; border: 1px solid #fecdca; border-radius: 12px; background: #fef3f2; color: #b42318; font-size: 14.5px; }
+.vpp-page .affwp-errors p { margin: 0; }
+
+/* AffiliateWP's dashboard. It lives in a shadow root, which reads these. */
+.vpp-page affwp-portal {
+	--color-affwp-brand: #152e4d; --color-affwp-primary: #152e4d; --color-affwp-primary-foreground: #fff; --color-affwp-primary-hover: #2b4c74; --color-affwp-primary-muted: #eef4fa;
+	--color-affwp-link: #2b4c74; --color-affwp-ring: #2b4c74; --color-affwp-foreground: #152e4d; --color-affwp-muted-foreground: #5b6773; --color-affwp-border: #d9e2e8;
+	--color-affwp-chart-1: #cfe3f3; --color-affwp-chart-2: #a9d3ef; --color-affwp-chart-3: #3a8fd0; --color-affwp-chart-4: #2b4c74; --color-affwp-chart-5: #152e4d; --color-affwp-chart-ink: #152e4d;
+	--font-affwp-sans: "DM Sans", sans-serif; --font-affwp-heading: Poppins, sans-serif;
+	--affwp-radius: 14px; --affwp-button-radius: 12px; --affwp-field-radius: 12px;
+	color: #152e4d;
+}
+.vpp-page .vpp-card--area { padding: 32px; }
+.vpp-page .vpp-card--area > :first-child { margin-top: 0; }
+
+/* Footer */
+.vpp-foot { padding: 40px 0; background: linear-gradient(170deg, #152e4d, #0e2139); color: #dbe7f3; }
+.vpp-foot .vpp-shell { display: grid; gap: 16px; }
+.vpp-page .vpp-foot p { margin: 0; }
+.vpp-page .vpp-foot__name { font: 600 20px/1.2 Poppins, sans-serif; color: #fff; }
+.vpp-foot nav { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.vpp-page .vpp-foot a { color: #dbe7f3; font-size: 14.5px; text-decoration: none; }
+.vpp-page .vpp-foot a:hover { color: #eac46e; }
+.vpp-page .vpp-foot__small { padding-top: 16px; border-top: 1px solid rgb(255 255 255 / 14%); font-size: 13px; color: #a9bdd1; }
+
+@media (max-width: 860px) {
+	.vpp-shell { padding: 0 16px; }
+	body.vpp .vco-head { margin-bottom: -80px; }
+	.vpp-hero { padding: 108px 0 32px; }
+	.vpp-main { padding: 20px 0 48px; }
+	.vpp-split { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+	.vpp-split .vpp-card { order: -1; }
+	.vpp-card, .vpp-page .vpp-card--area { padding: 22px 18px; border-radius: 20px; }
+	.vpp-panel { padding: 28px 22px; border-radius: 20px; }
+	.vpp-page .vpp-panel__big { font-size: 60px; }
+}
+
+/* Polish, checked on the real pages */
+.vpp-page .vpp-panel p.vpp-panel__lead { margin: 8px 0 28px; }
+.vpp-page affwp-portal { --affwp-portal-max-width: 100%; }
+.vpp-page .affwp-portal-title { display: none; }
+.vpp-page .vpp-card a.vpp-btn { display: flex; align-items: center; justify-content: center; height: 54px; margin-top: 20px; border-radius: 12px; background: #152e4d; color: #fff; font: 500 17px/1 Poppins, sans-serif; text-decoration: none; transition: background .2s, color .2s; }
+.vpp-page .vpp-card a.vpp-btn:hover { background: #eac46e; color: #152e4d; }
+.vco.vpp-page h2.affwp-form-heading { margin: 0 0 22px; font: 600 26px/1.2 Poppins, sans-serif; letter-spacing: -.025em; color: #152e4d; }
