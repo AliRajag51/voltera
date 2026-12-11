@@ -69,7 +69,7 @@ export default function BogoBanner() {
             {/* OFFER */}
 
             <div className="md:pb-12 lg:pb-14">
-              <p className="m-0 font-sans text-[13px] font-semibold text-[#F1CA7D]">
+              <p className="m-0 font-sans text-[17px] font-semibold text-[#F1CA7D] sm:text-[20px]">
                 Limited time offer
               </p>
 

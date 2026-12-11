@@ -74,7 +74,6 @@ const bandOverrides = {
   LA: 1,
   OK: 1,
   AR: 1,
-  NM: 1,
   MS: 1,
   ME: 3,
 };

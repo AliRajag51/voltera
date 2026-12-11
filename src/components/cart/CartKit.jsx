@@ -126,21 +126,36 @@ export default function CartKit({ kit, onNavigate }) {
           );
         })}
 
+        {/* The kit's free Bac Water, pictured like the other vials. */}
         {kit.gift && (
-          <li className="flex items-center justify-between gap-3 border-t border-[#D8B46A]/25 py-3">
-            <span className="text-primary flex items-center gap-2 font-sans text-[14px] font-semibold">
-              <Droplet
-                size={16}
-                aria-hidden="true"
-                className="shrink-0 text-[#8A6418]"
-              />
-              {kit.gift.name}
-              {kit.gift.variantLabel && ` ${kit.gift.variantLabel}`}
-              <span className="font-normal text-[#6b5a35]">
-                Qty {kit.gift.quantity}
-              </span>
+          <li className="flex items-center gap-3 py-3">
+            <span className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white">
+              {kit.gift.image ? (
+                <Image
+                  src={kit.gift.image}
+                  alt=""
+                  fill
+                  sizes="56px"
+                  className="object-cover"
+                />
+              ) : (
+                <Droplet
+                  size={20}
+                  aria-hidden="true"
+                  className="text-[#8A6418]"
+                />
+              )}
             </span>
-            <span className="rounded-full bg-[#FFF3D6] px-2.5 py-0.5 font-sans text-[12px] font-bold text-[#8A6418]">
+            <div className="min-w-0 flex-1">
+              <p className="font-heading text-primary m-0 text-[15px] leading-snug font-bold">
+                {kit.gift.name}
+              </p>
+              <p className="text-muted m-0 mt-0.5 font-sans text-[13px] tabular-nums">
+                {kit.gift.variantLabel && `${kit.gift.variantLabel} · `}Qty{" "}
+                {kit.gift.quantity}
+              </p>
+            </div>
+            <span className="shrink-0 rounded-full bg-[#FFF3D6] px-2.5 py-0.5 font-sans text-[12px] font-bold text-[#8A6418]">
               FREE
             </span>
           </li>
