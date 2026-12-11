@@ -69,11 +69,8 @@ export default function BogoBanner() {
             {/* OFFER */}
 
             <div className="md:pb-12 lg:pb-14">
-              <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-2 font-sans text-[13px] font-semibold text-[#F1CA7D]">
+              <p className="m-0 font-sans text-[13px] font-semibold text-[#F1CA7D]">
                 Limited time offer
-                <span className="rounded-full border border-[#F1CA7D]/45 px-3 py-1 leading-none">
-                  Best for 1 to 4 items
-                </span>
               </p>
 
               <h1 className="font-heading mt-3 text-[clamp(44px,6.4vw,84px)] leading-[0.98] font-semibold tracking-[-0.045em] text-white">

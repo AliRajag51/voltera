@@ -76,18 +76,13 @@ const bandOverrides = {
   AR: 1,
   NM: 1,
   MS: 1,
-  WA: 3,
-  OR: 3,
-  ID: 3,
-  MT: 3,
-  ND: 3,
   ME: 3,
 };
 
 const bandCopy = {
-  1: { label: "Next day", short: "Next day" },
-  2: { label: "2 days", short: "2 days" },
-  3: { label: "3 days", short: "3 days" },
+  1: { label: "Next day", unit: "day", service: "Ground courier" },
+  2: { label: "2 business days", unit: "business days", service: "Two-day air" },
+  3: { label: "3 days", unit: "days", service: "Ground & air" },
 };
 
 /* Keep the map on the Voltera navy palette. */
@@ -184,7 +179,7 @@ export default function USShippingCoverage() {
                 viewBox="0 0 900 540"
                 role="img"
                 preserveAspectRatio="xMidYMid meet"
-                aria-label={`Map of the United States, shaded by delivery window from ${origin.label}: next day across the south-central states, two days across most of the country, and three days for the far north-west and north-east.`}
+                aria-label={`Map of the United States, shaded by delivery window from ${origin.label}: next day across the south-central states, two business days across most of the country, and three days for Maine.`}
                 className="block h-auto w-full"
               >
                 <g>
@@ -326,11 +321,7 @@ export default function USShippingCoverage() {
                   </span>
 
                   <span className="font-heading text-secondary pb-2 text-base font-bold">
-                    {active
-                      ? active.band === 1
-                        ? "day"
-                        : "days"
-                      : "days avg"}
+                    {active ? bandCopy[active.band].unit : "days avg"}
                   </span>
                 </p>
 
@@ -350,7 +341,7 @@ export default function USShippingCoverage() {
                       Service
                     </dt>
                     <dd className="font-heading text-primary m-0 text-[14px] font-bold">
-                      Ground &amp; air
+                      {active ? bandCopy[active.band].service : "Ground & air"}
                     </dd>
                   </div>
 
@@ -384,7 +375,7 @@ export default function USShippingCoverage() {
                     />
 
                     <span className="text-primary text-[12.5px] font-bold">
-                      {bandCopy[band].short}
+                      {bandCopy[band].label}
                     </span>
                   </li>
                 ))}

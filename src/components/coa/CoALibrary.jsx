@@ -155,7 +155,11 @@ function CertificateRow({ item }) {
 
 export default function CoALibrary({ initialQuery = "" }) {
   const products = useProducts();
-  const catalog = useMemo(() => buildRows(products), [products]);
+  // Elixirs have no certificates, so they are not listed here at all.
+  const catalog = useMemo(
+    () => buildRows(products.filter((product) => product.form !== "complex-elixirs")),
+    [products],
+  );
   const categories = useMemo(
     () => [...new Set(catalog.map(({ product }) => product.category).filter(Boolean))],
     [catalog],
