@@ -15,7 +15,7 @@ import { useCart } from "@/context/CartContext";
 import BogoBadge from "./BogoBadge";
 import {
   PACK_OPTIONS,
-  getPackImage,
+  getPackage,
   getPackPrice,
   getPackTier,
   formatMoney,
@@ -271,7 +271,7 @@ export default function QuickView({ product, onClose }) {
                             }}
                           >
                             <Image
-                              src={getPackImage(product.form)}
+                              src={getPackage(product).image}
                               alt=""
                               fill
                               sizes="40px"
@@ -282,7 +282,7 @@ export default function QuickView({ product, onClose }) {
                       </span>
 
                       <span className="text-primary mt-2 font-sans text-[13px] leading-tight font-extrabold uppercase sm:text-[17px]">
-                        {item.label}
+                        {item.range} {getPackage(product).unit}s
                       </span>
 
                       <span className="text-primary mt-2 font-sans text-ng-data font-extrabold tracking-wide">

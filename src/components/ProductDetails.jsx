@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import {
   PACK_OPTIONS,
-  getPackImage,
+  getPackage,
   getPackPrice,
   getPackTier,
   formatMoney,
@@ -183,11 +183,17 @@ function Packs({
     ...PACK_OPTIONS.map((pack) => pack.discountPercent),
   );
 
-  // Tier one is the single vial at the regular price (no invented discount);
+  const pack = getPackage(product);
+
+  // Tier one is a single one at the regular price (no invented discount);
   // the bundle tiers come from PACK_OPTIONS.
   const tiers = [
-    { quantity: null, label: "1 Vial", discountPercent: 0, bottles: 1 },
-    ...PACK_OPTIONS.map((pack, i) => ({ ...pack, bottles: i === 0 ? 3 : 5 })),
+    { quantity: null, label: `1 ${pack.unit}`, discountPercent: 0, bottles: 1 },
+    ...PACK_OPTIONS.map((option, i) => ({
+      ...option,
+      label: `${option.range} ${pack.unit}s`,
+      bottles: i === 0 ? 3 : 5,
+    })),
   ];
   const badges = ["Standard", "Popular", "Best value"];
 
@@ -261,7 +267,7 @@ function Packs({
                     }}
                   >
                     <Image
-                      src={getPackImage(product.form)}
+                      src={pack.image}
                       alt=""
                       fill
                       sizes="40px"
@@ -298,11 +304,11 @@ function Packs({
               >
                 {tier.discountPercent > 0 ? (
                   <>
-                    per vial ·{" "}
+                    per {pack.unit.toLowerCase()} ·{" "}
                     <s className="opacity-80">{formatMoney(price)}</s>
                   </>
                 ) : (
-                  "per vial"
+                  `per ${pack.unit.toLowerCase()}`
                 )}
               </span>
             </button>
@@ -550,7 +556,7 @@ export default function ProductDetails({ product, fromKit = false }) {
 
     form: product.specifications?.form ?? FORM_LABELS[product.form] ?? "—",
 
-    container: product.specifications?.container ?? "Sealed glass vial",
+    container: product.specifications?.container ?? getPackage(product).container,
 
     intendedUse:
       product.specifications?.intendedUse ?? "In-vitro research only",

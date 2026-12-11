@@ -4,24 +4,49 @@
 export const PACK_OPTIONS = [
   {
     quantity: 5,
-    label: "5–9 Vials",
+    range: "5–9",
     discountPercent: 10,
   },
   {
     quantity: 10,
-    label: "10+ Vials",
+    range: "10+",
     discountPercent: 15,
   },
 ];
 
-// The picture on the bundle cards, one per category, all 444 x 916.
-const PACK_IMAGES = {
-  lyophilized: "/pngs/vials/vls-3rt.png",
-  sprays: "/pngs/vials/bundle-spray.png",
-  "complex-elixirs": "/pngs/vials/bundle-serum.png",
+// The picture on the bundle cards (all 444 x 916), what one of the product is
+// called there, and what it comes in. A product listed by its own slug uses
+// that; the rest use their category's.
+const VIAL = { image: "/pngs/vials/vls-3rt.png", unit: "Vial", container: "Sealed glass vial" };
+const spray = (image) => ({ image, unit: "Spray", container: "Spray bottle" });
+const syringe = (image) => ({ image, unit: "Syringe", container: "Syringe" });
+const SERUM = {
+  image: "/pngs/vials/bundle-serum.png",
+  unit: "Bottle",
+  container: "Dropper bottle",
 };
 
-export const getPackImage = (form) => PACK_IMAGES[form] || PACK_IMAGES.lyophilized;
+const PACKAGES = {
+  "ghk-cu-spiral-syringe-serum": syringe("/pngs/vials/bundle-ghk-syringe.png"),
+  "pdrn-spiral-syringe-serum": syringe("/pngs/vials/bundle-pdrn-syringe.png"),
+  "copper-peptide-tallow-lip-balm": {
+    image: "/pngs/vials/bundle-balm.png",
+    unit: "Balm",
+    container: "Balm stick",
+  },
+  "mt-2-10ml": spray("/pngs/vials/bundle-spray-mt2.png"),
+  "na-semax-amidate-10ml": spray("/pngs/vials/bundle-spray-semax.png"),
+  "sleep-rem": spray("/pngs/vials/bundle-spray-sleep.png"),
+};
+
+const PACKAGES_BY_FORM = {
+  lyophilized: VIAL,
+  sprays: spray("/pngs/vials/bundle-spray.png"),
+  "complex-elixirs": SERUM,
+};
+
+export const getPackage = (product) =>
+  PACKAGES[product?.slug] || PACKAGES_BY_FORM[product?.form] || VIAL;
 
 /** The bundle tier a quantity falls in, or null below the first one. */
 export const getPackTier = (quantity, active) =>
