@@ -2,8 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-// Bundle cards show the same vial on every product.
-const PACK_VIAL = "/pngs/vials/vls-3rt.png";
 import Link from "next/link";
 import { ChevronDown, Download, ExternalLink, FileText } from "lucide-react";
 import {
@@ -26,6 +24,7 @@ import {
 } from "lucide-react";
 import {
   PACK_OPTIONS,
+  getPackImage,
   getPackPrice,
   getPackTier,
   formatMoney,
@@ -262,7 +261,7 @@ function Packs({
                     }}
                   >
                     <Image
-                      src={PACK_VIAL}
+                      src={getPackImage(product.form)}
                       alt=""
                       fill
                       sizes="40px"

@@ -14,6 +14,15 @@ export const PACK_OPTIONS = [
   },
 ];
 
+// The picture on the bundle cards, one per category, all 444 x 916.
+const PACK_IMAGES = {
+  lyophilized: "/pngs/vials/vls-3rt.png",
+  sprays: "/pngs/vials/bundle-spray.png",
+  "complex-elixirs": "/pngs/vials/bundle-serum.png",
+};
+
+export const getPackImage = (form) => PACK_IMAGES[form] || PACK_IMAGES.lyophilized;
+
 /** The bundle tier a quantity falls in, or null below the first one. */
 export const getPackTier = (quantity, active) =>
   active ? PACK_OPTIONS.findLast((pack) => quantity >= pack.quantity) || null : null;

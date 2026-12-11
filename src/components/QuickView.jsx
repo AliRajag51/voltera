@@ -2,8 +2,6 @@
 
 import { useEffect, useId, useState } from "react";
 import Image from "next/image";
-// Bundle cards show the same vial on every product.
-const PACK_VIAL = "/pngs/vials/vls-3rt.png";
 import {
   ArrowRight,
   Check,
@@ -17,6 +15,7 @@ import { useCart } from "@/context/CartContext";
 import BogoBadge from "./BogoBadge";
 import {
   PACK_OPTIONS,
+  getPackImage,
   getPackPrice,
   getPackTier,
   formatMoney,
@@ -272,7 +271,7 @@ export default function QuickView({ product, onClose }) {
                             }}
                           >
                             <Image
-                              src={PACK_VIAL}
+                              src={getPackImage(product.form)}
                               alt=""
                               fill
                               sizes="40px"
