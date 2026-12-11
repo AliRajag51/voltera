@@ -55,6 +55,12 @@ export function oldLinkRedirects() {
       destination: "https://www.volterasciences.com/:path",
       permanent: false,
     },
+    // The WordPress admin and its sign-in live on the main domain.
+    ...["/wp-admin/:rest*", "/wp-login.php"].map((source) => ({
+      source,
+      destination: `https://volterasciences.com${source}`,
+      permanent: false,
+    })),
     // A password-reset link from a WooCommerce email.
     {
       source: "/my-account/lost-password",
