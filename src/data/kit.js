@@ -1,8 +1,8 @@
 // The kit's 10% / 15% off, its free 10ml Bac Water and Bundle & Save are given by
-// WooCommerce (the "Voltera Kit & Bundle Offers" plugin), for now to
-// administrators only: their cart says so and the offers appear for them.
-// Set this to true when the plugin is opened to every customer.
-export const KIT_OFFERS_ENABLED = false;
+// WooCommerce (the "Voltera Kit & Bundle Offers" plugin). Open to every customer
+// since the launch; the plugin has the final word on every cart.
+// Set this to false if the plugin is ever limited to administrators again.
+export const KIT_OFFERS_ENABLED = true;
 
 export const KIT_OPTIONS = [
   {

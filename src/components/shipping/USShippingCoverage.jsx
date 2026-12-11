@@ -79,9 +79,9 @@ const bandOverrides = {
 };
 
 const bandCopy = {
-  1: { label: "Next day", unit: "day", service: "Ground courier" },
+  1: { label: "Next business day", unit: "business day", service: "Ground courier" },
   2: { label: "2 business days", unit: "business days", service: "Two-day air" },
-  3: { label: "3 days", unit: "days", service: "Ground & air" },
+  3: { label: "3 business days", unit: "business days", service: "Ground & air" },
 };
 
 /* Keep the map on the Voltera navy palette. */
@@ -119,10 +119,8 @@ function curvedRoute(city) {
   } ${city.x} ${city.y}`;
 }
 
-const averageDays = (
-  usa.states.reduce((total, state) => total + bandOf(state.id), 0) /
-  usa.states.length
-).toFixed(1);
+/* The client's figure: a little over the two-day service, to be safe. */
+const averageDays = "2.2";
 
 export default function USShippingCoverage() {
   const [activeState, setActiveState] = useState(null);
@@ -320,7 +318,7 @@ export default function USShippingCoverage() {
                   </span>
 
                   <span className="font-heading text-secondary pb-2 text-base font-bold">
-                    {active ? bandCopy[active.band].unit : "days avg"}
+                    {active ? bandCopy[active.band].unit : "business days avg"}
                   </span>
                 </p>
 
@@ -353,6 +351,11 @@ export default function USShippingCoverage() {
                     </dd>
                   </div>
                 </dl>
+
+                <p className="text-muted m-0 mt-3 text-[11px] leading-[1.5]">
+                  Business days are Monday to Friday, excluding holidays. Transit
+                  times are estimates and not guaranteed.
+                </p>
               </div>
             </div>
 

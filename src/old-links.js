@@ -40,6 +40,14 @@ const WORDPRESS_ONLY = ["/affiliate-area", "/affiliate-login", "/affiliate-regis
 
 export function oldLinkRedirects() {
   return [
+    // Vercel's own address for this site: send visitors to the real one. API
+    // calls are left alone so nothing in progress breaks.
+    {
+      source: "/:path((?!api/|_next/).*)",
+      has: [{ type: "host", value: "voltera-roan.vercel.app" }],
+      destination: "https://www.volterasciences.com/:path",
+      permanent: false,
+    },
     // A password-reset link from a WooCommerce email.
     {
       source: "/my-account/lost-password",

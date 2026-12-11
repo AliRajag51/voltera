@@ -124,10 +124,13 @@ export default async function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      translate="no"
       className={`${headingFont.variable} ${bodyFont.variable}`}
       suppressHydrationWarning
     >
       <head>
+        {/* Browser translation rewrites product names (MOTS-c became WORDS-c). */}
+        <meta name="google" content="notranslate" />
         {/* Runs before first paint: a visitor who already passed the
             researcher gate never sees it flash. */}
         <script

@@ -343,7 +343,8 @@ export function CartProvider({ children }) {
 
   // Whether this shopper gets the kit and bundle offers: WooCommerce's word.
   const kitOffers = KIT_OFFERS_ENABLED || cart.kitOffers === true;
-  const mayHaveKits = kitOffers || (cart.kitOffers == null && signedIn);
+  // The kit's own answer is the one that counts, so anyone signed in may ask.
+  const mayHaveKits = kitOffers || signedIn;
 
   /**
    * Put a whole kit in the cart, or with `replace` (a kit's ID) change one that
@@ -363,21 +364,33 @@ export function CartProvider({ children }) {
       }
 
       if (mayHaveKits) {
+        const request = {
+          action: "kit",
+          op: replace ? "replace" : "add",
+          kit: replace,
+          size,
+          items: selections.map(({ variant, quantity }) => ({
+            id: Number(variant?.wooId ?? variant?.id),
+            quantity,
+          })),
+        };
+        const unavailable = (failure) => failure.code === "kits_unavailable";
         try {
-          const next = await run({
-            action: "kit",
-            op: replace ? "replace" : "add",
-            kit: replace,
-            size,
-            items: selections.map(({ variant, quantity }) => ({
-              id: Number(variant?.wooId ?? variant?.id),
-              quantity,
-            })),
+          const next = await run(request).catch((failure) => {
+            // Refused, so nothing was added: for a shopper who gets kits, ask again.
+            if (!kitOffers || !unavailable(failure)) throw failure;
+            return run(request);
           });
           if (!replace) setIsOpen(true);
           return next;
         } catch (failure) {
-          if (replace || failure.code !== "kits_unavailable") throw failure;
+          if (replace || !unavailable(failure)) throw failure;
+          if (kitOffers) {
+            // Never quietly split a kit into loose items for them.
+            const message = "Your kit was not added. Please refresh the page and try again.";
+            setError(message);
+            throw new Error(message);
+          }
           setError("");
         }
       }
@@ -392,7 +405,7 @@ export function CartProvider({ children }) {
       if (last) setIsOpen(true);
       return last;
     },
-    [addItem, mayHaveKits, run, signedIn],
+    [addItem, kitOffers, mayHaveKits, run, signedIn],
   );
 
   const settleEdit = useCallback((key, quantity) => {
@@ -488,7 +501,16 @@ export function CartProvider({ children }) {
     const inKit = new Set(kits.map((kit) => kit.id));
     const subtotal = Number(cart.subtotal) || 0;
     const hasThreshold = Number.isFinite(threshold) && threshold > 0;
-    const remaining = hasThreshold ? Math.max(0, threshold - subtotal) : 0;
+    // Free shipping is earned on what is paid for the goods: after coupons and
+    // other discounts (the negative fees), as WooCommerce counts it.
+    const discounts = (cart.fees || []).reduce((sum, fee) => sum + Math.min(0, fee.amount), 0);
+    const spend = Math.max(
+      0,
+      Math.round((subtotal - (Number(cart.discount) || 0) + discounts) * 100) / 100,
+    );
+    const remaining = hasThreshold
+      ? Math.max(0, Math.round((threshold - spend) * 100) / 100)
+      : 0;
     return {
       items,
       kits,
@@ -523,7 +545,7 @@ export function CartProvider({ children }) {
 
       freeShippingThreshold: hasThreshold ? threshold : null,
       remaining,
-      freeShippingProgress: hasThreshold ? Math.min(100, (subtotal / threshold) * 100) : 100,
+      freeShippingProgress: hasThreshold ? Math.min(100, (spend / threshold) * 100) : 100,
       qualifiesForFreeShipping: hasThreshold ? remaining <= 0 : false,
       kitSavings: kits.reduce((sum, kit) => sum + kit.savings, 0),
     };
