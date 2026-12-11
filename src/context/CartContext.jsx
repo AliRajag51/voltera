@@ -86,7 +86,11 @@ function withPending(items, adds, edits) {
       view.push(add);
     }
   }
-  return view;
+  // What is being taken out takes its free match along, and gifts never stay
+  // in a cart with nothing paid for.
+  const paid = new Set(view.filter((item) => !item.free).map((item) => item.id));
+  if (!paid.size) return [];
+  return view.filter((item) => !item.autoFree || paid.has(item.id));
 }
 
 async function cartRequest(body) {

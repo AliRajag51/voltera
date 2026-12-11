@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Droplet, Gift, Pencil, Trash2 } from "lucide-react";
+import { Droplet, Pencil, Trash2 } from "lucide-react";
 import { formatCartMoney, useCart } from "@/context/CartContext";
 
 /*
@@ -24,15 +24,29 @@ export default function CartKit({ kit, onNavigate }) {
       .filter((match) => match.id === id)
       .reduce((sum, match) => sum + match.quantity, 0);
 
+  const freeCount = kit.matches.reduce((sum, match) => sum + match.quantity, 0);
+  const contents = [
+    `${kit.size} items`,
+    freeCount > 0 && `${freeCount} free`,
+    kit.gift && "Bac Water",
+  ].filter(Boolean);
+
   return (
     <section
       aria-label={`Your Kit of ${kit.size} items`}
       className="overflow-hidden rounded-[20px] border border-[#D8B46A]/70 bg-[#FFFCF5]"
     >
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[#D8B46A]/40 bg-[#FFF6E3] px-4 py-3.5">
-        <h3 className="font-heading text-primary m-0 text-[17px] leading-tight font-semibold tracking-[-0.02em]">
-          Your Kit of {kit.size} items
-        </h3>
+        <div>
+          <h3 className="font-heading text-primary m-0 text-[17px] leading-tight font-semibold tracking-[-0.02em]">
+            Your Kit of {kit.size} items
+          </h3>
+          {contents.length > 1 && (
+            <p className="m-0 mt-0.5 font-sans text-[13px] text-[#6b5a35]">
+              {contents.join(" + ")}
+            </p>
+          )}
+        </div>
         <span className="rounded-full bg-white px-3 py-1 font-sans text-[13px] font-bold whitespace-nowrap text-[#8A6418] tabular-nums">
           Kit savings: {kit.percent}%
           {kit.savings > 0 && ` (−${formatCartMoney(kit.savings)})`}
@@ -45,36 +59,69 @@ export default function CartKit({ kit, onNavigate }) {
           return (
             <li
               key={item.key}
-              className="flex gap-3 border-b border-[#D8B46A]/25 py-3 last:border-b-0"
+              className="border-b border-[#D8B46A]/25 py-3 last:border-b-0"
             >
-              <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-white">
-                {item.image && (
-                  <Image src={item.image} alt="" fill sizes="56px" className="object-cover" />
-                )}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="font-heading text-primary m-0 min-w-0 text-[15px] leading-snug font-bold">
-                    {item.name}
+              <div className="flex gap-3">
+                <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-white">
+                  {item.image && (
+                    <Image
+                      src={item.image}
+                      alt=""
+                      fill
+                      sizes="56px"
+                      className="object-cover"
+                    />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-heading text-primary m-0 min-w-0 text-[15px] leading-snug font-bold">
+                      {item.name}
+                    </p>
+                    <span className="text-primary shrink-0 text-right font-sans text-[14px] font-bold tabular-nums">
+                      {item.basePrice != null && (
+                        <s className="text-muted mr-1.5 text-[12px] font-medium">
+                          {formatCartMoney(item.basePrice * item.quantity)}
+                        </s>
+                      )}
+                      {formatCartMoney(item.lineTotal)}
+                    </span>
+                  </div>
+                  <p className="text-muted m-0 mt-0.5 font-sans text-[13px] tabular-nums">
+                    {item.variantLabel && `${item.variantLabel} · `}Qty{" "}
+                    {item.quantity}
                   </p>
-                  <span className="text-primary shrink-0 text-right font-sans text-[14px] font-bold tabular-nums">
-                    {item.basePrice != null && (
-                      <s className="text-muted mr-1.5 text-[12px] font-medium">
-                        {formatCartMoney(item.basePrice * item.quantity)}
-                      </s>
+                </div>
+              </div>
+
+              {/* The free copies, listed like any other item. */}
+              {free > 0 && (
+                <div className="mt-2.5 flex items-center gap-3 rounded-xl bg-[#FFF3D6]/70 p-2">
+                  <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-white">
+                    {item.image && (
+                      <Image
+                        src={item.image}
+                        alt=""
+                        fill
+                        sizes="40px"
+                        className="object-cover"
+                      />
                     )}
-                    {formatCartMoney(item.lineTotal)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-primary m-0 font-sans text-[13px] leading-snug font-semibold">
+                      {item.name}
+                    </p>
+                    <p className="m-0 mt-0.5 font-sans text-[12px] text-[#8A6418] tabular-nums">
+                      {item.variantLabel && `${item.variantLabel} · `}Qty {free}{" "}
+                      · Buy 1, get 1 free
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 font-sans text-[12px] font-bold text-[#8A6418]">
+                    FREE
                   </span>
                 </div>
-                <p className="text-muted m-0 mt-0.5 font-sans text-[13px] tabular-nums">
-                  {item.variantLabel && `${item.variantLabel} · `}Qty {item.quantity}
-                </p>
-                {free > 0 && (
-                  <p className="m-0 mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#FFF3D6] px-2.5 py-1 font-sans text-[12px] font-bold text-[#8A6418]">
-                    <Gift size={13} aria-hidden="true" />+{free} free with BOGO
-                  </p>
-                )}
-              </div>
+              )}
             </li>
           );
         })}
@@ -82,9 +129,16 @@ export default function CartKit({ kit, onNavigate }) {
         {kit.gift && (
           <li className="flex items-center justify-between gap-3 border-t border-[#D8B46A]/25 py-3">
             <span className="text-primary flex items-center gap-2 font-sans text-[14px] font-semibold">
-              <Droplet size={16} aria-hidden="true" className="shrink-0 text-[#8A6418]" />
+              <Droplet
+                size={16}
+                aria-hidden="true"
+                className="shrink-0 text-[#8A6418]"
+              />
               {kit.gift.name}
               {kit.gift.variantLabel && ` ${kit.gift.variantLabel}`}
+              <span className="font-normal text-[#6b5a35]">
+                Qty {kit.gift.quantity}
+              </span>
             </span>
             <span className="rounded-full bg-[#FFF3D6] px-2.5 py-0.5 font-sans text-[12px] font-bold text-[#8A6418]">
               FREE

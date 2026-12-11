@@ -55,14 +55,21 @@ function refusal(message, status, token, auth, cart) {
 
 /*
  * After something is taken out, WooCommerce can still list its buy-one-get-one
- * free match in that one answer; the next read has it right. A free line with
- * no paid twin is the sign, so only then is the cart read again.
+ * free match in that one answer; the next read has it right. More of a product
+ * free than paid for is the sign, so only then is the cart read again.
  */
 async function settled(result) {
   const cart = normalizeCart(result.data);
-  if (!cart.items.some((item) => item.free && !item.gift && !item.autoFree)) {
-    return { cart, token: result.token };
+  const balance = {};
+  for (const item of cart.items) {
+    if (item.gift) continue;
+    balance[item.id] = (balance[item.id] || 0) + (item.free ? -item.quantity : item.quantity);
   }
+  const paysForSomething = cart.items.some((item) => !item.free);
+  const leftover =
+    Object.values(balance).some((units) => units < 0) ||
+    (cart.items.length > 0 && !paysForSomething);
+  if (!leftover) return { cart, token: result.token };
   try {
     const fresh = await storeApi("/cart", { token: result.token, retry: false });
     return { cart: normalizeCart(fresh.data), token: fresh.token };
@@ -221,7 +228,8 @@ export async function POST(request) {
           body: { key, quantity },
           token,
         });
-        return reply(normalizeCart(result.data), result.token, auth);
+        const after = await settled(result);
+        return reply(after.cart, after.token, auth);
       }
 
       try {
