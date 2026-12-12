@@ -29,12 +29,6 @@ function dataLayerPush(event) {
   window.dataLayer.push(event);
 }
 
-function gtag(...args) {
-  if (typeof window !== "undefined" && typeof window.gtag === "function") {
-    window.gtag(...args);
-  }
-}
-
 function pixel(...args) {
   if (typeof window !== "undefined" && typeof window.fbq === "function") {
     window.fbq(...args);
@@ -46,7 +40,11 @@ export function trackPageView(path) {
   pixel("track", "PageView");
 }
 
-/** GA4-style add_to_cart for GTM, and the Pixel's AddToCart. */
+/**
+ * add_to_cart for GTM (its Google Ads tag) and the Pixel's AddToCart.
+ * Sent once only: a second gtag("event", "add_to_cart") made GTM fire the
+ * Ads tag twice. WordPress does not send add_to_cart to GA4 either.
+ */
 export function trackAddToCart({ product, variant, quantity }) {
   const price = Number(variant?.price ?? 0) || 0;
   const value = Math.round(price * quantity * 100) / 100;
@@ -61,7 +59,6 @@ export function trackAddToCart({ product, variant, quantity }) {
 
   dataLayerPush({ ecommerce: null });
   dataLayerPush({ event: "add_to_cart", ecommerce: { currency: "USD", value, items: [item] } });
-  gtag("event", "add_to_cart", { currency: "USD", value, items: [item] });
   pixel("track", "AddToCart", {
     content_ids: [item.item_id],
     content_name: item.item_name,
