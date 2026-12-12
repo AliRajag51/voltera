@@ -578,7 +578,8 @@ export default function ProductDetails({ product, fromKit = false }) {
     },
     {
       label: "Strengths",
-      value: specifications.strengths,
+      // Skin care has no strengths (no "Standard" label).
+      value: isSkinCare(product) ? null : specifications.strengths,
     },
     {
       label: "Form",
