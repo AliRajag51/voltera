@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { isSkinCare } from "@/lib/skin-care";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -366,7 +365,7 @@ function CertificateArchive({ product }) {
                       />
 
                       <p className="text-muted text-ng-data mt-3 font-sans">
-                        No certificate files are currently provided.
+                        COA not available for this product.
                       </p>
                     </td>
                   </tr>
@@ -396,8 +395,6 @@ export default function ProductResearchSection({
   product,
   specificationRows = [],
 }) {
-  const skinCare = isSkinCare(product);
-  const shownTabs = skinCare ? tabs.filter((tab) => tab.id !== "documentation") : tabs;
   const [activeTab, setActiveTab] = useState("record");
 
   // Every product opens on its Product Record, including client-side navigation.
@@ -408,7 +405,7 @@ export default function ProductResearchSection({
   return (
     <section
       aria-label={`${product.name} research and documentation`}
-      className={`grid min-w-0 items-start gap-6 lg:gap-8 ${skinCare ? "" : "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"}`}
+      className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8"
     >
       <div className="min-w-0">
         <div
@@ -416,7 +413,7 @@ export default function ProductResearchSection({
           aria-label="Product information"
           className="mb-5 flex flex-wrap gap-2"
         >
-          {shownTabs.map((tab) => {
+          {tabs.map((tab) => {
             const selected = activeTab === tab.id;
 
             return (
@@ -472,7 +469,7 @@ export default function ProductResearchSection({
         </div>
       </div>
 
-      {!skinCare && <CertificateArchive product={product} />}
+      <CertificateArchive product={product} />
     </section>
   );
 }
