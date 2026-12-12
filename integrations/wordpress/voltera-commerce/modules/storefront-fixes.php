@@ -27,6 +27,35 @@ final class Voltera_Storefront_Fixes {
 		add_action( 'elementor/theme/before_do_popup', array( self::class, 'skip_age_popup' ) );
 		// Before WooCommerce sends a customer from wp-admin to My Account.
 		add_action( 'admin_init', array( self::class, 'admin_sign_in' ), 1 );
+		// The storefront's My Account shows the customer's store credit.
+		add_filter( 'rest_post_dispatch', array( self::class, 'add_store_credit' ), 10, 3 );
+	}
+
+	/**
+	 * Adds `store_credit` (Advanced Coupons balance, in dollars) to the account
+	 * the bridge's /me route returns. That route has already checked who the
+	 * customer is; nothing else is read or changed.
+	 */
+	public static function add_store_credit( $response, $server, $request ) {
+		try {
+			if ( ! $request instanceof WP_REST_Request || '/nvm/v1/me' !== $request->get_route() ) return $response;
+			if ( ! $response instanceof WP_REST_Response || 200 !== $response->get_status() ) return $response;
+			$data = $response->get_data();
+			$id   = is_array( $data ) ? (int) ( $data['user']['id'] ?? 0 ) : 0;
+			if ( ! $id ) return $response;
+			global $wpdb;
+			$table = $wpdb->prefix . 'acfw_store_credits';
+			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) return $response;
+			$balance = (float) $wpdb->get_var( $wpdb->prepare(
+				"SELECT COALESCE(SUM(CASE WHEN entry_type = 'increase' THEN entry_amount ELSE -entry_amount END), 0) FROM {$table} WHERE user_id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name only
+				$id
+			) );
+			$data['user']['store_credit'] = round( max( 0, $balance ), 2 );
+			$response->set_data( $data );
+		} catch ( \Throwable $error ) {
+			// The account still loads without the balance.
+		}
+		return $response;
 	}
 
 	/**
