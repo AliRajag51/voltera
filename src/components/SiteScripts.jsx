@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
-import { GTM_ID, META_PIXEL_IDS, TAWK, trackPageView } from "@/lib/tracking";
+import { GA4_ID, GTM_ID, META_PIXEL_IDS, TAWK, trackPageView } from "@/lib/tracking";
 
 /*
  * Google Tag Manager, Meta Pixel and Tawk.to live chat — the same accounts the
@@ -49,6 +49,16 @@ export default function SiteScripts() {
     <>
       <Script id="gtm" strategy="afterInteractive">
         {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}
+      </Script>
+
+      {/* GA4 counts in-app page changes itself (enhanced measurement). */}
+      <Script
+        id="ga4-src"
+        strategy="afterInteractive"
+        src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`}
+      />
+      <Script id="ga4" strategy="afterInteractive">
+        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA4_ID}');`}
       </Script>
 
       <Script id="meta-pixel" strategy="afterInteractive">
