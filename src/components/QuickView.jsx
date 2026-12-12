@@ -206,14 +206,6 @@ export default function QuickView({ product, onClose }) {
                     Bundle & Save
                   </h3>
                 </div>
-
-                <span className="text-primary shrink-0 rounded-full border border-[#cfe3f3] bg-[#e3f1fc] px-3 py-1.5 font-sans text-ng-data font-bold">
-                  Up to{" "}
-                  {Math.max(
-                    ...PACK_OPTIONS.map((item) => item.discountPercent),
-                  )}
-                  % OFF
-                </span>
               </div>
 
               <div className="grid grid-cols-3 gap-2.5 pt-4 sm:gap-3">

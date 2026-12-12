@@ -179,11 +179,6 @@ function Packs({
   setSelectedPack,
   stock,
 }) {
-  const maxDiscount = Math.max(
-    0,
-    ...PACK_OPTIONS.map((pack) => pack.discountPercent),
-  );
-
   const pack = getPackage(product);
 
   // Tier one is a single one at the regular price (no invented discount);
@@ -207,12 +202,6 @@ function Packs({
         >
           Bundle &amp; Save
         </h2>
-
-        {maxDiscount > 0 && (
-          <span className="pack-chip text-ng-label inline-flex items-center rounded-[999px] px-3.5 py-1.5 font-bold tracking-[0.14em] uppercase">
-            Up to {maxDiscount}% off
-          </span>
-        )}
       </div>
 
       <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
