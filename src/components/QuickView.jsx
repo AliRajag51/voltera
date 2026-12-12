@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import BogoBadge from "./BogoBadge";
+import { isSkinCare } from "@/lib/skin-care";
 import {
   PACK_OPTIONS,
   getPackage,
@@ -166,7 +167,7 @@ export default function QuickView({ product, onClose }) {
               </div>
             </div>
 
-            <div className="border-primary/10 mt-2 border-t pt-2">
+            <div className={`border-primary/10 mt-2 border-t pt-2 ${isSkinCare(product) ? "hidden" : ""}`}>
               <div className="mb-2 flex items-center justify-between">
                 <h3 className="text-primary font-sans text-ng-label font-bold tracking-[0.12em] uppercase">
                   Select Strength

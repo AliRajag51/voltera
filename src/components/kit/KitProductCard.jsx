@@ -7,6 +7,7 @@ import { Minus, Plus, ArrowUpRight, FlaskConical } from "lucide-react";
 
 import { formatKitPrice } from "@/data/kit";
 import BogoBadge from "../BogoBadge";
+import { isSkinCare } from "@/lib/skin-care";
 
 export default function KitProductCard({
   product,
@@ -130,7 +131,7 @@ export default function KitProductCard({
         ========================================== */}
 
           <div className="mt-2 min-h-[24px] sm:mt-3 sm:min-h-[32px]">
-            {variants.length > 1 ? (
+            {isSkinCare(product) ? null : variants.length > 1 ? (
               <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-1.5">
                 {variants.map((item, index) => {
                   const selected = selectedIndex === index;

@@ -126,15 +126,15 @@ function Gallery({ product, variantImage }) {
   );
 }
 
-function Strengths({ variants, index, setIndex, price }) {
+function Strengths({ variants, index, setIndex, price, hideOptions = false }) {
   return (
     <div>
-      <span className="text-ng-data mb-3 block font-semibold text-[#29232D]">
+      <span className={`text-ng-data mb-3 block font-semibold text-[#29232D] ${hideOptions ? "hidden" : ""}`}>
         Select Strength
       </span>
 
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-4">
-        <div className="flex flex-wrap gap-2.5">
+        <div className={`flex flex-wrap gap-2.5 ${hideOptions ? "hidden" : ""}`}>
           {variants.map((variant, i) => {
             const selected = i === index;
             const soldOut = variant.inStock === false;
@@ -688,6 +688,7 @@ export default function ProductDetails({ product, fromKit = false }) {
                   index={variantIndex}
                   setIndex={changeVariant}
                   price={hasPrice ? money(totalPrice) : "Unavailable"}
+                  hideOptions={skinCare}
                 />
               </div>
 

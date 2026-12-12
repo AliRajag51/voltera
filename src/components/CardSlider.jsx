@@ -19,6 +19,7 @@ import { useProducts } from "@/context/CatalogContext";
 
 import { useCart } from "@/context/CartContext";
 import BogoBadge from "./BogoBadge";
+import { isSkinCare } from "@/lib/skin-care";
 
 function formatPrice(value) {
   if (value == null || !Number.isFinite(Number(value))) {
@@ -163,7 +164,7 @@ function ProductCard({ product, isNew }) {
         {/* VARIANT SELECTOR */}
 
         <div className="mt-2 flex min-w-0 flex-wrap items-center gap-1 sm:gap-1.5">
-          {variants.length <= MAX_PILLS ? (
+          {isSkinCare(product) ? null : variants.length <= MAX_PILLS ? (
             variants.map((variant, index) => {
               const selected = selectedIndex === index;
 

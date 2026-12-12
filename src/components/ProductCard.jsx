@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Plus, Eye, FlaskConical } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { isSkinCare } from "@/lib/skin-care";
 import { useCatalog } from "@/context/CatalogContext";
 
 import { isVariantOnSale, getDiscountPercentage } from "@/lib/sales";
@@ -174,7 +175,8 @@ export default function ProductCard({
           {/* VARIANT SELECTOR */}
 
           <div className="mt-2 min-h-[24px] sm:mt-3 sm:min-h-[32px]">
-            {variants.length > 1 ? (
+            {/* Skin care has no size options to show. */}
+            {isSkinCare(product) ? null : variants.length > 1 ? (
               <div className="flex min-w-0 flex-nowrap items-center gap-1 overflow-hidden sm:gap-1.5">
                 {visibleIndices.map((index) => {
                   const item = variants[index];
