@@ -29,6 +29,11 @@ const SERUM = {
 const PACKAGES = {
   "ghk-cu-spiral-syringe-serum": syringe("/pngs/vials/bundle-ghk-syringe.png"),
   "pdrn-spiral-syringe-serum": syringe("/pngs/vials/bundle-pdrn-syringe.png"),
+  "pdrn-peptide-eye-serum": {
+    image: "/pngs/vials/bundle-pdrn-eye-serum.png",
+    unit: "Tube",
+    container: "Tube with applicator tip",
+  },
   "copper-peptide-tallow-lip-balm": {
     image: "/pngs/vials/bundle-balm.png",
     unit: "Balm",
