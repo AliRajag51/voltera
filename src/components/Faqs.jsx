@@ -19,7 +19,7 @@ const faqs = [
       "Peptides are best kept in cool, dry conditions. Lyophilized (powder) peptides should be protected from moisture and stored according to the product-specific recommendations. After reconstitution, follow laboratory-specific guidance and the storage instructions indicated on the product page.",
   },
   {
-    question: "Can you tell me how to reconstitute it?",
+    question: "Do you provide reconstitution or dosing guidance?",
     answer:
       "No. We provide product specifications and storage information, but we cannot provide reconstitution protocols, concentrations, dosing, or administration guidance. Those decisions belong to the qualified researcher and depend entirely on the research application. Storage conditions for each compound are published on its product page.",
   },
