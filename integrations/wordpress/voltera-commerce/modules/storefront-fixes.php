@@ -25,6 +25,21 @@ final class Voltera_Storefront_Fixes {
 		add_filter( 'woocommerce_coupon_is_valid', array( self::class, 'use_cart_owner' ), 9 );
 		add_filter( 'woocommerce_coupon_is_valid', array( self::class, 'give_back' ), 11 );
 		add_action( 'elementor/theme/before_do_popup', array( self::class, 'skip_age_popup' ) );
+		// Before WooCommerce sends a customer from wp-admin to My Account.
+		add_action( 'admin_init', array( self::class, 'admin_sign_in' ), 1 );
+	}
+
+	/**
+	 * Someone signed in as a customer who opens wp-admin gets the sign-in page,
+	 * so staff can switch to their own account. WooCommerce would send them to
+	 * My Account, which is the storefront, and they could never reach it.
+	 */
+	public static function admin_sign_in(): void {
+		global $pagenow;
+		if ( ! is_user_logged_in() || current_user_can( 'edit_posts' ) || wp_doing_ajax() || wp_doing_cron() ) return;
+		if ( in_array( $pagenow, array( 'admin-post.php', 'admin-ajax.php', 'async-upload.php' ), true ) ) return;
+		wp_safe_redirect( wp_login_url( admin_url(), true ) );
+		exit;
 	}
 
 	public static function use_cart_owner( $valid ) {
