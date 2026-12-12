@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isSkinCare } from "@/lib/skin-care";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -217,8 +218,9 @@ function TabContent({ activeTab, product, specificationRows }) {
   );
 }
 
-function CertificateArchive({ product, certificatePdf }) {
-  const certificateUrl = product.coa || certificatePdf;
+function CertificateArchive({ product }) {
+  // Only a real certificate from WooCommerce, never a placeholder file.
+  const certificateUrl = product.coa;
 
   const certificates =
     Array.isArray(product.certificates) && product.certificates.length
@@ -393,8 +395,9 @@ function CertificateArchive({ product, certificatePdf }) {
 export default function ProductResearchSection({
   product,
   specificationRows = [],
-  certificatePdf,
 }) {
+  const skinCare = isSkinCare(product);
+  const shownTabs = skinCare ? tabs.filter((tab) => tab.id !== "documentation") : tabs;
   const [activeTab, setActiveTab] = useState("record");
 
   // Every product opens on its Product Record, including client-side navigation.
@@ -405,7 +408,7 @@ export default function ProductResearchSection({
   return (
     <section
       aria-label={`${product.name} research and documentation`}
-      className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8"
+      className={`grid min-w-0 items-start gap-6 lg:gap-8 ${skinCare ? "" : "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"}`}
     >
       <div className="min-w-0">
         <div
@@ -413,7 +416,7 @@ export default function ProductResearchSection({
           aria-label="Product information"
           className="mb-5 flex flex-wrap gap-2"
         >
-          {tabs.map((tab) => {
+          {shownTabs.map((tab) => {
             const selected = activeTab === tab.id;
 
             return (
@@ -469,7 +472,7 @@ export default function ProductResearchSection({
         </div>
       </div>
 
-      <CertificateArchive product={product} certificatePdf={certificatePdf} />
+      {!skinCare && <CertificateArchive product={product} />}
     </section>
   );
 }

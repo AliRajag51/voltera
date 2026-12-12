@@ -35,6 +35,7 @@ import BogoBadge from "./BogoBadge";
 import CardSlider from "./CardSlider";
 import ProductResearchSection from "./ProductResearchSection";
 import TestingBadge from "./TestingBadge";
+import { isSkinCare } from "@/lib/skin-care";
 
 const money = (value) => formatMoney(Number(value) || 0);
 
@@ -593,9 +594,7 @@ export default function ProductDetails({ product, fromKit = false }) {
     },
   ];
 
-  // Example:
-  // coaPdf: "/certificates/product-coa.pdf"
-  const certificatePdf = "/assets/certificate.pdf";
+  const skinCare = isSkinCare(product);
 
   const changeVariant = (index) => {
     setVariantIndex(index);
@@ -662,7 +661,9 @@ export default function ProductDetails({ product, fromKit = false }) {
                     style:
                       "border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200",
                   },
-                ].map(({ icon: Icon, label, style }) => (
+                ]
+                  .filter(({ label }) => !skinCare || label === "Research use only")
+                  .map(({ icon: Icon, label, style }) => (
                   <span
                     key={label}
                     className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 font-sans text-ng-data font-semibold whitespace-nowrap shadow-sm transition-colors duration-300 ${style}`}
@@ -679,7 +680,7 @@ export default function ProductDetails({ product, fromKit = false }) {
                 ))}
               </div>
 
-              <TestingBadge className="mt-6" />
+              {!skinCare && <TestingBadge className="mt-6" />}
 
               <div className="border-primary/10 mt-6 border-t pt-5">
                 <Strengths
@@ -755,7 +756,6 @@ export default function ProductDetails({ product, fromKit = false }) {
             <ProductResearchSection
               product={product}
               specificationRows={specificationRows}
-              certificatePdf={certificatePdf}
             />
           </div>
         </div>
