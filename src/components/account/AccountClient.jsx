@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Wallet,
   ArrowUpRight,
   ChevronRight,
   CreditCard,
@@ -824,6 +825,41 @@ const NOTICES = {
   auth_return_failed: "That sign-in link has expired. Please sign in again.",
 };
 
+/* The Advanced Coupons balance WordPress sends with the account. Hidden until
+   it does, and while it is zero. */
+function StoreCredit({ amount }) {
+  const balance = Number(amount);
+  if (!Number.isFinite(balance) || balance <= 0) return null;
+  return (
+    <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#E9CB8C] bg-[linear-gradient(100deg,#FFF6E0_0%,#FFFBF1_50%,#EDF5FD_100%)] p-5 sm:p-6">
+      <span
+        aria-hidden="true"
+        className="grid size-12 shrink-0 place-items-center rounded-full bg-[image:var(--gold-metal)] text-[#3d2807]"
+      >
+        <Wallet size={22} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="m-0 text-sm font-semibold tracking-wider text-[#80590F] uppercase">
+          Store credit
+        </p>
+        <p className="font-heading text-primary m-0 mt-1 text-[28px] leading-none font-semibold tabular-nums">
+          ${balance.toFixed(2)}
+        </p>
+        <p className="text-muted m-0 mt-2 text-ng-data">
+          Use it on your next order: choose “Apply store credit” at checkout.
+        </p>
+      </div>
+      <Link
+        href="/shop"
+        className="bg-primary hover:bg-primary-light inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-bold text-white transition-colors"
+      >
+        Shop now
+        <ArrowUpRight size={16} aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
+
 export default function AccountClient({ section = "dashboard" }) {
   const router = useRouter(),
     params = useSearchParams();
@@ -999,6 +1035,7 @@ export default function AccountClient({ section = "dashboard" }) {
                       Your research account and documentation in one place.
                     </p>
                   </div>
+                  <StoreCredit amount={user.store_credit} />
                   <Orders orders={orders.slice(0, 3)} />
                   <Panel title="Quick Access">
                     <div className="grid gap-3 sm:grid-cols-2">
