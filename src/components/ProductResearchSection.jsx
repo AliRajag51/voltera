@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { categoryLabel } from "@/lib/product-form";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -134,7 +135,7 @@ function TabContent({ activeTab, product, specificationRows }) {
         <dl className="border-primary/10 border-t">
           <DetailRow label="Product" value={product.name} />
 
-          <DetailRow label="Category" value={product.category} />
+          <DetailRow label="Category" value={categoryLabel(product)} />
 
           {recordRows.map((row) => (
             <DetailRow key={row.label} label={row.label} value={row.value} />

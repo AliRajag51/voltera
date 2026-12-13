@@ -36,6 +36,7 @@ import CardSlider from "./CardSlider";
 import ProductResearchSection from "./ProductResearchSection";
 import TestingBadge from "./TestingBadge";
 import { isSkinCare } from "@/lib/skin-care";
+import { categoryLabel, formOverride } from "@/lib/product-form";
 
 const money = (value) => formatMoney(Number(value) || 0);
 
@@ -544,7 +545,7 @@ export default function ProductDetails({ product, fromKit = false }) {
         variant?.label ||
         "—"),
 
-    form: product.specifications?.form ?? FORM_LABELS[product.form] ?? "—",
+    form: product.specifications?.form ?? formOverride(product) ?? FORM_LABELS[product.form] ?? "—",
 
     container: product.specifications?.container ?? getPackage(product).container,
 
@@ -621,7 +622,7 @@ export default function ProductDetails({ product, fromKit = false }) {
                 <span className="bg-secondary size-1.5 rounded-full" />
 
                 <span className="text-secondary-dark font-sans text-ng-label font-bold tracking-[0.15em] uppercase">
-                  {product.category || "Research Compound"}
+                  {categoryLabel(product) || "Research Compound"}
                 </span>
               </div>
 
