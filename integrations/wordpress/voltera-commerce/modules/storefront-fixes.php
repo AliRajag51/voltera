@@ -14,6 +14,11 @@
  * 3. Store credit (Advanced Coupons) can only be used when the products in
  *    the cart come to $100 or more. Below that the credit is not applied, and
  *    checkout tells the customer how much more to add.
+ *
+ * 4. Credit campaigns: credit given in a campaign (e.g. $25, Dec 2026) ends
+ *    at a set moment. A scheduled job then takes off what is left of the
+ *    campaign amount (campaign credit counts as spent first), and from that
+ *    moment checkout no longer accepts it. Other credit is not touched.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -24,6 +29,14 @@ final class Voltera_Storefront_Fixes {
 
 	/** Products subtotal, before coupons, shipping and tax, needed to use store credit. */
 	private const CREDIT_MIN_SUBTOTAL = 100;
+
+	/** Option: campaign key => [ amount, loaded_at, expires_at (Unix, UTC), label ]. */
+	public const CAMPAIGNS = 'voltera_credit_campaigns';
+	/** User meta: the campaign the customer's credit came from, and active|expired|error. */
+	public const CAMPAIGN_META   = '_voltera_credit_campaign';
+	public const CAMPAIGN_STATUS = '_voltera_credit_campaign_status';
+	/** Action Scheduler hook that ends a campaign; one argument, the campaign key. */
+	public const EXPIRE_HOOK = 'voltera_expire_credit_campaign';
 
 	private static bool $borrowed = false;
 
@@ -42,6 +55,115 @@ final class Voltera_Storefront_Fixes {
 		add_action( 'woocommerce_review_order_before_payment', array( self::class, 'credit_minimum_notice' ) );
 		// After Advanced Coupons (10) rebuilds the balance line on each checkout refresh.
 		add_filter( 'woocommerce_update_order_review_fragments', array( self::class, 'credit_minimum_in_box' ), 20 );
+		add_action( self::EXPIRE_HOOK, array( self::class, 'expire_campaign' ), 10, 1 );
+		// Metorik syncs carts on shutdown at 10; the cart owner is set just around it.
+		add_action( 'shutdown', array( self::class, 'metorik_owner_on' ), 9 );
+		add_action( 'shutdown', array( self::class, 'metorik_owner_off' ), 11 );
+	}
+
+	private static bool $metorik_owner = false;
+
+	/**
+	 * Metorik Helper only sends a cart when it knows the customer. Storefront
+	 * carts come through the Store API with a Cart-Token, so nobody looks signed
+	 * in and Metorik skipped them until checkout. For a Store API request whose
+	 * cart belongs to an account (WooCommerce has verified the token), that
+	 * account is set while Metorik syncs, then cleared again.
+	 */
+	public static function metorik_owner_on(): void {
+		try {
+			if ( get_current_user_id() || ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ! class_exists( 'Metorik_Cart_Tracking' ) ) return;
+			$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared only
+			if ( false === strpos( $uri, '/wc/store/' ) || ! function_exists( 'WC' ) || ! WC()->session ) return;
+			$owner = (string) WC()->session->get_customer_id();
+			if ( ctype_digit( $owner ) && (int) $owner > 0 && get_userdata( (int) $owner ) ) {
+				wp_set_current_user( (int) $owner );
+				self::$metorik_owner = true;
+			}
+		} catch ( \Throwable $error ) {
+			// Metorik simply skips the cart, as before.
+		}
+	}
+
+	public static function metorik_owner_off(): void {
+		if ( self::$metorik_owner ) {
+			self::$metorik_owner = false;
+			wp_set_current_user( 0 );
+		}
+	}
+
+	/** The customer's active credit campaign, or null. */
+	private static function campaign_for( int $user_id ): ?array {
+		if ( $user_id <= 0 ) return null;
+		$key = (string) get_user_meta( $user_id, self::CAMPAIGN_META, true );
+		if ( '' === $key || 'active' !== get_user_meta( $user_id, self::CAMPAIGN_STATUS, true ) ) return null;
+		$campaigns = get_option( self::CAMPAIGNS, array() );
+		return isset( $campaigns[ $key ] ) && is_array( $campaigns[ $key ] ) ? $campaigns[ $key ] + array( 'key' => $key ) : null;
+	}
+
+	/** True once the customer's campaign has passed its end, before the job has removed it. */
+	private static function campaign_ended_for( int $user_id ): bool {
+		$campaign = self::campaign_for( $user_id );
+		return null !== $campaign && time() >= (int) $campaign['expires_at'];
+	}
+
+	/**
+	 * Ends a campaign: for each of its customers, takes off what is left of the
+	 * campaign amount, never more than their balance. Campaign credit counts as
+	 * spent first; credit returned for a cancelled or refunded order counts as
+	 * unspent again. Runs in rounds of 100 until every customer is done.
+	 */
+	public static function expire_campaign( $key ): void {
+		$key       = (string) $key;
+		$campaigns = get_option( self::CAMPAIGNS, array() );
+		if ( empty( $campaigns[ $key ] ) || ! function_exists( 'ACFWF' ) || ! function_exists( 'as_schedule_single_action' ) ) return;
+		$campaign = $campaigns[ $key ];
+		if ( time() < (int) $campaign['expires_at'] ) {
+			as_schedule_single_action( (int) $campaign['expires_at'], self::EXPIRE_HOOK, array( $key ), 'voltera' );
+			return;
+		}
+		$users = get_users( array(
+			'fields'     => 'ID',
+			'number'     => 100,
+			'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery -- runs once per campaign, in rounds
+				array( 'key' => self::CAMPAIGN_META, 'value' => $key ),
+				array( 'key' => self::CAMPAIGN_STATUS, 'value' => 'active' ),
+			),
+		) );
+		global $wpdb;
+		$table  = $wpdb->prefix . 'acfw_store_credits';
+		$since  = gmdate( 'Y-m-d H:i:s', (int) $campaign['loaded_at'] );
+		$amount = (float) $campaign['amount'];
+		foreach ( $users as $user_id ) {
+			$user_id = (int) $user_id;
+			try {
+				$balance = (float) ACFWF()->Store_Credits_Calculate->get_customer_balance( $user_id );
+				$spent   = (float) $wpdb->get_var( $wpdb->prepare(
+					"SELECT COALESCE(SUM(CASE WHEN entry_type = 'decrease' THEN entry_amount WHEN entry_action IN ('cancelled_order','refund') THEN -entry_amount ELSE 0 END), 0) FROM {$table} WHERE user_id = %d AND entry_date >= %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name only
+					$user_id,
+					$since
+				) );
+				$remove = round( min( max( 0, $amount - max( 0, $spent ) ), $balance ), 2 );
+				if ( $remove > 0 ) {
+					$entry = new \ACFWF\Models\Objects\Store_Credit_Entry();
+					$entry->set_prop( 'user_id', $user_id );
+					$entry->set_prop( 'type', 'decrease' );
+					$entry->set_prop( 'action', 'admin_decrease' );
+					$entry->set_prop( 'amount', $remove );
+					$entry->set_prop( 'note', $campaign['label'] . ' expired' );
+					if ( is_wp_error( $entry->save( true ) ) ) {
+						update_user_meta( $user_id, self::CAMPAIGN_STATUS, 'error' );
+						continue;
+					}
+				}
+				update_user_meta( $user_id, self::CAMPAIGN_STATUS, 'expired' );
+			} catch ( \Throwable $error ) {
+				update_user_meta( $user_id, self::CAMPAIGN_STATUS, 'error' );
+			}
+		}
+		if ( 100 === count( $users ) ) {
+			as_schedule_single_action( time() + 30, self::EXPIRE_HOOK, array( $key ), 'voltera' );
+		}
 	}
 
 	/**
@@ -52,7 +174,7 @@ final class Voltera_Storefront_Fixes {
 	public static function credit_minimum_in_box( $fragments ) {
 		try {
 			$selector = '.acfw-store-credit-user-balance';
-			if ( ! is_array( $fragments ) || empty( $fragments[ $selector ] ) || ! is_user_logged_in() ) return $fragments;
+			if ( ! is_array( $fragments ) || empty( $fragments[ $selector ] ) || ! is_user_logged_in() || self::campaign_ended_for( get_current_user_id() ) ) return $fragments;
 			$subtotal = self::products_subtotal();
 			if ( $subtotal <= 0 || $subtotal >= self::CREDIT_MIN_SUBTOTAL ) return $fragments;
 			$note = sprintf(
@@ -97,6 +219,9 @@ final class Voltera_Storefront_Fixes {
 	/** Refuses to apply store credit, by hand or automatically, below the minimum. */
 	public static function credit_minimum( $is_valid, $amount = 0, $cart_total = 0 ) {
 		if ( true !== $is_valid ) return $is_valid;
+		if ( self::campaign_ended_for( get_current_user_id() ) ) {
+			return new WP_Error( 'voltera_store_credit_campaign_ended', 'This store credit offer has ended.', array( 'status' => 400 ) );
+		}
 		$subtotal = self::products_subtotal();
 		if ( $subtotal >= self::CREDIT_MIN_SUBTOTAL ) return $is_valid;
 		return new WP_Error(
@@ -117,7 +242,8 @@ final class Voltera_Storefront_Fixes {
 		try {
 			$checkout = ACFWF()->Store_Credits_Checkout;
 			$code     = $checkout->get_store_credit_coupon_code();
-			if ( ! $code || ! $cart->has_discount( $code ) || self::products_subtotal() >= self::CREDIT_MIN_SUBTOTAL ) return;
+			if ( ! $code || ! $cart->has_discount( $code ) ) return;
+			if ( self::products_subtotal() >= self::CREDIT_MIN_SUBTOTAL && ! self::campaign_ended_for( get_current_user_id() ) ) return;
 			$running = true;
 			$cart->remove_coupon( $code );
 			$checkout->clear_store_credit_session();
@@ -134,7 +260,7 @@ final class Voltera_Storefront_Fixes {
 	/** At checkout, a customer with credit and a cart below the minimum is told how much to add. */
 	public static function credit_minimum_notice(): void {
 		try {
-			if ( ! is_user_logged_in() || ! function_exists( 'ACFWF' ) ) return;
+			if ( ! is_user_logged_in() || ! function_exists( 'ACFWF' ) || self::campaign_ended_for( get_current_user_id() ) ) return;
 			$subtotal = self::products_subtotal();
 			if ( $subtotal <= 0 || $subtotal >= self::CREDIT_MIN_SUBTOTAL ) return;
 			$balance = (float) ACFWF()->Store_Credits_Calculate->get_customer_balance( get_current_user_id() );
