@@ -846,7 +846,7 @@ function StoreCredit({ amount }) {
           ${balance.toFixed(2)}
         </p>
         <p className="text-muted m-0 mt-2 text-ng-data">
-          Use it on your next order: choose “Apply store credit” at checkout.
+          Applied automatically at checkout on orders of $100 or more in products.
         </p>
       </div>
       <Link

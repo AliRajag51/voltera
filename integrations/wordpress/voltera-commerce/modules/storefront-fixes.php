@@ -10,6 +10,10 @@
  *
  * 2. The old theme's 21+ popup (Elementor template 393) is not shown: the
  *    storefront has its own gate.
+ *
+ * 3. Store credit (Advanced Coupons) can only be used when the products in
+ *    the cart come to $100 or more. Below that the credit is not applied, and
+ *    checkout tells the customer how much more to add.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -17,6 +21,9 @@ defined( 'ABSPATH' ) || exit;
 final class Voltera_Storefront_Fixes {
 
 	private const AGE_POPUP = 393;
+
+	/** Products subtotal, before coupons, shipping and tax, needed to use store credit. */
+	private const CREDIT_MIN_SUBTOTAL = 100;
 
 	private static bool $borrowed = false;
 
@@ -29,6 +36,91 @@ final class Voltera_Storefront_Fixes {
 		add_action( 'admin_init', array( self::class, 'admin_sign_in' ), 1 );
 		// The storefront's My Account shows the customer's store credit.
 		add_filter( 'rest_post_dispatch', array( self::class, 'add_store_credit' ), 10, 3 );
+		// Store credit only on a products subtotal of $100 or more.
+		add_filter( 'acfw_is_valid_store_credits_redeem_amount', array( self::class, 'credit_minimum' ), 10, 3 );
+		add_action( 'woocommerce_after_calculate_totals', array( self::class, 'drop_credit_below_minimum' ), 999 );
+		add_action( 'woocommerce_review_order_before_payment', array( self::class, 'credit_minimum_notice' ) );
+	}
+
+	/**
+	 * What the customer pays for products: kit and bundle prices count, free
+	 * lines (BOGO matches, Bac Water gifts) count as $0, before coupons,
+	 * shipping and tax. WooCommerce's own subtotal lists BOGO matches at full
+	 * price and takes them off later, so it is not used here.
+	 */
+	private static function products_subtotal(): float {
+		if ( ! function_exists( 'WC' ) || ! WC()->cart ) return 0.0;
+		$with_tax = wc_prices_include_tax();
+		$subtotal = 0.0;
+		foreach ( WC()->cart->get_cart() as $item ) {
+			if ( ! empty( $item['wdr_free_product'] ) || ! empty( $item['vko_gift'] ) || ! empty( $item['vtgr_gift'] ) || ! empty( $item['vlo_gift'] ) ) continue;
+			if ( isset( $item['line_subtotal'] ) ) {
+				$subtotal += (float) $item['line_subtotal'] + ( $with_tax ? (float) ( $item['line_subtotal_tax'] ?? 0 ) : 0 );
+			} elseif ( isset( $item['data'] ) && $item['data'] instanceof WC_Product ) {
+				$subtotal += (float) $item['data']->get_price() * (int) ( $item['quantity'] ?? 0 );
+			}
+		}
+		return round( $subtotal, 2 );
+	}
+
+	private static function money( float $amount ): string {
+		return '$' . number_format( $amount, 2 );
+	}
+
+	/** Refuses to apply store credit, by hand or automatically, below the minimum. */
+	public static function credit_minimum( $is_valid, $amount = 0, $cart_total = 0 ) {
+		if ( true !== $is_valid ) return $is_valid;
+		$subtotal = self::products_subtotal();
+		if ( $subtotal >= self::CREDIT_MIN_SUBTOTAL ) return $is_valid;
+		return new WP_Error(
+			'voltera_store_credit_minimum',
+			sprintf(
+				'Store credit can be used on orders of %1$s or more in products. Add %2$s more to use it.',
+				self::money( self::CREDIT_MIN_SUBTOTAL ),
+				self::money( self::CREDIT_MIN_SUBTOTAL - $subtotal )
+			),
+			array( 'status' => 400 )
+		);
+	}
+
+	/** Takes applied store credit off again when the cart drops below the minimum. */
+	public static function drop_credit_below_minimum( $cart ): void {
+		static $running = false;
+		if ( $running || ! $cart instanceof WC_Cart || ! function_exists( 'ACFWF' ) ) return;
+		try {
+			$checkout = ACFWF()->Store_Credits_Checkout;
+			$code     = $checkout->get_store_credit_coupon_code();
+			if ( ! $code || ! $cart->has_discount( $code ) || self::products_subtotal() >= self::CREDIT_MIN_SUBTOTAL ) return;
+			$running = true;
+			$cart->remove_coupon( $code );
+			$checkout->clear_store_credit_session();
+			// Not a choice the customer made: auto-apply may add it back once the cart reaches the minimum.
+			if ( WC()->session ) WC()->session->set( 'acfw_store_credits_manually_removed', null );
+			$cart->calculate_totals();
+		} catch ( \Throwable $error ) {
+			// Checkout carries on; the credit stays as it was.
+		} finally {
+			$running = false;
+		}
+	}
+
+	/** At checkout, a customer with credit and a cart below the minimum is told how much to add. */
+	public static function credit_minimum_notice(): void {
+		try {
+			if ( ! is_user_logged_in() || ! function_exists( 'ACFWF' ) ) return;
+			$subtotal = self::products_subtotal();
+			if ( $subtotal <= 0 || $subtotal >= self::CREDIT_MIN_SUBTOTAL ) return;
+			$balance = (float) ACFWF()->Store_Credits_Calculate->get_customer_balance( get_current_user_id() );
+			if ( $balance <= 0 ) return;
+			printf(
+				'<div class="voltera-credit-minimum" style="margin:0 0 16px;padding:12px 14px;border:1px solid #D8B46A;border-radius:12px;background:#FFF6E3;color:#5b4718;font-size:14px;line-height:1.45">You have <strong>%1$s</strong> in store credit. It can be used on orders of %2$s or more in products. Add <strong>%3$s</strong> more to your cart to use it.</div>',
+				esc_html( self::money( $balance ) ),
+				esc_html( self::money( self::CREDIT_MIN_SUBTOTAL ) ),
+				esc_html( self::money( self::CREDIT_MIN_SUBTOTAL - $subtotal ) )
+			);
+		} catch ( \Throwable $error ) {
+			// No note; checkout is unaffected.
+		}
 	}
 
 	/**
