@@ -67,6 +67,50 @@ final class Voltera_Storefront_Fixes {
 		// Every 5 minutes: cancel card orders left unpaid for an hour, so held store credit goes back.
 		add_action( self::CARD_CANCEL_HOOK, array( self::class, 'cancel_unpaid_card_orders' ) );
 		add_action( 'action_scheduler_init', array( self::class, 'schedule_card_cancel' ) );
+		// The storefront's order list gets a payment link for unpaid orders.
+		add_filter( 'rest_post_dispatch', array( self::class, 'add_pay_url' ), 10, 3 );
+		// That link works even if the WordPress sign-in from checkout has ended.
+		add_filter( 'map_meta_cap', array( self::class, 'pay_with_order_key' ), 10, 4 );
+	}
+
+	/**
+	 * Add pay_url to unpaid orders (pending or failed) in /nvm/v1/me/orders: the
+	 * order's own WooCommerce payment page, so the customer can finish that same
+	 * order with its store credit still applied.
+	 */
+	public static function add_pay_url( $response, $server, $request ) {
+		try {
+			if ( ! $request instanceof WP_REST_Request || '/nvm/v1/me/orders' !== $request->get_route() ) return $response;
+			if ( ! $response instanceof WP_REST_Response || 200 !== $response->get_status() ) return $response;
+			$data = $response->get_data();
+			if ( ! is_array( $data ) || empty( $data['orders'] ) || ! is_array( $data['orders'] ) ) return $response;
+			foreach ( $data['orders'] as $i => $row ) {
+				$order = wc_get_order( (int) ( $row['id'] ?? 0 ) );
+				$data['orders'][ $i ]['pay_url'] = ( $order instanceof WC_Order && $order->needs_payment() && $order->has_status( array( 'pending', 'failed' ) ) )
+					? $order->get_checkout_payment_url()
+					: null;
+			}
+			$response->set_data( $data );
+		} catch ( \Throwable $error ) {
+			// The order list still loads without the links.
+		}
+		return $response;
+	}
+
+	/**
+	 * On the order-pay page, the order's secret key lets its customer pay an
+	 * unpaid order without signing in to WordPress again, as WooCommerce already
+	 * allows for guest orders. Paying only; nothing else about the order or account.
+	 */
+	public static function pay_with_order_key( $caps, $cap, $user_id, $args ) {
+		if ( 'pay_for_order' !== $cap || is_admin() || empty( $_GET['key'] ) || empty( $args[0] ) ) return $caps; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$order = wc_get_order( (int) $args[0] );
+		if ( ! $order instanceof WC_Order || ! $order->needs_payment() || ! $order->has_status( array( 'pending', 'failed' ) ) ) return $caps;
+		$key = sanitize_text_field( wp_unslash( $_GET['key'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! hash_equals( $order->get_order_key(), $key ) ) return $caps;
+		// Signed in as someone else: leave WooCommerce's own rule in place.
+		if ( $user_id && (int) $order->get_customer_id() !== (int) $user_id ) return $caps;
+		return array( 'exist' );
 	}
 
 	public static function schedule_card_cancel(): void {

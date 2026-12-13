@@ -84,6 +84,8 @@ function mapOrder(order) {
     total: Number(order.total) || 0,
     currency: order.currency || "USD",
     item_count: order.item_count,
+    // WooCommerce's own payment page for an unpaid order; null otherwise.
+    pay_url: typeof order.pay_url === "string" && order.pay_url.startsWith("https://") ? order.pay_url : null,
     items: (order.items || []).map((item) => ({
       name: item.name,
       quantity: item.quantity,

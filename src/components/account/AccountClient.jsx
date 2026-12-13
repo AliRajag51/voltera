@@ -403,8 +403,23 @@ function Orders({ orders }) {
                       })}`
                     : ""}
                 </p>
+                {o.pay_url && (
+                  <p className="text-muted mt-1 text-sm">
+                    Not paid yet. Unpaid card orders cancel after 1 hour.
+                  </p>
+                )}
               </div>
-              <strong className="text-primary">{money(o.total)}</strong>
+              <div className="flex shrink-0 flex-col items-end gap-2">
+                <strong className="text-primary">{money(o.total)}</strong>
+                {o.pay_url && (
+                  <a
+                    href={o.pay_url}
+                    className="bg-primary rounded-full px-4 py-1.5 text-sm font-semibold text-white"
+                  >
+                    Pay now
+                  </a>
+                )}
+              </div>
             </div>
           ))}
         </div>
