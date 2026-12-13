@@ -108,6 +108,10 @@ export default function HeaderSearch({ open, onClose }) {
 
     if (!search) return [];
 
+    // "b12" finds "B-12": letters and digits only, for the second comparison.
+    const compact = (value) => value.replace(/[^a-z0-9]/g, "");
+    const compactSearch = compact(search);
+
     return availableProducts
       .map((product) => {
         const name = product.name?.toLowerCase() || "";
@@ -125,12 +129,16 @@ export default function HeaderSearch({ open, onClose }) {
           .join(" ")
           .toLowerCase();
 
-        if (!searchableText.includes(search)) return null;
+        if (
+          !searchableText.includes(search) &&
+          !(compactSearch && compact(searchableText).includes(compactSearch))
+        )
+          return null;
 
         const score =
           name === search
             ? 100
-            : name.startsWith(search)
+            : name.startsWith(search) || compact(name).startsWith(compactSearch)
               ? 80
               : name.includes(search)
                 ? 60
@@ -141,7 +149,12 @@ export default function HeaderSearch({ open, onClose }) {
         return { ...product, searchScore: score };
       })
       .filter(Boolean)
-      .sort((a, b) => b.searchScore - a.searchScore);
+      // Equal scores: the shorter name is the closer match.
+      .sort(
+        (a, b) =>
+          b.searchScore - a.searchScore ||
+          (a.name?.length || 0) - (b.name?.length || 0),
+      );
   }, [query, availableProducts]);
 
   const suggestedProducts = useMemo(() => {
@@ -203,7 +216,7 @@ export default function HeaderSearch({ open, onClose }) {
   const hasQuery = Boolean(query.trim());
 
   const displayedProducts = hasQuery
-    ? searchResults.slice(0, 3)
+    ? searchResults.slice(0, 6)
     : suggestedProducts;
 
   return (
@@ -310,7 +323,7 @@ export default function HeaderSearch({ open, onClose }) {
           </header>
 
           {displayedProducts.length > 0 ? (
-            <div className="space-y-2">
+            <div className="max-h-[55vh] space-y-2 overflow-y-auto">
               {displayedProducts.map((product) => (
                 <ProductResult
                   key={product.id}
