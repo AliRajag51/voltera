@@ -38,6 +38,11 @@ final class Voltera_Storefront_Fixes {
 	/** Action Scheduler hook that ends a campaign; one argument, the campaign key. */
 	public const EXPIRE_HOOK = 'voltera_expire_credit_campaign';
 
+	/** Unpaid card orders are cancelled after this long; Zelle, Cash App and Venmo keep WooCommerce's hold time. */
+	private const CARD_GATEWAY        = 'maef_child_gateway';
+	private const CARD_CANCEL_MINUTES = 60;
+	public const CARD_CANCEL_HOOK     = 'voltera_cancel_unpaid_card_orders';
+
 	private static bool $borrowed = false;
 
 	public static function boot(): void {
@@ -59,6 +64,53 @@ final class Voltera_Storefront_Fixes {
 		// Metorik syncs carts on shutdown at 10; the cart owner is set just around it.
 		add_action( 'shutdown', array( self::class, 'metorik_owner_on' ), 9 );
 		add_action( 'shutdown', array( self::class, 'metorik_owner_off' ), 11 );
+		// Every 5 minutes: cancel card orders left unpaid for an hour, so held store credit goes back.
+		add_action( self::CARD_CANCEL_HOOK, array( self::class, 'cancel_unpaid_card_orders' ) );
+		add_action( 'action_scheduler_init', array( self::class, 'schedule_card_cancel' ) );
+	}
+
+	public static function schedule_card_cancel(): void {
+		if ( function_exists( 'as_has_scheduled_action' ) && ! as_has_scheduled_action( self::CARD_CANCEL_HOOK ) ) {
+			as_schedule_recurring_action( time() + 300, 300, self::CARD_CANCEL_HOOK, array(), 'voltera' );
+		}
+	}
+
+	/**
+	 * Cancel "Pay by Card" orders still pending payment an hour after they were
+	 * placed. Only unpaid checkout orders; other payment methods are not touched.
+	 * Cancelling makes Advanced Coupons give the order's store credit back.
+	 */
+	public static function cancel_unpaid_card_orders(): void {
+		if ( ! function_exists( 'wc_get_orders' ) ) {
+			return;
+		}
+		$ids = wc_get_orders(
+			array(
+				'status'         => 'pending',
+				'payment_method' => self::CARD_GATEWAY,
+				'date_created'   => '<' . ( time() - self::CARD_CANCEL_MINUTES * MINUTE_IN_SECONDS ),
+				'limit'          => 50,
+				'return'         => 'ids',
+			)
+		);
+		foreach ( $ids as $id ) {
+			try {
+				$order = wc_get_order( $id );
+				if ( ! $order instanceof WC_Order || self::CARD_GATEWAY !== $order->get_payment_method() || ! $order->has_status( 'pending' ) ) {
+					continue;
+				}
+				if ( $order->is_paid() || $order->get_date_paid() ) {
+					continue;
+				}
+				// Same rule as WooCommerce's own unpaid-order cancel.
+				if ( ! apply_filters( 'woocommerce_cancel_unpaid_order', in_array( $order->get_created_via(), array( 'checkout', 'store-api' ), true ), $order ) ) {
+					continue;
+				}
+				$order->update_status( 'cancelled', 'Unpaid card order cancelled after 60 minutes.' );
+			} catch ( \Throwable $e ) {
+				error_log( 'Voltera card cancel ' . $id . ': ' . $e->getMessage() );
+			}
+		}
 	}
 
 	private static bool $metorik_owner = false;
