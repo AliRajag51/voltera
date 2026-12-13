@@ -40,6 +40,33 @@ final class Voltera_Storefront_Fixes {
 		add_filter( 'acfw_is_valid_store_credits_redeem_amount', array( self::class, 'credit_minimum' ), 10, 3 );
 		add_action( 'woocommerce_after_calculate_totals', array( self::class, 'drop_credit_below_minimum' ), 999 );
 		add_action( 'woocommerce_review_order_before_payment', array( self::class, 'credit_minimum_notice' ) );
+		// After Advanced Coupons (10) rebuilds the balance line on each checkout refresh.
+		add_filter( 'woocommerce_update_order_review_fragments', array( self::class, 'credit_minimum_in_box' ), 20 );
+	}
+
+	/**
+	 * Puts the minimum message inside the store credit box, under its balance
+	 * line. WooCommerce's own error notice is wiped by the next checkout refresh
+	 * a moment later; this line is rebuilt on every refresh, so it stays.
+	 */
+	public static function credit_minimum_in_box( $fragments ) {
+		try {
+			$selector = '.acfw-store-credit-user-balance';
+			if ( ! is_array( $fragments ) || empty( $fragments[ $selector ] ) || ! is_user_logged_in() ) return $fragments;
+			$subtotal = self::products_subtotal();
+			if ( $subtotal <= 0 || $subtotal >= self::CREDIT_MIN_SUBTOTAL ) return $fragments;
+			$note = sprintf(
+				'<span class="voltera-credit-minimum-inline" style="display:block;margin-top:8px;padding:9px 11px;border:1px solid #D8B46A;border-radius:10px;background:#FFF6E3;color:#5b4718;font-size:13px;line-height:1.45">Store credit can be used on orders of %1$s or more in products. Add <strong>%2$s</strong> more to use it.</span>',
+				esc_html( self::money( self::CREDIT_MIN_SUBTOTAL ) ),
+				esc_html( self::money( self::CREDIT_MIN_SUBTOTAL - $subtotal ) )
+			);
+			$html = (string) $fragments[ $selector ];
+			$at   = strrpos( $html, '</p>' );
+			$fragments[ $selector ] = false === $at ? $html . $note : substr_replace( $html, $note . '</p>', $at, 4 );
+		} catch ( \Throwable $error ) {
+			// The box shows as before.
+		}
+		return $fragments;
 	}
 
 	/**
