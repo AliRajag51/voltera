@@ -8,6 +8,7 @@ import CartKit from "./CartKit";
 import CartLineItem from "./CartLineItem";
 import CartSuggestions from "./CartSuggestions";
 import FreeShippingProgress from "./FreeShippingProgress";
+import ShipTodayTimer from "@/components/ShipTodayTimer";
 
 export default function CartDrawer() {
   const {
@@ -264,6 +265,8 @@ export default function CartDrawer() {
                   aria-hidden="true"
                   className="via-secondary/40 my-4 h-px bg-linear-to-r from-transparent to-transparent"
                 />
+
+                <ShipTodayTimer className="mb-3" />
 
                 <div className="grid grid-cols-[0.8fr_1.2fr] gap-2.5">
                   <Link

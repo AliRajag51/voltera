@@ -38,6 +38,7 @@ import TestingBadge from "./TestingBadge";
 import { isSkinCare } from "@/lib/skin-care";
 import { categoryLabel, formOverride } from "@/lib/product-form";
 import { trackViewItem } from "@/lib/tracking";
+import ShipTodayTimer from "./ShipTodayTimer";
 
 const money = (value) => formatMoney(Number(value) || 0);
 
@@ -180,6 +181,7 @@ function Packs({
   selectedPack,
   setSelectedPack,
   stock,
+  quantity = 1,
 }) {
   const pack = getPackage(product);
 
@@ -213,6 +215,13 @@ function Packs({
           const isBest = index === tiers.length - 1;
           const unit =
             Math.round(price * (1 - tier.discountPercent / 100) * 100) / 100;
+          // The total and saving at the quantity chosen when it is in this
+          // tier, otherwise at the tier's first quantity (1, 5 or 10).
+          const min = tier.quantity ?? 1;
+          const next = tiers[index + 1]?.quantity ?? Infinity;
+          const tierQty = quantity >= min && quantity < next ? quantity : min;
+          const tierTotal = getPackPrice(price, tierQty, tier.discountPercent);
+          const saved = Math.round((price * tierQty - tierTotal) * 100) / 100;
 
           return (
             <button
@@ -303,6 +312,26 @@ function Packs({
                   `per ${pack.unit.toLowerCase()}`
                 )}
               </span>
+
+              <span
+                className={`mt-2.5 w-full border-t pt-2 font-sans text-[12px] leading-snug tabular-nums sm:text-[13px] ${
+                  selected
+                    ? "border-white/15 text-white/85"
+                    : "border-[var(--hairline)] text-[#3a4652]"
+                }`}
+              >
+                {tierQty} for <strong>{formatMoney(tierTotal)}</strong>
+              </span>
+
+              {saved > 0 && (
+                <span
+                  className={`mt-1 font-sans text-[12px] font-bold tabular-nums sm:text-[13px] ${
+                    selected ? "text-[var(--gold-light)]" : "text-[#1d7a4f]"
+                  }`}
+                >
+                  You save {formatMoney(saved)}
+                </span>
+              )}
             </button>
           );
         })}
@@ -702,6 +731,7 @@ export default function ProductDetails({ product, fromKit = false }) {
                     selectedPack={selectedPack}
                     setSelectedPack={changePack}
                     stock={variant?.inStock === false ? 0 : stock}
+                    quantity={quantity}
                   />
                 </div>
               )}
@@ -741,6 +771,8 @@ export default function ProductDetails({ product, fromKit = false }) {
                     )}
                   </button>
                 </div>
+
+                <ShipTodayTimer className="mt-3" />
 
                 {cartMessage && (
                   <p

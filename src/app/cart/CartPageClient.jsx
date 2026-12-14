@@ -17,6 +17,7 @@ import {
 import { formatCartMoney, useCart } from "@/context/CartContext";
 import { useProducts } from "@/context/CatalogContext";
 import CartKit from "@/components/cart/CartKit";
+import ShipTodayTimer from "@/components/ShipTodayTimer";
 
 /* ---------------------------------------------------------------------------
    The cart, laid out as a manifest: a plate listing every line on the left and
@@ -645,7 +646,9 @@ export default function CartPageClient() {
                   </div>
                 </dl>
 
-                <div className="mt-5 grid gap-2">
+                <ShipTodayTimer className="mt-5" />
+
+                <div className="mt-3 grid gap-2">
                   <Link
                     href="/checkout"
                     aria-disabled={busy}
