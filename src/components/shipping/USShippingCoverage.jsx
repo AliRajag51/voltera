@@ -79,9 +79,21 @@ const bandOverrides = {
 };
 
 const bandCopy = {
-  1: { label: "Next business day", unit: "business day", service: "Ground courier" },
-  2: { label: "2 business days", unit: "business days", service: "Two-day air" },
-  3: { label: "3 business days", unit: "business days", service: "Ground & air" },
+  1: {
+    label: "Next business day",
+    unit: "business day",
+    service: "Ground courier",
+  },
+  2: {
+    label: "2 business days",
+    unit: "business days",
+    service: "Two-day air",
+  },
+  3: {
+    label: "3 business days",
+    unit: "business days",
+    service: "Ground & air",
+  },
 };
 
 /* Keep the map on the Voltera navy palette. */
@@ -146,10 +158,11 @@ export default function USShippingCoverage() {
               id="shipping-coverage-title"
               className="section-heading m-0 max-w-[19ch] text-pretty"
             >
-              Out of Texas, <span className="text-secondary">into your lab.</span>
+              Out of Texas,{" "}
+              <span className="text-secondary">into your lab.</span>
             </h2>
 
-            <p className="text-muted mt-5 max-w-[46ch] text-pretty text-[16px] leading-[1.65]">
+            <p className="text-muted mt-5 max-w-[46ch] text-[16px] leading-[1.65] text-pretty">
               Every order leaves {origin.label} on the same working day it is
               placed. Hover any state to see the transit window it actually
               gets.
@@ -171,142 +184,145 @@ export default function USShippingCoverage() {
 
         <div className="border-primary/10 mt-10 overflow-clip rounded-[24px] border bg-[linear-gradient(160deg,#ffffff,var(--mist-light))] shadow-[0_15px_50px_rgba(1,17,59,0.08)] sm:rounded-[28px]">
           <div className="p-[clamp(18px,2.4vw,32px)]">
-            <div className="relative mx-auto max-w-[1215px]">
-              <svg
-                viewBox="0 0 900 540"
-                role="img"
-                preserveAspectRatio="xMidYMid meet"
-                aria-label={`Map of the United States, shaded by delivery window from ${origin.label}: next day across the south-central states, two business days across most of the country, and three days for Maine.`}
-                className="block h-auto w-full"
-              >
-                <g>
-                  {usa.states.map((state) => {
-                    const name = stateNames[state.id] || state.id;
-                    const band = bandOf(state.id);
-                    const isActive = activeState === state.id;
-
-                    return (
-                      <path
-                        key={state.id}
-                        d={state.d}
-                        data-state={name}
-                        data-band={band}
-                        tabIndex={0}
-                        role="button"
-                        aria-label={`${name}: ${bandCopy[band].label} from ${origin.label}`}
-                        fill={isActive ? "#ca8b30" : bandFill[band]}
-                        stroke={isActive ? "#ca8b30" : "#ffffff"}
-                        strokeWidth="0.7"
-                        strokeLinejoin="round"
-                        className="cursor-pointer outline-none transition-[fill,stroke] duration-200 motion-reduce:transition-none"
-                        onMouseEnter={() => setActiveState(state.id)}
-                        onMouseLeave={() => setActiveState(null)}
-                        onFocus={() => setActiveState(state.id)}
-                        onBlur={() => setActiveState(null)}
-                      >
-                        <title>{`${name} — ${bandCopy[band].label}`}</title>
-                      </path>
-                    );
-                  })}
-                </g>
-
-                <g aria-hidden="true">
-                  {hubCities.map((city) => (
-                    <path
-                      key={`route-${city.name}`}
-                      d={curvedRoute(city)}
-                      fill="none"
-                      stroke="#2b4c74"
-                      strokeWidth="1.35"
-                      strokeLinecap="round"
-                      opacity="0.42"
-                    />
-                  ))}
-
-                  {hubCities.map((city) => (
-                    <g key={city.name}>
-                      <circle
-                        cx={city.x}
-                        cy={city.y}
-                        r="3.4"
-                        fill="#ffffff"
-                        stroke="#2b4c74"
-                        strokeWidth="1.6"
-                      />
-
-                      <text
-                        x={city.anchor === "end" ? city.x - 9 : city.x + 9}
-                        y={city.y + 4}
-                        textAnchor={city.anchor}
-                        fill="#152e4d"
-                        opacity="0.72"
-                        fontSize="11.5"
-                        fontWeight="700"
-                        className="pointer-events-none max-sm:text-[15px]"
-                      >
-                        {city.name}
-                      </text>
-                    </g>
-                  ))}
-
+            {/* Desktop: the card sits beside the map, so it never covers a state. */}
+            <div className="mx-auto max-w-[1215px] lg:flex lg:items-center lg:gap-8">
+              <div className="lg:min-w-0 lg:flex-1">
+                <svg
+                  viewBox="0 0 900 540"
+                  role="img"
+                  preserveAspectRatio="xMidYMid meet"
+                  aria-label={`Map of the United States, shaded by delivery window from ${origin.label}: next day across the south-central states, two business days across most of the country, and three days for Maine.`}
+                  className="block h-auto w-full"
+                >
                   <g>
-                    <circle
-                      cx={origin.x}
-                      cy={origin.y}
-                      r="12"
-                      fill="none"
-                      stroke="#2b4c74"
-                      strokeWidth="1.2"
-                      opacity="0.42"
-                    />
+                    {usa.states.map((state) => {
+                      const name = stateNames[state.id] || state.id;
+                      const band = bandOf(state.id);
+                      const isActive = activeState === state.id;
 
-                    <circle
-                      cx={origin.x}
-                      cy={origin.y}
-                      r="7.5"
-                      fill="#152e4d"
-                      stroke="#eac46e"
-                      strokeWidth="2.2"
-                    />
+                      return (
+                        <path
+                          key={state.id}
+                          d={state.d}
+                          data-state={name}
+                          data-band={band}
+                          tabIndex={0}
+                          role="button"
+                          aria-label={`${name}: ${bandCopy[band].label} from ${origin.label}`}
+                          fill={isActive ? "#ca8b30" : bandFill[band]}
+                          stroke={isActive ? "#ca8b30" : "#ffffff"}
+                          strokeWidth="0.7"
+                          strokeLinejoin="round"
+                          className="cursor-pointer transition-[fill,stroke] duration-200 outline-none motion-reduce:transition-none"
+                          onMouseEnter={() => setActiveState(state.id)}
+                          onMouseLeave={() => setActiveState(null)}
+                          onFocus={() => setActiveState(state.id)}
+                          onBlur={() => setActiveState(null)}
+                        >
+                          <title>{`${name} — ${bandCopy[band].label}`}</title>
+                        </path>
+                      );
+                    })}
+                  </g>
+
+                  <g aria-hidden="true">
+                    {hubCities.map((city) => (
+                      <path
+                        key={`route-${city.name}`}
+                        d={curvedRoute(city)}
+                        fill="none"
+                        stroke="#2b4c74"
+                        strokeWidth="1.35"
+                        strokeLinecap="round"
+                        opacity="0.42"
+                      />
+                    ))}
+
+                    {hubCities.map((city) => (
+                      <g key={city.name}>
+                        <circle
+                          cx={city.x}
+                          cy={city.y}
+                          r="3.4"
+                          fill="#ffffff"
+                          stroke="#2b4c74"
+                          strokeWidth="1.6"
+                        />
+
+                        <text
+                          x={city.anchor === "end" ? city.x - 9 : city.x + 9}
+                          y={city.y + 4}
+                          textAnchor={city.anchor}
+                          fill="#152e4d"
+                          opacity="0.72"
+                          fontSize="11.5"
+                          fontWeight="700"
+                          className="pointer-events-none max-sm:text-[15px]"
+                        >
+                          {city.name}
+                        </text>
+                      </g>
+                    ))}
 
                     <g>
-                      <rect
-                        x={origin.x - 91}
-                        y={origin.y + 16}
-                        width="146"
-                        height="46"
-                        rx="14"
-                        fill="rgba(255,255,255,0.94)"
-                        stroke="rgba(21,46,77,0.2)"
+                      <circle
+                        cx={origin.x}
+                        cy={origin.y}
+                        r="12"
+                        fill="none"
+                        stroke="#2b4c74"
+                        strokeWidth="1.2"
+                        opacity="0.42"
                       />
 
-                      <text
-                        x={origin.x - 77}
-                        y={origin.y + 34}
+                      <circle
+                        cx={origin.x}
+                        cy={origin.y}
+                        r="7.5"
                         fill="#152e4d"
-                        fontSize="12.5"
-                        fontWeight="700"
-                      >
-                        {origin.region}
-                      </text>
+                        stroke="#eac46e"
+                        strokeWidth="2.2"
+                      />
 
-                      <text
-                        x={origin.x - 77}
-                        y={origin.y + 51}
-                        fill="#5b6773"
-                        fontSize="11"
-                        fontWeight="600"
-                      >
-                        tracked dispatch point
-                      </text>
+                      <g>
+                        <rect
+                          x={origin.x - 91}
+                          y={origin.y + 16}
+                          width="146"
+                          height="46"
+                          rx="14"
+                          fill="rgba(255,255,255,0.94)"
+                          stroke="rgba(21,46,77,0.2)"
+                        />
+
+                        <text
+                          x={origin.x - 77}
+                          y={origin.y + 34}
+                          fill="#152e4d"
+                          fontSize="12.5"
+                          fontWeight="700"
+                        >
+                          {origin.region}
+                        </text>
+
+                        <text
+                          x={origin.x - 77}
+                          y={origin.y + 51}
+                          fill="#5b6773"
+                          fontSize="11"
+                          fontWeight="600"
+                        >
+                          tracked dispatch point
+                        </text>
+                      </g>
                     </g>
                   </g>
-                </g>
-              </svg>
+                </svg>
+              </div>
 
               <div
                 aria-live="polite"
-                className="border-primary/10 mt-6 w-full rounded-[20px] border bg-white/90 px-6 pt-[22px] pb-5 shadow-[0_15px_40px_rgba(1,17,59,0.08)] backdrop-blur-[16px] sm:pointer-events-none sm:absolute sm:top-[6%] sm:right-[2.5%] sm:mt-0 sm:w-[288px]"
+                className="border-primary/10 mt-6 w-full rounded-[20px] border bg-white/90 px-6 pt-[22px] pb-5 shadow-[0_15px_40px_rgba(1,17,59,0.08)] backdrop-blur-[16px] lg:mt-0 lg:w-[288px] lg:shrink-0"
               >
                 <p className="text-muted m-0 font-sans text-[11px] font-semibold tracking-[0.12em] uppercase">
                   {active ? bandCopy[active.band].label : "Nationwide"}
@@ -353,8 +369,8 @@ export default function USShippingCoverage() {
                 </dl>
 
                 <p className="text-muted m-0 mt-3 text-[11px] leading-[1.5]">
-                  Business days are Monday to Friday, excluding holidays. Transit
-                  times are estimates and not guaranteed.
+                  Business days are Monday to Friday, excluding holidays.
+                  Transit times are estimates and not guaranteed.
                 </p>
               </div>
             </div>
