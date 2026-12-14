@@ -41,9 +41,35 @@ export function trackPageView(path) {
 }
 
 /**
+ * view_item for GTM, once per product page view. GTM's GA4 tag sends it to
+ * GA4 for the product reports; no Google Ads tag listens for it.
+ */
+export function trackViewItem({ product, variant }) {
+  const price = Number(variant?.price ?? 0) || 0;
+  dataLayerPush({ ecommerce: null });
+  dataLayerPush({
+    event: "view_item",
+    ecommerce: {
+      currency: "USD",
+      value: price,
+      items: [
+        {
+          item_id: String(variant?.id ?? product?.id ?? ""),
+          item_name: product?.name || "",
+          item_variant: variant?.label || "",
+          item_category: product?.category || "",
+          price,
+          quantity: 1,
+        },
+      ],
+    },
+  });
+}
+
+/**
  * add_to_cart for GTM (its Google Ads tag) and the Pixel's AddToCart.
  * Sent once only: a second gtag("event", "add_to_cart") made GTM fire the
- * Ads tag twice. WordPress does not send add_to_cart to GA4 either.
+ * Ads tag twice. GTM also forwards it to GA4.
  */
 export function trackAddToCart({ product, variant, quantity }) {
   const price = Number(variant?.price ?? 0) || 0;

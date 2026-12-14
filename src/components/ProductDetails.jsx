@@ -37,6 +37,7 @@ import ProductResearchSection from "./ProductResearchSection";
 import TestingBadge from "./TestingBadge";
 import { isSkinCare } from "@/lib/skin-care";
 import { categoryLabel, formOverride } from "@/lib/product-form";
+import { trackViewItem } from "@/lib/tracking";
 
 const money = (value) => formatMoney(Number(value) || 0);
 
@@ -499,6 +500,15 @@ export default function ProductDetails({ product, fromKit = false }) {
   }, [cartMessage]);
 
   const variant = variants[variantIndex] || variants[0];
+
+  // One view_item per product page, with the variant shown first.
+  const viewedSlug = useRef(null);
+  useEffect(() => {
+    if (!product.slug || viewedSlug.current === product.slug) return;
+    viewedSlug.current = product.slug;
+    trackViewItem({ product, variant: variants[product.defaultVariant ?? 0] || variants[0] });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.slug]);
 
   // The quantity alone decides the bundle tier: 5 to 9, or 10 and up.
   const pack = getPackTier(quantity, bundles);
