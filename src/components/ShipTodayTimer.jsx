@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Clock3 } from "lucide-react";
-import { CUTOFF_LABEL, clockParts, shipState } from "@/lib/ship-cutoff";
+import { CUTOFF_NOTE, clockParts, shipState } from "@/lib/ship-cutoff";
 
 /*
  * Live same-day shipping countdown, under Add to Cart and in the cart.
@@ -63,11 +63,11 @@ export default function ShipTodayTimer({ className = "" }) {
               </>
             )
           ) : (
-            <strong>Same-day shipping, Mon–Fri</strong>
+            <strong>Same-day shipping, Mon–Sat</strong>
           )}
         </p>
         <p className="text-muted m-0 mt-0.5 font-sans text-[12px] leading-snug">
-          Orders placed by {CUTOFF_LABEL}, Mon–Fri, ship the same business day.
+          {CUTOFF_NOTE}
         </p>
       </div>
     </div>

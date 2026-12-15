@@ -1,15 +1,20 @@
 /*
- * Same-day shipping cutoff. Orders placed by 3 PM Central Time, Monday to
- * Friday, ship the same business day (the FAQ and shipping policy say so).
- * Orders ship from Houston, TX, so the clock is America/Chicago, daylight
- * saving included. Weekends and the carrier holidays below are not shipping
- * days: an order then ships on the next shipping day.
+ * Same-day shipping cutoff, as the Shipping Policy states it and the client
+ * confirmed (2026-12-15): orders placed Monday to Friday before 3 PM CT, or
+ * Saturday before 2 PM CT, ship the same day. Sundays and the carrier
+ * holidays below are not shipping days: an order then ships on the next
+ * shipping day. Orders ship from Houston, TX, so the clock is
+ * America/Chicago, daylight saving included.
  *
  * Pure functions of a Date, so the timer and any copy agree.
  */
 
 export const CUTOFF_HOUR = 15;
-export const CUTOFF_LABEL = "3 PM CT";
+export const SATURDAY_CUTOFF_HOUR = 14;
+export const CUTOFF_NOTE = "Orders placed by 3 PM CT Mon–Fri, or 2 PM CT Saturday, ship the same day.";
+
+/** The cutoff hour of a shipping day: 2 PM on Saturday, 3 PM on weekdays. */
+const cutoffHourOf = (day) => (weekday(day) === 6 ? SATURDAY_CUTOFF_HOUR : CUTOFF_HOUR);
 
 const HOUR = 3600000;
 
@@ -79,13 +84,18 @@ function carrierHolidays(y) {
       nthWeekday(y, 9, 1, 1),
       nthWeekday(y, 11, 4, 4),
       observed({ y, m: 12, d: 25 }),
+      // A fixed-date holiday that falls on a Saturday closes that Saturday too.
+      { y, m: 1, d: 1 },
+      { y, m: 7, d: 4 },
+      { y, m: 12, d: 25 },
     ].map(key),
   );
 }
 
+/** Monday to Saturday, except carrier holidays. Sunday never ships. */
 function isShippingDay(day) {
   const dow = weekday(day);
-  if (dow === 0 || dow === 6) return false;
+  if (dow === 0) return false;
   return !carrierHolidays(day.y).has(key(day)) && !carrierHolidays(day.y + 1).has(key(day));
 }
 
@@ -116,9 +126,9 @@ function dayLabel(today, day) {
 export function shipState(now = new Date()) {
   const today = chicagoToday(now);
   const beforeCutoff =
-    isShippingDay(today) && chicagoInstant(today, CUTOFF_HOUR).getTime() > now.getTime();
+    isShippingDay(today) && chicagoInstant(today, cutoffHourOf(today)).getTime() > now.getTime();
   const shipDay = beforeCutoff ? today : nextShippingDay(addDays(today, 1));
-  const cutoff = chicagoInstant(shipDay, CUTOFF_HOUR);
+  const cutoff = chicagoInstant(shipDay, cutoffHourOf(shipDay));
   return {
     msLeft: Math.max(0, cutoff.getTime() - now.getTime()),
     sameDay: beforeCutoff,

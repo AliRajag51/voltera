@@ -26,7 +26,7 @@ const faqs = [
   {
     question: "How long does shipping take?",
     answer:
-      "Orders placed by 3 PM CT, Monday through Friday, ship the same business day. Orders placed after the cutoff or on weekends ship the next business day. Most orders arrive in 2 to 3 business days with our Express Shipping.",
+      "Orders placed by 3 PM CT Monday through Friday, or by 2 PM CT on Saturday, ship the same day. Orders placed after the cutoff, on Sundays or on holidays ship the next shipping day. Most orders arrive in 2 to 3 business days with our Express Shipping.",
   },
   {
     question: "What is your refund / return policy?",
