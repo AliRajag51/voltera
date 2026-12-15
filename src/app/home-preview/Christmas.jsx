@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Lock, Percent, Truck } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, FlaskConical, Gift as GiftIcon, Percent, Truck } from "lucide-react";
 import AnimatedIcon from "@/components/AnimatedIcon";
 import TestingBadge from "@/components/TestingBadge";
 import { useCatalog } from "@/context/CatalogContext";
@@ -12,8 +12,9 @@ import s from "./christmas.module.css";
 
 /*
  * DRAFT of the Christmas campaign for the home page: the gift scene in the
- * hero, where the day's gift is unwrapped, and the nine gifts below it. A small switch, only
- * on this admin page, shows any day without waiting for it.
+ * hero, where the day's gift is unwrapped, and below it the nine days as one
+ * card to flip through. A small switch, only on this admin page, shows any day
+ * without waiting for it.
  */
 
 const money = (value) => `$${value.toFixed(2)}`;
@@ -33,9 +34,9 @@ function useDeal(gift) {
   };
 }
 
-function Countdown({ to, now, label, dark = false }) {
+function Countdown({ to, now, label }) {
   return (
-    <div className={`${s.timer} ${dark ? s.timerDark : ""}`} role="timer" aria-label={label}>
+    <div className={s.timer} role="timer" aria-label={label}>
       <span className={s.timerLabel}>{label}</span>
       <span className={s.timerCells}>
         {countdown(to - now).map(([value, unit]) => (
@@ -266,6 +267,9 @@ function Hero({ phase, gift, now, opened, onOpen }) {
             </span>
           )}
 
+          {/* Snow banked against the gifts, so they stand in it. */}
+          <Image src="/assets-v/snow-bank.webp" alt="" width={1400} height={220} sizes="760px" className={s.bank} />
+
           {open && (
             <span className={s.sparks} aria-hidden="true">
               {SPARKS.map((style, i) => (
@@ -296,11 +300,16 @@ function Hero({ phase, gift, now, opened, onOpen }) {
         </div>
       </div>
 
-      <svg className={s.drifts} viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 74C210 18 400 34 640 70s520 44 800-28v128H0z" fill="#d9e8f5" />
-        <path d="M0 104c260-46 470-18 700 8s480 20 740-38v96H0z" fill="#eef5fb" />
-        <path d="M0 138c300-40 540-12 760 4s440 4 680-34v62H0z" fill="#fff" />
-      </svg>
+      <Image
+        src="/assets-v/snow-scene.webp"
+        alt=""
+        width={2880}
+        height={700}
+        priority
+        sizes="(min-width: 1024px) 100vw, 1100px"
+        className={s.field}
+      />
+      <span className={s.melt} aria-hidden="true" />
     </section>
   );
 }
@@ -319,108 +328,205 @@ function Lights() {
   );
 }
 
-function Tile({ gift, status, opened, onOpen, wait }) {
-  const ref = useRef(null);
+/*
+ * One day on the deck. Today's is open (wrapped until it is tapped), a past
+ * one is over, and tomorrow's stays a secret: it never names what is inside.
+ */
+function GiftCard({ gift, status, offset, now, opened, onOpen }) {
   const deal = useDeal(gift);
   const last = gift.day === DAYS;
-  const revealed = status === "ended" || (status === "today" && opened);
-
-  function press() {
-    if (status === "today") return onOpen();
-    // Locked: the box shakes and stays shut.
-    ref.current?.animate(
-      [0, -5, 5, -4, 4, 0].map((x) => ({ transform: `translateX(${x}px)` })),
-      { duration: 380, easing: "ease-in-out" },
-    );
-  }
-
-  const content = (
+  const wrapped = status === "today" && !opened;
+  const revealed = status !== "locked" && !wrapped;
+  const date = last ? "Christmas Day" : `December ${gift.date}`;
+  const closes = opensAt(gift.day + 1);
+  const picture = (
     <>
-      <span className={s.tileDay}>{last ? "Christmas Day" : `Dec ${gift.date}`}</span>
-      <span ref={ref} className={s.tileBox}>
-        <Box gift={gift} wrap={gift.wrap} open={revealed} sizes="230px" vialSizes="90px" />
-        {status === "locked" && <span className={s.question}>?</span>}
-      </span>
-      <span className={s.tileText}>
-        <b>
-          {revealed
-            ? gift.name
-            : status === "today"
-              ? "Tap to unwrap"
-              : last
-                ? "The biggest gift"
-                : "Mystery gift"}
-        </b>
-        <small>
-          {revealed && deal.line.replace(" today", "")}
-          {status === "today" && !opened && "Today only"}
-          {status === "locked" && (
-            <>
-              <Lock size={12} strokeWidth={2.2} aria-hidden="true" className={s.lock} />
-              {wait === 1 ? "Unlocks tonight" : `Unlocks in ${wait} days`}
-            </>
-          )}
-        </small>
-      </span>
-      {status !== "locked" && (
-        <span className={s.status}>{status === "today" ? "Today" : "Ended"}</span>
-      )}
+      <Box gift={gift} wrap={gift.wrap} open={revealed} sizes="(min-width: 768px) 400px, 260px" vialSizes="160px" />
+      {status === "locked" && <span className={s.question}>?</span>}
     </>
   );
 
-  const className = `${s.tile} ${s[status]} ${last ? s.last : ""}`;
-  if (status === "ended") return <li className={className}>{content}</li>;
   return (
-    <li className={className}>
-      {status === "today" && opened ? (
-        <Link href={deal.href} className={s.hit}>
-          {content}
-        </Link>
-      ) : (
-        <button type="button" onClick={press} className={s.hit}>
-          {content}
+    <article
+      className={`${s.card} ${s[status]}`}
+      style={{ "--o": offset }}
+      data-place={offset === 0 ? "front" : Math.abs(offset) === 1 ? "side" : "away"}
+      inert={offset !== 0}
+      aria-hidden={offset !== 0}
+      aria-label={date}
+    >
+      <div className={s.view}>
+        <Image src="/assets-v/snow-scene.webp" alt="" width={2880} height={700} sizes="1100px" className={s.viewSnow} />
+        {wrapped ? (
+          <button type="button" onClick={onOpen} className={s.cardBox} aria-label="Open today's gift" tabIndex={-1}>
+            {picture}
+          </button>
+        ) : (
+          <span className={s.cardBox}>{picture}</span>
+        )}
+        <Image src="/assets-v/snow-bank.webp" alt="" width={1400} height={220} sizes="640px" className={s.viewBank} />
+        {/* On every card, whatever is in the box. */}
+        <span className={s.tag}>
+          <FlaskConical size={20} strokeWidth={1.9} aria-hidden="true" />
+          For research use only
+        </span>
+      </div>
+
+      <div className={s.news}>
+        <header className={s.cardTop}>
+          <span>{date}</span>
+          <span className={s.badge}>
+            {status === "today" ? "Open now" : status === "ended" ? "Time's up" : "Locked"}
+          </span>
+        </header>
+
+        {status === "locked" && (
+          <>
+            <h3>{gift.day === 1 ? "The first gift is almost here" : "Come back tomorrow"}</h3>
+            <p>
+              {last
+                ? "The biggest gift of all opens on Christmas Day. It stays a secret until midnight."
+                : "What's inside stays a secret until midnight Central Time."}
+            </p>
+            <Countdown now={now} to={opensAt(gift.day)} label="Unlocks in" />
+          </>
+        )}
+
+        {wrapped && (
+          <>
+            <h3>Today&apos;s gift is here</h3>
+            <p>It&apos;s yours for today only. Open it and see what&apos;s inside.</p>
+            <button type="button" onClick={onOpen} className={s.action}>
+              <GiftIcon size={19} strokeWidth={2} aria-hidden="true" />
+              Open today&apos;s gift
+            </button>
+            <Countdown now={now} to={closes} label="Ends in" />
+          </>
+        )}
+
+        {revealed && (
+          <>
+            <h3>{gift.name}</h3>
+            <p className={s.deal}>
+              {status === "ended" ? deal.line.replace(" today", "") : deal.line}
+              {deal.now && (
+                <span>
+                  {money(deal.now)} <s>{money(deal.was)}</s>
+                </span>
+              )}
+            </p>
+            {status === "today" ? (
+              <>
+                {gift.note && <p>{gift.note}</p>}
+                <Link href={deal.href} className={s.action}>
+                  {gift.slug ? "Shop this gift" : "Shop now"}
+                  <ArrowUpRight size={19} strokeWidth={2.2} aria-hidden="true" />
+                </Link>
+                <Countdown now={now} to={closes} label="Ends in" />
+              </>
+            ) : (
+              <p>This gift has ended.</p>
+            )}
+          </>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/*
+ * The nine days as one card to flip through: back for the gifts that have
+ * been, forward one step only, to tomorrow. Arrows, the dates, a swipe and the
+ * arrow keys all move it. Later days are not on the page at all.
+ */
+function Deck({ day, now, opened, onOpen }) {
+  const today = Math.max(1, Math.min(DAYS, day));
+  const furthest = Math.max(1, Math.min(DAYS, day + 1));
+  const [shown, setShown] = useState(today);
+  const touch = useRef(null);
+  const go = (to) => setShown(Math.max(1, Math.min(furthest, to)));
+  const statusOf = (d) => (d < day ? "ended" : d === day ? "today" : "locked");
+
+  return (
+    <>
+      <div
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Mystery gifts, one day at a time"
+        tabIndex={0}
+        className={s.deck}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") go(shown - 1);
+          else if (event.key === "ArrowRight") go(shown + 1);
+          else return;
+          event.preventDefault();
+        }}
+        onTouchStart={(event) => {
+          touch.current = [event.touches[0].clientX, event.touches[0].clientY];
+        }}
+        onTouchEnd={(event) => {
+          if (!touch.current) return;
+          const x = event.changedTouches[0].clientX - touch.current[0];
+          const y = event.changedTouches[0].clientY - touch.current[1];
+          touch.current = null;
+          if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) go(shown + (x < 0 ? 1 : -1));
+        }}
+      >
+        {GIFTS.slice(0, furthest).map((gift) => (
+          <GiftCard
+            key={gift.day}
+            gift={gift}
+            status={statusOf(gift.day)}
+            offset={gift.day - shown}
+            now={now}
+            opened={opened}
+            onOpen={onOpen}
+          />
+        ))}
+        <button type="button" aria-label="Previous gift" className={`${s.arrow} ${s.arrowBack}`} disabled={shown === 1} onClick={() => go(shown - 1)}>
+          <ChevronLeft size={26} aria-hidden="true" />
         </button>
-      )}
-    </li>
+        <button type="button" aria-label="Next gift" className={`${s.arrow} ${s.arrowOn}`} disabled={shown === furthest} onClick={() => go(shown + 1)}>
+          <ChevronRight size={26} aria-hidden="true" />
+        </button>
+      </div>
+
+      <ol className={s.dates} aria-label="Days in December">
+        {GIFTS.map((gift) => (
+          <li key={gift.day}>
+            <button
+              type="button"
+              aria-label={`December ${gift.date}`}
+              aria-current={gift.day === shown ? "true" : undefined}
+              data-status={statusOf(gift.day)}
+              disabled={gift.day > furthest}
+              onClick={() => go(gift.day)}
+            >
+              {gift.date}
+            </button>
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }
 
 function NineGifts({ day, now, opened, onOpen }) {
-  const next = day < DAYS ? day + 1 : null;
   return (
     <section id="nine-gifts" aria-labelledby="nine-gifts-heading" className={s.section}>
       <div className={s.panel}>
         <Lights />
         <div className={s.head}>
-          <div>
-            <h2 id="nine-gifts-heading">Nine days of mystery gifts</h2>
-            <p>
-              One unlocks every night at midnight Central Time and lasts 24 hours. Miss it, and it&apos;s
-              gone.
-            </p>
-          </div>
-          {next && (
-            <Countdown
-              dark
-              now={now}
-              to={opensAt(next)}
-              label={next === 1 ? "First gift unlocks in" : "Next gift unlocks in"}
-            />
-          )}
+          <h2 id="nine-gifts-heading">Nine days of mystery gifts</h2>
+          <p>A new one unlocks every night at midnight Central Time and lasts 24 hours.</p>
         </div>
-
-        <ol className={s.grid}>
-          {GIFTS.map((gift) => (
-            <Tile
-              key={gift.day}
-              gift={gift}
-              wait={Math.ceil((opensAt(gift.day) - now) / 86_400_000)}
-              status={gift.day < day ? "ended" : gift.day === day ? "today" : "locked"}
-              opened={opened}
-              onOpen={onOpen}
-            />
-          ))}
-        </ol>
+        {/* A new day starts on its own card. */}
+        <Deck key={day} day={day} now={now} opened={opened} onOpen={onOpen} />
+        <p className={s.research}>
+          <span>
+            All products are for laboratory research use only. Not for human or animal consumption.
+          </span>
+        </p>
       </div>
     </section>
   );
