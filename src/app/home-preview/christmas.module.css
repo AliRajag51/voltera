@@ -2,35 +2,6 @@
    tree, ribbons and lights in their natural colours. */
 
 /* ---------------------------------------------------------------- hero */
-.layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "words" "stage" "actions"; }
-.words { grid-area: words; position: relative; z-index: 2; max-width: 620px; }
-.actions { grid-area: actions; position: relative; z-index: 2; margin-top: 44px; }
-@media (min-width: 1024px) {
-  .layout { grid-template: "words stage" 1fr "actions stage" 1fr / minmax(0, 1.02fr) minmax(0, 1fr); column-gap: 24px; }
-  .words { align-self: end; }
-  .actions { align-self: start; margin-top: 28px; }
-}
-
-.chip {
-  display: inline-flex; align-items: center; gap: 9px; margin: 0 0 20px; padding: 9px 16px 9px 12px;
-  border: 1px solid #a9d3ef; border-radius: 999px;
-  background: linear-gradient(120deg, #e3f1fc, #f4f9fe 55%, #dcecf9);
-  color: var(--navy); font: 600 15px/1.2 var(--font-sans);
-}
-.chip svg { color: #b01a2c; }
-
-.price { display: flex; align-items: baseline; gap: 12px; margin: 14px 0 0; font-family: var(--font-heading); }
-.price strong { color: var(--navy); font-size: clamp(30px, 3.4vw, 42px); font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
-.price s { color: var(--color-muted); font-size: 20px; }
-
-.button, .goldButton {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  height: 54px; padding: 0 28px; border-radius: 999px;
-  font: 700 16px/1 var(--font-sans); white-space: nowrap; cursor: pointer;
-}
-.goldButton { background: var(--gold-metal); color: #111d35; box-shadow: 0 16px 28px -16px rgb(152 98 29 / 0.75); }
-.goldButton:hover { filter: brightness(1.05); }
-
 .timer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 28px; color: var(--navy); }
 .timerLabel { font: 600 15px/1.3 var(--font-sans); }
 .timerCells { display: flex; gap: 7px; }
@@ -44,9 +15,8 @@
 .timerDark .cell { background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
 
 /* The scene beside the copy; --u keeps every part in proportion. */
-.stage { --u: clamp(0.52px, 0.164vw, 0.9px); grid-area: stage; position: relative; height: calc(var(--u) * 600); min-width: 0; }
-@media (max-width: 1023.98px) { .stage { margin-top: 8px; } }
-@media (min-width: 1024px) { .stage { --u: clamp(0.76px, 0.07vw, 1.04px); align-self: center; } }
+.stage { --u: clamp(0.52px, 0.164vw, 0.9px); position: relative; height: calc(var(--u) * 600); min-width: 0; }
+@media (min-width: 1024px) { .stage { --u: clamp(0.76px, 0.066vw, 1.02px); align-self: center; margin-top: -34px; } }
 
 /* Symmetrical on purpose: the tree and today's gift share the centre line, and
    the two side gifts mirror each other on the same ground. */
@@ -105,6 +75,20 @@
 .ticket b { font: 600 19cqw/1.1 var(--font-heading); letter-spacing: -0.03em; }
 .ticket small { font: 600 10.5cqw/1.3 var(--font-sans); }
 @keyframes rise { 0% { opacity: 0; transform: translateY(50%); } 25% { opacity: 1; } }
+
+/* Under the gifts: the timer before it starts, then what was inside. */
+.caption {
+  position: absolute; top: calc(100% + 6px); left: 50%; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 46px; margin: 0; padding: 9px 22px; translate: -50% 0; border-radius: 999px; white-space: nowrap;
+  background: #fff; color: var(--navy); font: 600 16px/1.3 var(--font-sans); box-shadow: 0 0 0 1px var(--hairline), 0 12px 24px -14px rgb(21 46 77 / 0.4);
+}
+.caption b { font-variant-numeric: tabular-nums; }
+.caption s { color: var(--color-muted); font-weight: 400; }
+.captionOpen { cursor: pointer; transition: filter 180ms, box-shadow 180ms; }
+.captionOpen { animation: captionIn 500ms cubic-bezier(0.16, 1, 0.3, 1) 450ms backwards; }
+.captionOpen:hover { box-shadow: 0 0 0 1.5px var(--navy), 0 12px 24px -14px rgb(21 46 77 / 0.5); }
+.caption:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+@keyframes captionIn { from { opacity: 0; transform: translateY(10px); } }
 
 .sparks { bottom: calc(var(--u) * 230); }
 .sparks i {
@@ -184,9 +168,10 @@
 @media (min-width: 640px) and (max-width: 1023.98px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .status { position: static; order: -1; margin-bottom: 8px; } .tile:has(.status) .tileDay { align-self: center; padding: 0; } }
 @media (max-width: 639.98px) {
   .panel { border-radius: 22px; }
-  .lights > span:nth-child(even) { display: none; }
+  .lights > span:is(:nth-child(4n), :nth-child(4n + 3)) { display: none; }
+  .caption { gap: 8px; padding-inline: 16px; font-size: 15px; }
+  .caption > svg { width: 16px; }
   .tile:not(:has(.hit)), .hit { padding-inline: 8px; }
-  .button, .goldButton { height: 52px; padding: 0 22px; }
   .status { top: 10px; right: 10px; }
 }
 
@@ -201,16 +186,10 @@
 .switchToggle { padding: 9px 16px; border-radius: 999px; background: var(--navy-deep); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer; box-shadow: 0 10px 22px -10px rgb(14 33 57 / 0.7); }
 .switch button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .copy > * { animation: copyIn 560ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  .copy > :nth-child(2) { animation-delay: 70ms; }
-  .copy > :nth-child(3) { animation-delay: 140ms; }
-}
-@keyframes copyIn { from { opacity: 0; transform: translateY(14px); } }
-
 @media (prefers-reduced-motion: reduce) {
   .glow, .mainReady { transition: none; }
   .vials img, .ticket, .lights > span::after { animation: none; }
   .boxOpen .lid { animation: none; }
   .sparks { display: none; }
+  .captionOpen { animation: none; }
 }

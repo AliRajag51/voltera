@@ -3,19 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Gift, Lock, Percent, Truck } from "lucide-react";
+import { ArrowUpRight, Lock, Percent, Truck } from "lucide-react";
+import AnimatedIcon from "@/components/AnimatedIcon";
+import TestingBadge from "@/components/TestingBadge";
 import { useCatalog } from "@/context/CatalogContext";
 import { DAYS, GIFTS, countdown, dayAt, opensAt, simulate } from "./gifts";
 import s from "./christmas.module.css";
 
 /*
- * DRAFT of the Christmas campaign for the home page: the hero, where the
- * day's gift is unwrapped, and the nine gifts below it. A small switch, only
+ * DRAFT of the Christmas campaign for the home page: the gift scene in the
+ * hero, where the day's gift is unwrapped, and the nine gifts below it. A small switch, only
  * on this admin page, shows any day without waiting for it.
  */
 
 const money = (value) => `$${value.toFixed(2)}`;
-const dateLabel = (gift) => `December ${gift.date}`;
 
 /** What the gift is worth today, from the live catalogue. */
 function useDeal(gift) {
@@ -140,94 +141,100 @@ const SPARKS = Array.from({ length: 22 }, (_, i) => {
   };
 });
 
+// The words on the left are the live home page's own; only the scene beside
+// them is for Christmas.
+const trustPoints = [
+  { value: "99%+", label: "Purity", icon: "/icons/content.json" },
+  { value: "Same-Day", label: "Shipping", icon: "/icons/truck.json" },
+  { value: "US Lab", label: "Tested", icon: "/icons/sterility.json" },
+];
+
 function Hero({ phase, gift, now, opened, onOpen }) {
   const deal = useDeal(gift);
   const open = opened && Boolean(gift);
-
-  let chip = "December 17 to 25";
-  let title = ["Nine days.", "Nine mystery gifts."];
-  let text =
-    "A new gift unlocks every night at midnight Central Time. Come back each day to unwrap it.";
-  if (phase === "live") {
-    chip = `Day ${gift.day} of ${DAYS} · ${dateLabel(gift)}`;
-    title = open ? [gift.name, deal.line] : ["Today's gift is", "ready to unwrap"];
-    text = open
-      ? (gift.note ?? "Today only. The price goes back up at midnight Central Time.")
-      : "It stays a mystery until you open it, and it's gone at midnight Central Time.";
-  } else if (phase === "after") {
-    title = ["Merry Christmas", "from Voltera"];
-    text = "All nine gifts have been opened. Thank you for spending December with us.";
-  }
 
   return (
     <section
       aria-labelledby="hero-heading"
       className="voltera-floating-hero text-primary-dark relative isolate w-full overflow-hidden"
     >
-      <div
-        className={`mx-auto w-full max-w-7xl px-4 pt-[92px] pb-16 sm:px-6 sm:pt-28 lg:min-h-[clamp(34rem,41vw,44rem)] lg:px-8 lg:pt-20 lg:pb-24 ${s.layout}`}
-      >
-        <div className={s.words}>
-          <p className={s.chip}>
-            <Gift size={16} strokeWidth={2} aria-hidden="true" />
-            {chip}
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-3 px-4 pt-[84px] pb-24 sm:gap-5 sm:px-6 sm:pt-28 lg:min-h-[clamp(37rem,47vw,47rem)] lg:grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)] lg:gap-8 lg:px-8 lg:pt-20 lg:pb-24">
+        <div className="hero-copy relative z-[2] w-full max-w-[640px] min-w-0">
+          <TestingBadge className="mb-4 sm:mb-6" />
+
+          <h1
+            id="hero-heading"
+            data-hero-heading
+            className="font-heading text-[clamp(1.6rem,9vw,4.1rem)] leading-[1.06] font-semibold tracking-[-0.04em] lg:text-[clamp(2.65rem,4.5vw,4.1rem)]"
+          >
+            <span className="block whitespace-nowrap">Purity Verified</span>
+            <span className="hero-gradient-text block whitespace-nowrap">
+              Research Peptides
+            </span>
+          </h1>
+
+          <p
+            data-hero-description
+            className="text-primary-dark/80 mt-3 max-w-[46ch] text-base leading-[1.55] sm:mt-5 sm:text-lg sm:leading-[1.6] lg:text-[22px]"
+          >
+            Uncompromising standards. Independently tested by accredited US
+            laboratories. A COA for every batch.
           </p>
 
-          {/* The key replays the entrance when the gift is opened. */}
-          <div key={`${phase}${gift?.day}${open}`} className={s.copy} aria-live="polite">
-            <h1
-              id="hero-heading"
-              className="font-heading text-[clamp(2.1rem,9.4vw,4rem)] leading-[1.06] font-semibold tracking-[-0.04em] text-balance lg:text-[clamp(2.7rem,4.4vw,4rem)]"
+          <div
+            data-hero-buttons
+            className="mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:flex sm:gap-4"
+          >
+            <Link
+              href="/shop"
+              className="hero-btn hero-btn-navy inline-flex h-12 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-bold whitespace-nowrap min-[360px]:text-[15px] sm:h-14 sm:gap-3 sm:px-8 sm:text-base"
             >
-              <span className="block">{title[0]}</span>
-              <span className="hero-gradient-text block">{title[1]}</span>
-            </h1>
-
-            {open && deal.now && (
-              <p className={s.price}>
-                <strong>{money(deal.now)}</strong>
-                <s aria-label={`Regular price ${money(deal.was)}`}>{money(deal.was)}</s>
-              </p>
-            )}
-
-            <p className="text-primary-dark/80 mt-4 max-w-[44ch] text-base leading-[1.6] sm:text-lg">
-              {text}
-            </p>
+              Shop Peptides
+              <ArrowUpRight
+                size={18}
+                strokeWidth={2.2}
+                aria-hidden="true"
+                className="shrink-0"
+              />
+            </Link>
+            <Link
+              href="/coa"
+              className="hero-btn hero-btn-outline inline-flex h-12 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-bold whitespace-nowrap min-[360px]:text-[15px] sm:h-14 sm:gap-3 sm:px-8 sm:text-base"
+            >
+              View COA
+              <ArrowUpRight
+                size={18}
+                strokeWidth={2.2}
+                aria-hidden="true"
+                className="shrink-0"
+              />
+            </Link>
           </div>
-        </div>
 
-        {/* On phones the gift sits between the words and the button, so it
-            is on screen when it opens. */}
-        <div className={s.actions}>
-          <div className="flex flex-wrap gap-3 sm:gap-4">
-            {phase === "live" && !open ? (
-              <button type="button" onClick={onOpen} className={`hero-btn ${s.goldButton}`}>
-                <Gift size={19} strokeWidth={2} aria-hidden="true" />
-                Unwrap today&apos;s gift
-              </button>
-            ) : (
-              <Link
-                href={open ? deal.href : "/shop"}
-                className={`hero-btn hero-btn-navy ${s.button}`}
+          <ul
+            aria-label="Product and shipping standards"
+            className="hero-facts mt-5 grid max-w-[35rem] grid-cols-[0.8fr_1.2fr_1fr]"
+          >
+            {trustPoints.map(({ value, label, icon }) => (
+              <li
+                key={label}
+                className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3"
               >
-                {open ? "Shop today's gift" : "Shop Peptides"}
-                <ArrowUpRight size={18} strokeWidth={2.2} aria-hidden="true" />
-              </Link>
-            )}
-            {phase !== "after" && (
-              <a href="#nine-gifts" className={`hero-btn hero-btn-outline ${s.button}`}>
-                See all nine days
-              </a>
-            )}
-          </div>
-
-          {phase !== "after" && (
-            <Countdown
-              now={now}
-              to={phase === "before" ? opensAt(1) : opensAt(gift.day + 1)}
-              label={phase === "before" ? "First gift unlocks in" : "Today's gift ends in"}
-            />
-          )}
+                <AnimatedIcon
+                  src={icon}
+                  className="block size-8 shrink-0 sm:size-9 xl:size-11"
+                />
+                <span className="min-w-0">
+                  <strong className="font-heading text-primary block text-[15px] leading-tight font-bold tracking-[-0.02em] whitespace-nowrap sm:text-[17px] xl:text-xl">
+                    {value}
+                  </strong>{" "}
+                  <span className="text-primary-dark/80 block text-sm leading-snug">
+                    {label}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className={s.stage}>
@@ -265,6 +272,26 @@ function Hero({ phase, gift, now, opened, onOpen }) {
                 <i key={i} style={style} />
               ))}
             </span>
+          )}
+
+          {phase === "before" && (
+            <p className={s.caption}>
+              First gift unlocks in{" "}
+              <b>{countdown(opensAt(1) - now).map(([value]) => value).join(":")}</b>
+            </p>
+          )}
+          {open && (
+            <Link href={deal.href} className={`${s.caption} ${s.captionOpen}`}>
+              <span>
+                {gift.name}, {deal.line}
+              </span>
+              {deal.now && (
+                <b>
+                  {money(deal.now)} <s>{money(deal.was)}</s>
+                </b>
+              )}
+              <ArrowUpRight size={18} strokeWidth={2.2} aria-hidden="true" />
+            </Link>
           )}
         </div>
       </div>
