@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { adminAccess } from "@/lib/wp/admin";
 import HomePreview from "./HomePreview";
+import Snowfall from "./Snowfall";
 
 /*
  * Draft of the next home page (Christmas), for WordPress administrators only.
@@ -22,5 +23,10 @@ export default async function HomePreviewPage() {
   if (access === "guest") redirect("/?catalog=locked&return_to=%2Fhome-preview");
   if (access !== "admin") notFound();
 
-  return <HomePreview />;
+  return (
+    <>
+      <Snowfall />
+      <HomePreview />
+    </>
+  );
 }
