@@ -40,8 +40,12 @@ export function countdown(ms) {
 
 const bacWater = "/pngs/vials/bac-water-10ml.png";
 
+const VIAL_TERMS = ["Limit one per customer", "Cannot be combined with Buy 1, Get 1 Free"];
+const ORDER_TERMS = ["Limit one order per customer", "US addresses only"];
+
 /*
  * percent + slug + strength: priced from the live catalogue.
+ * terms: its restrictions, also SAMPLES until the client sends the real ones.
  * ticket: a gift with no vial; its card rises out of the box instead.
  */
 export const GIFTS = [
@@ -54,4 +58,6 @@ export const GIFTS = [
   { wrap: "gold", name: "MOTS-c 10MG", percent: 30, slug: "mots-c", strength: "10mg", art: [CUTOUTS["mots-c"]] },
   { wrap: "green", name: "VLS-2TRZ 10MG", percent: 30, slug: "vls-2-trz", strength: "10mg", art: [CUTOUTS["vls-2trz"]] },
   { wrap: "red", name: "A free vial", deal: "with your order", note: "Choose one 10MG vial free on orders over $250.", art: [CUTOUTS.tesamorelin, CUTOUTS["vls-3rt"], CUTOUTS["vls-2trz"]] },
-].map((gift, i) => ({ ...gift, day: i + 1, date: FIRST + i }));
+]
+  .map((gift) => ({ terms: gift.percent || gift.art?.length > 1 ? VIAL_TERMS : ORDER_TERMS, ...gift }))
+  .map((gift, i) => ({ ...gift, day: i + 1, date: FIRST + i }));

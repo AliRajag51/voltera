@@ -20,7 +20,7 @@ import s from "./christmas.module.css";
 const money = (value) => `$${value.toFixed(2)}`;
 
 /** What the gift is worth today, from the live catalogue. */
-function useDeal(gift) {
+export function useDeal(gift) {
   const { getProductBySlug } = useCatalog();
   if (!gift) return null;
   const product = gift.slug ? getProductBySlug(gift.slug) : null;
@@ -34,7 +34,7 @@ function useDeal(gift) {
   };
 }
 
-function Countdown({ to, now, label }) {
+export function Countdown({ to, now, label }) {
   return (
     <div className={s.timer} role="timer" aria-label={label}>
       <span className={s.timerLabel}>{label}</span>
@@ -47,6 +47,32 @@ function Countdown({ to, now, label }) {
         ))}
       </span>
     </div>
+  );
+}
+
+/** "25% off $48.74 $64.99" */
+export function Deal({ deal, ended = false }) {
+  return (
+    <p className={s.deal}>
+      {ended ? deal.line.replace(" today", "") : deal.line}
+      {deal.now && (
+        <span>
+          {money(deal.now)} <s>{money(deal.was)}</s>
+        </span>
+      )}
+    </p>
+  );
+}
+
+/** The restrictions on one gift, in small print under its offer. */
+export function Terms({ gift }) {
+  return (
+    <ul className={s.terms} aria-label="Offer restrictions">
+      <li>December {gift.date} only, until midnight Central</li>
+      {gift.terms.map((term) => (
+        <li key={term}>{term}</li>
+      ))}
+    </ul>
   );
 }
 
@@ -93,7 +119,7 @@ function Layer({ name, sizes, className = "", ...rest }) {
   );
 }
 
-function Box({ gift, wrap, open, sizes, vialSizes }) {
+export function Box({ gift, wrap, open, sizes, vialSizes }) {
   return (
     <span className={s.box}>
       {open ? (
@@ -318,7 +344,7 @@ const BULBS = Array.from({ length: 25 }, (_, i) => i);
 const BULB_COLORS = ["#ffd979", "#ff5a5f", "#ffd979", "#5fd08f", "#ffd979", "#8fd0ff"];
 
 /** A string of lights along the top edge of the panel. */
-function Lights() {
+export function Lights() {
   return (
     <span className={s.lights} aria-hidden="true">
       {BULBS.map((i) => (
@@ -418,14 +444,7 @@ function GiftCard({ gift, status, offset, now, opened, onOpen }) {
         {revealed && (
           <>
             <h3>{gift.name}</h3>
-            <p className={s.deal}>
-              {status === "ended" ? deal.line.replace(" today", "") : deal.line}
-              {deal.now && (
-                <span>
-                  {money(deal.now)} <s>{money(deal.was)}</s>
-                </span>
-              )}
-            </p>
+            <Deal deal={deal} ended={status === "ended"} />
             {status === "today" ? (
               <>
                 {gift.note && <p>{gift.note}</p>}
@@ -438,6 +457,7 @@ function GiftCard({ gift, status, offset, now, opened, onOpen }) {
             ) : (
               <p>This gift has ended.</p>
             )}
+            <Terms gift={gift} />
           </>
         )}
       </div>

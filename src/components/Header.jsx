@@ -353,7 +353,7 @@ export default function Header() {
 
   return (
     <>
-      <AnnouncementBar christmas={pathname === "/christmas"} />
+      <AnnouncementBar christmas={pathname.startsWith("/christmas")} />
 
       <header
         className={`sticky top-0 z-50 h-0 w-full transition-transform duration-300 ease-out has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${

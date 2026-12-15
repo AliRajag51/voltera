@@ -44,7 +44,84 @@ function Vial({ free = false, className = "" }) {
   );
 }
 
-export default function BogoBanner() {
+function BogoPanel() {
+  return (
+    <div className="relative isolate overflow-hidden rounded-[28px] bg-[#061538] bg-[radial-gradient(90%_55%_at_50%_72%,#2f62b8_0%,#163a7f_42%,transparent_82%)] md:bg-[radial-gradient(60%_85%_at_76%_46%,#2f62b8_0%,#163a7f_38%,transparent_78%)] text-white shadow-[0_24px_60px_rgba(11,28,62,0.22)] sm:rounded-[36px]">
+      <div className="grid items-center gap-6 px-6 pt-9 sm:px-12 sm:pt-12 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:px-16 lg:pt-14">
+        {/* OFFER */}
+
+        <div className="md:pb-12 lg:pb-14">
+          <p className="m-0 font-sans text-[17px] font-semibold text-[#F1CA7D] sm:text-[20px]">
+            Limited time offer
+          </p>
+
+          <h1 className="font-heading mt-3 text-[clamp(44px,6.4vw,84px)] leading-[0.98] font-semibold tracking-[-0.045em] text-white">
+            <span className="block whitespace-nowrap">Buy 1,</span>
+            <span className="block whitespace-nowrap">
+              Get 1 <span className="text-[#F1CA7D]">Free.</span>
+            </span>
+          </h1>
+
+          <p className="mt-5 max-w-[40ch] font-sans text-[16px] leading-[1.6] text-[#D5E1F5] sm:text-[17px]">
+            Every item you add comes with a matching one free. It appears
+            in your cart automatically. No code needed.
+          </p>
+
+          <Link
+            href="#sale-products"
+            className="mt-7 inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-[image:var(--gold-highlight)] px-8 font-sans text-[15px] font-bold text-[#2e1f06] shadow-[0_10px_26px_rgba(1,10,36,0.35)] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          >
+            Shop the offer
+            <ArrowDown size={17} aria-hidden="true" />
+          </Link>
+
+          <p className="m-0 mt-5 max-w-[46ch] font-sans text-[13px] leading-[1.6] text-[#B9CAE6]">
+            Research Supplies excluded. Free item matches the item and
+            strength added. Research use only.
+          </p>
+        </div>
+
+        {/* THE PAIR */}
+
+        <div
+          role="img"
+          aria-label="Two vials side by side, the second one free"
+          className="flex items-end justify-center gap-5 pt-5 pb-9 sm:gap-8 md:gap-5 lg:gap-8 lg:pb-12"
+        >
+          <Vial className="w-[104px] sm:w-[136px] md:w-[104px] lg:w-[160px]" />
+          <span
+            aria-hidden="true"
+            className="font-heading self-center text-4xl font-medium text-white/80 sm:text-5xl"
+          >
+            +
+          </span>
+          <Vial free className="w-[104px] sm:w-[136px] md:w-[104px] lg:w-[160px]" />
+        </div>
+      </div>
+
+      {/* WHAT IT ADDS UP TO */}
+
+      <ul className="m-0 grid list-none grid-cols-3 border-t border-white/15 bg-[#04102c]/55 p-0">
+        {deals.map(({ add, take }) => (
+          <li
+            key={take}
+            className="flex flex-col items-center gap-0.5 border-l border-white/15 px-2 py-4 text-center first:border-l-0 sm:flex-row sm:justify-center sm:gap-3 sm:py-5"
+          >
+            <span className="font-heading text-[19px] leading-tight font-semibold tracking-[-0.02em] text-white sm:text-[24px]">
+              Add {add}
+            </span>
+            <span className="font-sans text-[13px] font-semibold text-[#F1CA7D] sm:text-[16px]">
+              take home {take}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** `lead` goes above the offer panel; `panel` replaces it (the Christmas page). */
+export default function BogoBanner({ lead = null, panel = <BogoPanel /> }) {
   return (
     <header className="page-hero-background px-2.5 pt-[104px] sm:px-6 sm:pt-[116px] lg:px-10">
       <div className="mx-auto max-w-7xl">
@@ -64,78 +141,9 @@ export default function BogoBanner() {
           </span>
         </nav>
 
-        <div className="relative isolate overflow-hidden rounded-[28px] bg-[#061538] bg-[radial-gradient(90%_55%_at_50%_72%,#2f62b8_0%,#163a7f_42%,transparent_82%)] md:bg-[radial-gradient(60%_85%_at_76%_46%,#2f62b8_0%,#163a7f_38%,transparent_78%)] text-white shadow-[0_24px_60px_rgba(11,28,62,0.22)] sm:rounded-[36px]">
-          <div className="grid items-center gap-6 px-6 pt-9 sm:px-12 sm:pt-12 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:px-16 lg:pt-14">
-            {/* OFFER */}
+        {lead}
 
-            <div className="md:pb-12 lg:pb-14">
-              <p className="m-0 font-sans text-[17px] font-semibold text-[#F1CA7D] sm:text-[20px]">
-                Limited time offer
-              </p>
-
-              <h1 className="font-heading mt-3 text-[clamp(44px,6.4vw,84px)] leading-[0.98] font-semibold tracking-[-0.045em] text-white">
-                <span className="block whitespace-nowrap">Buy 1,</span>
-                <span className="block whitespace-nowrap">
-                  Get 1 <span className="text-[#F1CA7D]">Free.</span>
-                </span>
-              </h1>
-
-              <p className="mt-5 max-w-[40ch] font-sans text-[16px] leading-[1.6] text-[#D5E1F5] sm:text-[17px]">
-                Every item you add comes with a matching one free. It appears
-                in your cart automatically. No code needed.
-              </p>
-
-              <Link
-                href="#sale-products"
-                className="mt-7 inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-[image:var(--gold-highlight)] px-8 font-sans text-[15px] font-bold text-[#2e1f06] shadow-[0_10px_26px_rgba(1,10,36,0.35)] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-              >
-                Shop the offer
-                <ArrowDown size={17} aria-hidden="true" />
-              </Link>
-
-              <p className="m-0 mt-5 max-w-[46ch] font-sans text-[13px] leading-[1.6] text-[#B9CAE6]">
-                Research Supplies excluded. Free item matches the item and
-                strength added. Research use only.
-              </p>
-            </div>
-
-            {/* THE PAIR */}
-
-            <div
-              role="img"
-              aria-label="Two vials side by side, the second one free"
-              className="flex items-end justify-center gap-5 pt-5 pb-9 sm:gap-8 md:gap-5 lg:gap-8 lg:pb-12"
-            >
-              <Vial className="w-[104px] sm:w-[136px] md:w-[104px] lg:w-[160px]" />
-              <span
-                aria-hidden="true"
-                className="font-heading self-center text-4xl font-medium text-white/80 sm:text-5xl"
-              >
-                +
-              </span>
-              <Vial free className="w-[104px] sm:w-[136px] md:w-[104px] lg:w-[160px]" />
-            </div>
-          </div>
-
-          {/* WHAT IT ADDS UP TO */}
-
-          <ul className="m-0 grid list-none grid-cols-3 border-t border-white/15 bg-[#04102c]/55 p-0">
-            {deals.map(({ add, take }) => (
-              <li
-                key={take}
-                className="flex flex-col items-center gap-0.5 border-l border-white/15 px-2 py-4 text-center first:border-l-0 sm:flex-row sm:justify-center sm:gap-3 sm:py-5"
-              >
-                <span className="font-heading text-[19px] leading-tight font-semibold tracking-[-0.02em] text-white sm:text-[24px]">
-                  Add {add}
-                </span>
-                <span className="font-sans text-[13px] font-semibold text-[#F1CA7D] sm:text-[16px]">
-                  take home {take}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
+        {panel}
       </div>
     </header>
   );

@@ -1588,9 +1588,11 @@
 
 /* Christmas: snow settled along the top edge of a button. The blue edge keeps
    it visible on white buttons and white backgrounds. */
-.snow-cap { position: relative; }
+.snow-cap,
+.christmas-page :is(.btn-hero-primary, .hero-btn-navy, .pidx-add, .pidx-view, .btn-primary, .browse-all, [class~="hover:bg-primary-light"]) { position: relative; overflow: visible; }
 
-.snow-cap::before {
+.snow-cap::before,
+.christmas-page :is(.btn-hero-primary, .hero-btn-navy, .pidx-add, .pidx-view, .btn-primary, .browse-all, [class~="hover:bg-primary-light"])::before {
   content: "";
   position: absolute;
   top: -6px;
@@ -1602,6 +1604,24 @@
   filter: drop-shadow(0 0 0.8px #5f93c4) drop-shadow(0 1px 1px rgb(60 110 160 / 45%));
   pointer-events: none;
 }
+
+/* Every other button on the Christmas pages (.christmas-page): the shared
+   sections keep their own buttons, recoloured gold or berry here. */
+.christmas-page :is(.btn-hero-primary, .hero-btn-navy, .pidx-add:not(.is-added)),
+.christmas-page :is(.btn-hero-primary, .hero-btn-navy, .pidx-add:not(.is-added)):hover {
+  border-color: transparent;
+  background: var(--gold-highlight) border-box;
+  color: #2e1f06;
+}
+
+.christmas-page :is(.btn-primary, .browse-all, [class~="hover:bg-primary-light"]),
+.christmas-page :is(.btn-primary, .browse-all, [class~="hover:bg-primary-light"]):hover:not(:disabled) {
+  border-color: #e9bf63;
+  background: #a3243a;
+  color: #fff8ee;
+}
+
+.christmas-page :is(.btn-hero-primary, .hero-btn-navy, .pidx-add, .pidx-view, .btn-primary, .browse-all, [class~="hover:bg-primary-light"]):hover:not(:disabled) { filter: brightness(1.08); }
 
 .hero-facts {
   padding-block: 0;

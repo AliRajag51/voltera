@@ -173,7 +173,11 @@ button.cardBox:hover { animation: none; scale: 1.03; }
 .locked .badge { background: #b01a2c; color: #fff; }
 .news h3 { margin: 0; color: var(--ink); font: 600 clamp(27px, 3vw, 38px)/1.12 var(--font-heading); letter-spacing: -0.03em; text-wrap: balance; }
 .news p { margin: 0; color: var(--soft); font: 400 17px/1.55 var(--font-sans); }
-.news .deal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; color: var(--accent); font: 600 24px/1.25 var(--font-heading); letter-spacing: -0.02em; }
+.deal { margin: 0; }
+:is(.news p.deal, p.deal) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; color: var(--accent); font: 600 24px/1.25 var(--font-heading); letter-spacing: -0.02em; }
+.terms { display: grid; gap: 5px; width: 100%; margin: 2px 0 0; padding: 14px 0 0; border-top: 1px solid rgb(255 255 255 / 0.26); list-style: none; color: rgb(255 255 255 / 0.9); font: 500 14px/1.45 var(--font-sans); }
+.terms li { position: relative; padding-left: 16px; }
+.terms li::before { content: ""; position: absolute; top: 0.5em; left: 1px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .deal::first-letter { text-transform: uppercase; }
 .deal span { color: var(--ink); }
 .deal s { color: var(--soft); font-weight: 400; font-size: 18px; }

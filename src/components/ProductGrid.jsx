@@ -54,7 +54,7 @@ export default function ProductGrid() {
 
           <Link
             href="/shop"
-            className="group border-primary/20 text-ng-data text-primary hover:border-primary hover:bg-primary inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 py-2 font-semibold transition-all duration-300 hover:text-white sm:gap-2 sm:px-5 sm:py-3"
+            className="browse-all group border-primary/20 text-ng-data text-primary hover:border-primary hover:bg-primary inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 py-2 font-semibold transition-all duration-300 hover:text-white sm:gap-2 sm:px-5 sm:py-3"
           >
             Browse All Compounds
             <ArrowUpRight

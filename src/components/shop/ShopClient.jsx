@@ -40,6 +40,7 @@ export default function ShopClient({
   mode = "all",
   bogoLive = false,
   bogoOffer = null,
+  banner = <BogoBanner />,
 }) {
   const isSalesPage = mode === "sale";
   const catalog = useProducts();
@@ -129,7 +130,7 @@ export default function ShopClient({
 
   return (
     <main className="min-h-screen">
-      {isSalesPage ? <BogoBanner /> : <ShopFeatured />}
+      {isSalesPage ? banner : <ShopFeatured />}
 
       {isSalesPage && <RewardTiers />}
 
