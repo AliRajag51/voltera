@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Sparkles, Truck, Wallet, Zap } from "lucide-react";
+import { ArrowRight, Gift, Sparkles, Truck, Wallet, Zap } from "lucide-react";
 
 const benefits = [
   {
@@ -23,27 +23,33 @@ const benefits = [
   },
 ];
 
-// Falling gold dots. Fixed positions so server and client render the same.
-const goldParticles = Array.from({ length: 45 }, (_, i) => ({
+// Falling snowflakes. Fixed positions so server and client render the same.
+const snowflakes = Array.from({ length: 46 }, (_, i) => ({
   left: `${(i * 37.7) % 100}%`,
   top: `${(i * 23.3) % 100}%`,
-  size: `${1.2 + (i % 3) * 0.6}px`,
-  duration: `${5 + (i % 6)}s`,
+  size: `${8 + ((i * 5) % 4) * 2.5}px`,
+  fade: [0.9, 0.35, 0.65, 0.2, 0.5][i % 5],
+  duration: `${8 + (i % 6)}s`,
   delay: `${-(i * 1.7)}s`,
   drift: `${(i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 6)}px`,
 }));
 
-export default function AnnouncementBar() {
+/** `christmas` is the same bar in Christmas colours, for the Christmas page. */
+export default function AnnouncementBar({ christmas = false }) {
+  const BadgeIcon = christmas ? Gift : Sparkles;
+
   return (
     <aside
       aria-label="Buy one, get one free offer"
-      className="sale-bar relative isolate z-40 overflow-hidden text-white"
+      className={`sale-bar relative isolate z-40 overflow-hidden text-white ${
+        christmas ? "sale-bar--christmas" : ""
+      }`}
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        {goldParticles.map((p, index) => (
+        {snowflakes.map((p, index) => (
           <span
             key={index}
-            className="sale-gold-particle"
+            className="sale-snowflake"
             style={{
               left: p.left,
               top: p.top,
@@ -51,7 +57,8 @@ export default function AnnouncementBar() {
               height: p.size,
               animationDuration: p.duration,
               animationDelay: p.delay,
-              "--particle-drift": p.drift,
+              "--drift": p.drift,
+              "--fade": p.fade,
             }}
           />
         ))}
@@ -61,8 +68,8 @@ export default function AnnouncementBar() {
         <div className="min-w-0 lg:max-w-[25rem]">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <p className="sale-bar-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold tracking-[0.12em] text-[var(--navy)] uppercase">
-              <Sparkles size={14} aria-hidden="true" />
-              New Offer
+              <BadgeIcon size={14} aria-hidden="true" />
+              {christmas ? "Christmas Offer" : "New Offer"}
             </p>
           </div>
           <p className="font-heading mt-2 text-[26px] leading-[1.15] font-bold tracking-[-0.03em] whitespace-nowrap xl:text-[30px]">

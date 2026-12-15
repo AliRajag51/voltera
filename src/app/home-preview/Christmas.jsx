@@ -329,13 +329,13 @@ function Lights() {
 }
 
 /*
- * One day on the deck. Today's is open (wrapped until it is tapped), a past
- * one is over, and tomorrow's stays a secret: it never names what is inside.
+ * One day on the deck. Today's and the past ones are wrapped until they are
+ * tapped, and tomorrow's stays a secret: it never names what is inside.
  */
 function GiftCard({ gift, status, offset, now, opened, onOpen }) {
   const deal = useDeal(gift);
   const last = gift.day === DAYS;
-  const wrapped = status === "today" && !opened;
+  const wrapped = status !== "locked" && !opened;
   const revealed = status !== "locked" && !wrapped;
   const date = last ? "Christmas Day" : `December ${gift.date}`;
   const closes = opensAt(gift.day + 1);
@@ -358,7 +358,7 @@ function GiftCard({ gift, status, offset, now, opened, onOpen }) {
       <div className={s.view}>
         <Image src="/assets-v/snow-scene.webp" alt="" width={2880} height={700} sizes="1100px" className={s.viewSnow} />
         {wrapped ? (
-          <button type="button" onClick={onOpen} className={s.cardBox} aria-label="Open today's gift" tabIndex={-1}>
+          <button type="button" onClick={onOpen} className={s.cardBox} aria-label={status === "today" ? "Open today's gift" : `Open the ${date} gift`} tabIndex={-1}>
             {picture}
           </button>
         ) : (
@@ -392,7 +392,18 @@ function GiftCard({ gift, status, offset, now, opened, onOpen }) {
           </>
         )}
 
-        {wrapped && (
+        {wrapped && status === "ended" && (
+          <>
+            <h3>See what was inside</h3>
+            <p>This gift has ended, but you can still open it and take a look.</p>
+            <button type="button" onClick={onOpen} className={s.action}>
+              <GiftIcon size={19} strokeWidth={2} aria-hidden="true" />
+              Open this gift
+            </button>
+          </>
+        )}
+
+        {wrapped && status === "today" && (
           <>
             <h3>Today&apos;s gift is here</h3>
             <p>It&apos;s yours for today only. Open it and see what&apos;s inside.</p>
@@ -479,8 +490,8 @@ function Deck({ day, now, opened, onOpen }) {
             status={statusOf(gift.day)}
             offset={gift.day - shown}
             now={now}
-            opened={opened}
-            onOpen={onOpen}
+            opened={opened.includes(gift.day)}
+            onOpen={() => onOpen(gift.day)}
           />
         ))}
         <button type="button" aria-label="Previous gift" className={`${s.arrow} ${s.arrowBack}`} disabled={shown === 1} onClick={() => go(shown - 1)}>
@@ -511,7 +522,7 @@ function Deck({ day, now, opened, onOpen }) {
   );
 }
 
-function NineGifts({ day, now, opened, onOpen }) {
+export function NineGifts({ day, now, opened, onOpen }) {
   return (
     <section id="nine-gifts" aria-labelledby="nine-gifts-heading" className={s.section}>
       <div className={s.panel}>
@@ -565,7 +576,8 @@ function DaySwitch({ value, onChange }) {
 export default function Christmas({ serverNow }) {
   const [real, setReal] = useState(serverNow);
   const [view, setView] = useState(3);
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState([]); // the days unwrapped so far
+  const open = (d) => setOpened((days) => [...days, d]);
 
   useEffect(() => {
     const tick = () => setReal(Date.now());
@@ -579,18 +591,15 @@ export default function Christmas({ serverNow }) {
   const phase = day < 1 ? "before" : day > DAYS ? "after" : "live";
   const gift = phase === "live" ? GIFTS[day - 1] : null;
 
-  // A new day arrives wrapped.
-  useEffect(() => setOpened(false), [day]);
-
   return (
     <>
-      <Hero phase={phase} gift={gift} now={now} opened={opened} onOpen={() => setOpened(true)} />
-      <NineGifts day={day} now={now} opened={opened} onOpen={() => setOpened(true)} />
+      <Hero phase={phase} gift={gift} now={now} opened={opened.includes(day)} onOpen={() => open(day)} />
+      <NineGifts day={day} now={now} opened={opened} onOpen={open} />
       <DaySwitch
         value={view}
         onChange={(id) => {
           setView(id);
-          setOpened(false);
+          setOpened([]);
         }}
       />
     </>

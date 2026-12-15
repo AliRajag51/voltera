@@ -3,15 +3,12 @@
 import { useEffect, useRef } from "react";
 
 /*
- * Falling snow for the Christmas home page draft.
+ * Christmas snow over every page: a few six-armed snowflakes, pale ice blue so
+ * they show on the white sections as well as on the dark ones.
  *
  * One fixed canvas under the header and cart buttons, which never takes a
- * click. Three depths: small soft dots far away, rounder flakes, and a few
- * six-armed crystals up close. All are pale ice blue, so they show on the
- * white sections as well as on the navy ones.
- *
- * Thinner on phones and once the hero is scrolled past, paused in a hidden
- * tab, and absent for visitors who ask for reduced motion.
+ * click. Thinner on phones and once the top of the page is scrolled past,
+ * paused in a hidden tab, and absent for visitors who ask for reduced motion.
  */
 
 const ICE = "#7fb2de";
@@ -26,18 +23,6 @@ function makeSprite(draw) {
   draw(ctx, SPRITE / 2);
   return canvas;
 }
-
-/** A soft snow puff: one pale ice blue, strongest in the middle. A white
-    middle with a blue rim would read as a bubble on the white sections. */
-const dot = (soft) =>
-  makeSprite((ctx, r) => {
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-    g.addColorStop(0, "rgb(176 211 241 / 1)");
-    g.addColorStop(soft ? 0.25 : 0.45, "rgb(184 216 243 / 0.9)");
-    g.addColorStop(1, "rgb(196 223 246 / 0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(-r, -r, r * 2, r * 2);
-  });
 
 /** A six-armed crystal: an ice-blue line with a thinner white one inside. */
 const crystal = () =>
@@ -71,12 +56,9 @@ const crystal = () =>
 
 const between = (min, max) => min + Math.random() * (max - min);
 
-// share of all flakes; size (px); speed (px per second); opacity
-const LAYERS = [
-  { share: 0.46, size: [5, 10], speed: [24, 42], alpha: [0.6, 0.9], sprite: "far" },
-  { share: 0.34, size: [10, 18], speed: [42, 68], alpha: [0.75, 1], sprite: "near" },
-  { share: 0.2, size: [18, 34], speed: [34, 56], alpha: [0.8, 1], sprite: "crystal" },
-];
+const SIZE = [15, 34]; // px
+const SPEED = [30, 56]; // px per second
+const ALPHA = [0.75, 1];
 
 export default function Snowfall() {
   const ref = useRef(null);
@@ -87,7 +69,7 @@ export default function Snowfall() {
     if (!ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sprites = { far: dot(true), near: dot(false), crystal: crystal() };
+    const sprite = crystal();
     let width = 0;
     let height = 0;
     let flakes = [];
@@ -95,13 +77,12 @@ export default function Snowfall() {
     let last = 0;
     let strength = 1;
 
-    const makeFlake = (layer, anywhere) => ({
-      layer,
+    const makeFlake = (anywhere) => ({
       x: Math.random() * width,
       y: anywhere ? Math.random() * height : -30,
-      size: between(...layer.size),
-      speed: between(...layer.speed),
-      alpha: between(...layer.alpha),
+      size: between(...SIZE),
+      speed: between(...SPEED),
+      alpha: between(...ALPHA),
       sway: between(8, 26),
       phase: Math.random() * Math.PI * 2,
       rate: between(0.4, 1),
@@ -121,10 +102,8 @@ export default function Snowfall() {
       canvas.height = Math.round(h * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       if (!rebuild) return;
-      const total = w < 768 ? 46 : Math.min(150, Math.round((w * h) / 9000));
-      flakes = LAYERS.flatMap((layer) =>
-        Array.from({ length: Math.round(total * layer.share) }, () => makeFlake(layer, true)),
-      );
+      const total = w < 768 ? 12 : Math.min(36, Math.round((w * h) / 48000));
+      flakes = Array.from({ length: total }, () => makeFlake(true));
     };
 
     const draw = (now) => {
@@ -137,21 +116,21 @@ export default function Snowfall() {
       // A little past the edges: on scaled screens the canvas can be a part
       // of a pixel larger, and that last row would collect streaks.
       ctx.clearRect(0, 0, width + 2, height + 2);
-      const wind =Math.sin(now / 9000) * 14;
+      const wind = Math.sin(now / 9000) * 14;
       for (const f of flakes) {
         f.y += f.speed * dt;
         f.x += wind * dt;
         f.phase += f.rate * dt;
         f.turn += f.spin * dt;
-        if (f.y > height + 30) Object.assign(f, makeFlake(f.layer, false));
+        if (f.y > height + 30) Object.assign(f, makeFlake(false));
         if (f.x > width + 40) f.x = -40;
         if (f.x < -40) f.x = width + 40;
 
         ctx.save();
         ctx.globalAlpha = f.alpha * strength;
         ctx.translate(f.x + Math.sin(f.phase) * f.sway, f.y);
-        if (f.layer.sprite === "crystal") ctx.rotate(f.turn);
-        ctx.drawImage(sprites[f.layer.sprite], -f.size / 2, -f.size / 2, f.size, f.size);
+        ctx.rotate(f.turn);
+        ctx.drawImage(sprite, -f.size / 2, -f.size / 2, f.size, f.size);
         ctx.restore();
       }
       frame = requestAnimationFrame(draw);

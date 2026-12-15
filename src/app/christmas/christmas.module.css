@@ -1,0 +1,20 @@
+/* The three vials in the hero's snow scene. --u is the scene's own unit. */
+
+.stage { isolation: isolate; }
+
+.vial {
+  position: absolute;
+  bottom: calc(var(--u) * 4);
+  left: 50%;
+  width: calc(var(--u) * var(--w));
+  max-width: none;
+  height: auto;
+  filter: drop-shadow(0 12px 14px rgb(21 46 77 / 28%));
+  transform-origin: 50% 100%;
+  translate: calc(-50% + var(--u) * var(--x)) 0;
+  user-select: none;
+}
+
+.left { --w: 148; --x: -152; rotate: -4deg; }
+.right { --w: 148; --x: 152; rotate: 4deg; }
+.front { --w: 170; --x: 0; }

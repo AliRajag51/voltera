@@ -136,11 +136,11 @@
   transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms, visibility 560ms;
 }
 .card[data-place="front"] { z-index: 3; transform: none; opacity: 1; }
-.card[data-place="side"] { z-index: 2; opacity: 0.4; }
+.card[data-place="side"] { z-index: 2; opacity: 0.7; }
 .card[data-place="away"] { visibility: hidden; }
 
 .today { --paper: linear-gradient(160deg, #bf2034, #8c1224); box-shadow: 0 0 0 3px var(--gold-light), 0 0 60px 4px rgb(234 196 110 / 0.32), 0 30px 50px -24px rgb(2 10 22 / 0.7); }
-.ended { --paper: linear-gradient(160deg, #4a5d74, #33445a); --accent: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 30px 50px -24px rgb(2 10 22 / 0.7); }
+.ended { --paper: linear-gradient(160deg, #1f6b4b, #0f4530); box-shadow: 0 0 0 3px rgb(234 196 110 / 0.75), 0 30px 50px -24px rgb(2 10 22 / 0.7); }
 .locked { --paper: #fff; --ink: var(--navy); --soft: #47607c; --accent: #b01a2c; box-shadow: 0 0 0 3px rgb(234 196 110 / 0.75), 0 30px 50px -24px rgb(2 10 22 / 0.7); }
 
 /* Left: the gift, standing in the same snow as the hero. */
@@ -151,7 +151,6 @@ button.cardBox { cursor: pointer; transform-origin: 50% 88%; animation: nudge 5s
 button.cardBox:hover { animation: none; scale: 1.03; }
 @keyframes nudge { 0%, 88%, 100% { transform: none; } 90%, 94% { transform: rotate(-2deg); } 92%, 96% { transform: rotate(2deg); } }
 .viewBank { position: absolute; left: 50%; bottom: -2%; width: 150%; max-width: none; height: auto; translate: -50% 0; pointer-events: none; user-select: none; }
-.ended .view { filter: saturate(0.3) brightness(0.9); }
 .question {
   position: absolute; left: 50%; bottom: 24%; display: grid; place-items: center; width: 52px; height: 52px; translate: -50% 0;
   border-radius: 50%; background: #fff; color: var(--navy); font: 700 28px/1 var(--font-heading); box-shadow: 0 6px 14px rgb(2 10 22 / 0.35);
@@ -182,6 +181,8 @@ button.cardBox:hover { animation: none; scale: 1.03; }
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 26px; border-radius: 999px;
   background: #fff; color: #8c1224; font: 700 17px/1.2 var(--font-sans); cursor: pointer; box-shadow: 0 12px 22px -12px rgb(40 2 10 / 0.7); transition: background-color 180ms;
 }
+.ended .action { color: #0f4530; }
+.ended button.cardBox { animation: none; }
 .action:hover { background: #fff3d9; }
 .action:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
