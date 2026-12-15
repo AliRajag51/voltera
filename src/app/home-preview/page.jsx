@@ -26,7 +26,7 @@ export default async function HomePreviewPage() {
   return (
     <>
       <Snowfall />
-      <HomePreview />
+      <HomePreview serverNow={Date.now()} />
     </>
   );
 }
