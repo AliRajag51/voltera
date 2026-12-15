@@ -178,12 +178,12 @@ button.cardBox:hover { animation: none; scale: 1.03; }
 .deal span { color: var(--ink); }
 .deal s { color: var(--soft); font-weight: 400; font-size: 18px; }
 .action {
+  margin-top: 6px;
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 26px; border-radius: 999px;
-  background: #fff; color: #8c1224; font: 700 17px/1.2 var(--font-sans); cursor: pointer; box-shadow: 0 12px 22px -12px rgb(40 2 10 / 0.7); transition: background-color 180ms;
+  background: var(--gold-highlight); color: #2e1f06; font: 700 17px/1.2 var(--font-sans); cursor: pointer; box-shadow: 0 12px 22px -12px rgb(40 2 10 / 0.7); transition: filter 180ms;
 }
-.ended .action { color: #0f4530; }
 .ended button.cardBox { animation: none; }
-.action:hover { background: #fff3d9; }
+.action:hover { filter: brightness(1.07); }
 .action:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 .timer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 4px; }

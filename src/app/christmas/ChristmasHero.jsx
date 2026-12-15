@@ -59,7 +59,7 @@ export default function ChristmasHero() {
           >
             <Link
               href="/shop"
-              className="hero-btn hero-btn-navy inline-flex h-12 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-bold whitespace-nowrap min-[360px]:text-[15px] sm:h-14 sm:gap-3 sm:px-8 sm:text-base"
+              className="hero-btn snow-cap hero-btn-gold inline-flex h-12 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-bold whitespace-nowrap min-[360px]:text-[15px] sm:h-14 sm:gap-3 sm:px-8 sm:text-base"
             >
               Shop Peptides
               <ArrowUpRight
@@ -71,7 +71,7 @@ export default function ChristmasHero() {
             </Link>
             <Link
               href="/coa"
-              className="hero-btn hero-btn-outline inline-flex h-12 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-bold whitespace-nowrap min-[360px]:text-[15px] sm:h-14 sm:gap-3 sm:px-8 sm:text-base"
+              className="hero-btn snow-cap hero-btn-berry inline-flex h-12 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-bold whitespace-nowrap min-[360px]:text-[15px] sm:h-14 sm:gap-3 sm:px-8 sm:text-base"
             >
               View COA
               <ArrowUpRight

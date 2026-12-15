@@ -396,7 +396,7 @@ function GiftCard({ gift, status, offset, now, opened, onOpen }) {
           <>
             <h3>See what was inside</h3>
             <p>This gift has ended, but you can still open it and take a look.</p>
-            <button type="button" onClick={onOpen} className={s.action}>
+            <button type="button" onClick={onOpen} className={`${s.action} snow-cap`}>
               <GiftIcon size={19} strokeWidth={2} aria-hidden="true" />
               Open this gift
             </button>
@@ -407,7 +407,7 @@ function GiftCard({ gift, status, offset, now, opened, onOpen }) {
           <>
             <h3>Today&apos;s gift is here</h3>
             <p>It&apos;s yours for today only. Open it and see what&apos;s inside.</p>
-            <button type="button" onClick={onOpen} className={s.action}>
+            <button type="button" onClick={onOpen} className={`${s.action} snow-cap`}>
               <GiftIcon size={19} strokeWidth={2} aria-hidden="true" />
               Open today&apos;s gift
             </button>
@@ -429,7 +429,7 @@ function GiftCard({ gift, status, offset, now, opened, onOpen }) {
             {status === "today" ? (
               <>
                 {gift.note && <p>{gift.note}</p>}
-                <Link href={deal.href} className={s.action}>
+                <Link href={deal.href} className={`${s.action} snow-cap`}>
                   {gift.slug ? "Shop this gift" : "Shop now"}
                   <ArrowUpRight size={19} strokeWidth={2.2} aria-hidden="true" />
                 </Link>

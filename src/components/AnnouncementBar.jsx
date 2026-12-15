@@ -114,7 +114,9 @@ export default function AnnouncementBar({ christmas = false }) {
           <div className="flex shrink-0 items-center gap-5 md:flex-col md:gap-0">
             <Link
               href="/sales"
-              className="sale-bar-cta inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold whitespace-nowrap text-[var(--navy)] md:flex-none"
+              className={`sale-bar-cta inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold whitespace-nowrap text-[var(--navy)] md:flex-none ${
+                christmas ? "snow-cap" : ""
+              }`}
             >
               Shop the sale
               <ArrowRight size={16} aria-hidden="true" />
