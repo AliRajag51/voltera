@@ -5,7 +5,7 @@ import { isBogoKnownLive } from "@/lib/wp/bogo";
 import { getVisibleCatalog } from "@/lib/wp/catalog";
 import MembersCatalogPopup from "@/components/MembersCatalogPopup";
 import SiteScripts from "@/components/SiteScripts";
-import { GTM_ID } from "@/lib/tracking";
+import { GTM_ID, STAPE_GTM_ID, STAPE_URL } from "@/lib/tracking";
 import FloatingCart from "@/components/FloatingCart";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -146,6 +146,13 @@ export default async function RootLayout({ children }) {
           <iframe
             title="Google Tag Manager"
             src={"https://www.googletagmanager.com/ns.html?id=" + GTM_ID}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+          <iframe
+            title="Google Tag Manager (ads agency)"
+            src={STAPE_URL + "/ns.html?id=" + STAPE_GTM_ID}
             height="0"
             width="0"
             style={{ display: "none", visibility: "hidden" }}

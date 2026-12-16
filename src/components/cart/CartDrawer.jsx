@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, ShoppingBag, Trash2, X } from "lucide-react";
-import { formatCartMoney, useCart } from "@/context/CartContext";
+import { formatCartMoney, useCart, useViewCart } from "@/context/CartContext";
 import CartKit from "./CartKit";
 import CartLineItem from "./CartLineItem";
 import CartSuggestions from "./CartSuggestions";
@@ -24,6 +24,8 @@ export default function CartDrawer() {
     busy,
     error,
   } = useCart();
+
+  useViewCart(isOpen);
 
   const closeRef = useRef(null);
   const previouslyFocusedRef = useRef(null);

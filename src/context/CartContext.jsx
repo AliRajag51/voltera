@@ -1,6 +1,11 @@
 "use client";
 
-import { trackAddToCart } from "@/lib/tracking";
+import {
+  trackAddKit,
+  trackAddToCart,
+  trackRemoveFromCart,
+  trackViewCart,
+} from "@/lib/tracking";
 import { useCatalog } from "@/context/CatalogContext";
 import { KIT_OFFERS_ENABLED } from "@/data/kit";
 import {
@@ -123,6 +128,15 @@ async function cartRequest(body) {
     throw error;
   }
   return data.cart || EMPTY;
+}
+
+/** Analytics never affects the cart. */
+function report(send) {
+  try {
+    send();
+  } catch {
+    /* ignored */
+  }
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -331,11 +345,7 @@ export function CartProvider({ children }) {
       const next = await run({ action: "add", id, quantity: units }, () =>
         setAdds((list) => list.filter((add) => add.key !== key)),
       );
-      try {
-        trackAddToCart({ product, variant, quantity: units });
-      } catch {
-        /* Analytics never affects the cart. */
-      }
+      report(() => trackAddToCart({ product, variant, quantity: units }));
       return next;
     },
     [run, signedIn],
@@ -381,7 +391,14 @@ export function CartProvider({ children }) {
             if (!kitOffers || !unavailable(failure)) throw failure;
             return run(request);
           });
-          if (!replace) setIsOpen(true);
+          if (!replace) {
+            setIsOpen(true);
+            report(() => {
+              const before = new Set((cart.kits || []).map((kit) => kit.id));
+              const added = (next.kits || []).find((kit) => !before.has(kit.id));
+              if (added) trackAddKit(next.items.filter((item) => item.kit === added.id));
+            });
+          }
           return next;
         } catch (failure) {
           if (replace || !unavailable(failure)) throw failure;
@@ -405,7 +422,7 @@ export function CartProvider({ children }) {
       if (last) setIsOpen(true);
       return last;
     },
-    [addItem, kitOffers, mayHaveKits, run, signedIn],
+    [addItem, cart.kits, kitOffers, mayHaveKits, run, signedIn],
   );
 
   const settleEdit = useCallback((key, quantity) => {
@@ -423,9 +440,12 @@ export function CartProvider({ children }) {
       if (isPendingKey(key)) return;
       clearTimeout(timers.current[key]);
       setEdits((current) => ({ ...current, [key]: 0 }));
-      await run({ action: "remove", key }, () => settleEdit(key, 0)).catch(() => {});
+      const gone = cart.items.filter((item) => item.key === key);
+      await run({ action: "remove", key }, () => settleEdit(key, 0))
+        .then(() => report(() => trackRemoveFromCart(gone)))
+        .catch(() => {});
     },
-    [run, settleEdit],
+    [cart.items, run, settleEdit],
   );
 
   const updateQuantity = useCallback(
@@ -452,9 +472,9 @@ export function CartProvider({ children }) {
     const keys = cart.items.map((item) => item.key);
     keys.forEach((key) => clearTimeout(timers.current[key]));
     setEdits(Object.fromEntries(keys.map((key) => [key, 0])));
-    await run({ action: "clear" }, () => keys.forEach((key) => settleEdit(key, 0))).catch(
-      () => {},
-    );
+    await run({ action: "clear" }, () => keys.forEach((key) => settleEdit(key, 0)))
+      .then(() => report(() => trackRemoveFromCart(cart.items)))
+      .catch(() => {});
   }, [cart.items, run, settleEdit]);
   const applyCoupon = useCallback((code) => run({ action: "apply-coupon", code }), [run]);
   const removeCoupon = useCallback((code) => run({ action: "remove-coupon", code }), [run]);
@@ -469,7 +489,11 @@ export function CartProvider({ children }) {
       }));
       await run({ action: "kit", op: "remove", kit: id }, () =>
         keys.forEach((key) => settleEdit(key, 0)),
-      ).catch(() => {});
+      )
+        .then(() =>
+          report(() => trackRemoveFromCart(cart.items.filter((item) => item.kit === id))),
+        )
+        .catch(() => {});
     },
     [cart.items, run, settleEdit],
   );
@@ -579,4 +603,19 @@ export function useCart() {
   const context = useContext(CartContext);
   if (!context) throw new Error("useCart must be used inside <CartProvider>.");
   return context;
+}
+
+/** Report one cart view each time `visible` turns on, once the cart has settled. */
+export function useViewCart(visible) {
+  const { items, busy, hydrated } = useCart();
+  const reported = useRef(false);
+  useEffect(() => {
+    if (!visible) {
+      reported.current = false;
+      return;
+    }
+    if (reported.current || busy || !hydrated || !items.length) return;
+    reported.current = true;
+    report(() => trackViewCart(items));
+  }, [visible, busy, hydrated, items]);
 }

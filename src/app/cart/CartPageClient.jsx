@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 
-import { formatCartMoney, useCart } from "@/context/CartContext";
+import { formatCartMoney, useCart, useViewCart } from "@/context/CartContext";
 import { useProducts } from "@/context/CatalogContext";
 import CartKit from "@/components/cart/CartKit";
 import ShipTodayTimer from "@/components/ShipTodayTimer";
@@ -467,6 +467,7 @@ function AlsoAvailable() {
 /* -- the page --------------------------------------------------------------- */
 
 export default function CartPageClient() {
+  useViewCart(true);
   const {
     items,
     kits,

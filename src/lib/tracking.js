@@ -4,6 +4,11 @@
  */
 export const GTM_ID = "GTM-NBVG9M6R";
 
+/* The ads agency's own container, loaded from their tagging server (Stape). It
+   only listens for the "_stape" events below, so it runs beside GTM_ID. */
+export const STAPE_GTM_ID = "GTM-WKF6DRDM";
+export const STAPE_URL = "https://bhs.volterasciences.com";
+
 /* Google Analytics 4, the "Voltera Sciences Website" stream. The GTM container
    above only carries Google Ads, so GA4 is loaded on its own; WordPress loads
    the same ID, and both share the volterasciences.com cookie. */
@@ -29,6 +34,49 @@ function dataLayerPush(event) {
   window.dataLayer.push(event);
 }
 
+const roundMoney = (value) => Math.round((Number(value) || 0) * 100) / 100;
+
+function eventId() {
+  return typeof crypto !== "undefined" && crypto.randomUUID
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+/**
+ * An ecommerce event for the agency's container. Their triggers need the
+ * "_stape" suffix, which also keeps GTM_ID's Ads and GA4 tags from firing.
+ * begin_checkout onwards happens on the WooCommerce checkout, not here.
+ */
+function stapeEvent(name, items, value) {
+  dataLayerPush({ ecommerce: null });
+  dataLayerPush({
+    event: name + "_stape",
+    event_id: eventId(),
+    ecommerce: { currency: "USD", value: roundMoney(value), items },
+  });
+}
+
+/** Cart lines (from /api/cart) as ecommerce items; free gifts are left out. */
+function sendCartLines(name, lines) {
+  const paid = lines.filter((line) => !line.free);
+  if (!paid.length) return;
+  stapeEvent(
+    name,
+    paid.map((line) => ({
+      item_id: String(line.id ?? ""),
+      item_name: line.name || "",
+      item_variant: line.variantLabel || "",
+      price: roundMoney(line.lineTotal / (line.quantity || 1)),
+      quantity: line.quantity,
+    })),
+    paid.reduce((sum, line) => sum + (Number(line.lineTotal) || 0), 0),
+  );
+}
+
+export const trackViewCart = (lines) => sendCartLines("view_cart", lines);
+export const trackRemoveFromCart = (lines) => sendCartLines("remove_from_cart", lines);
+export const trackAddKit = (lines) => sendCartLines("add_to_cart", lines);
+
 function pixel(...args) {
   if (typeof window !== "undefined" && typeof window.fbq === "function") {
     window.fbq(...args);
@@ -42,28 +90,22 @@ export function trackPageView(path) {
 
 /**
  * view_item for GTM, once per product page view. GTM's GA4 tag sends it to
- * GA4 for the product reports; no Google Ads tag listens for it.
+ * GA4 for the product reports; no Google Ads tag listens for it. The agency
+ * gets its own copy.
  */
 export function trackViewItem({ product, variant }) {
   const price = Number(variant?.price ?? 0) || 0;
+  const item = {
+    item_id: String(variant?.id ?? product?.id ?? ""),
+    item_name: product?.name || "",
+    item_variant: variant?.label || "",
+    item_category: product?.category || "",
+    price,
+    quantity: 1,
+  };
   dataLayerPush({ ecommerce: null });
-  dataLayerPush({
-    event: "view_item",
-    ecommerce: {
-      currency: "USD",
-      value: price,
-      items: [
-        {
-          item_id: String(variant?.id ?? product?.id ?? ""),
-          item_name: product?.name || "",
-          item_variant: variant?.label || "",
-          item_category: product?.category || "",
-          price,
-          quantity: 1,
-        },
-      ],
-    },
-  });
+  dataLayerPush({ event: "view_item", ecommerce: { currency: "USD", value: price, items: [item] } });
+  stapeEvent("view_item", [{ ...item, item_brand: "Voltera Sciences" }], price);
 }
 
 /**
@@ -85,6 +127,7 @@ export function trackAddToCart({ product, variant, quantity }) {
 
   dataLayerPush({ ecommerce: null });
   dataLayerPush({ event: "add_to_cart", ecommerce: { currency: "USD", value, items: [item] } });
+  stapeEvent("add_to_cart", [item], value);
   pixel("track", "AddToCart", {
     content_ids: [item.item_id],
     content_name: item.item_name,

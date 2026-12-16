@@ -3,7 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
-import { GA4_ID, GTM_ID, META_PIXEL_IDS, TAWK, trackPageView } from "@/lib/tracking";
+import {
+  GA4_ID,
+  GTM_ID,
+  META_PIXEL_IDS,
+  STAPE_GTM_ID,
+  STAPE_URL,
+  TAWK,
+  trackPageView,
+} from "@/lib/tracking";
 
 /*
  * Google Tag Manager, Meta Pixel and Tawk.to live chat — the same accounts the
@@ -50,6 +58,14 @@ export default function SiteScripts() {
       <Script id="gtm" strategy="afterInteractive">
         {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}
       </Script>
+
+      {/* The ads agency's container. It reads the same dataLayer, so gtm.start
+          (pushed above) is not sent a second time. */}
+      <Script
+        id="gtm-stape"
+        strategy="afterInteractive"
+        src={`${STAPE_URL}/gtm.js?id=${STAPE_GTM_ID}`}
+      />
 
       {/* GA4 counts in-app page changes itself (enhanced measurement). */}
       <Script
