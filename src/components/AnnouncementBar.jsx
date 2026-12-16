@@ -35,8 +35,8 @@ const snowflakes = Array.from({ length: 46 }, (_, i) => ({
   drift: `${(i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 6)}px`,
 }));
 
-/** `christmas` is the same bar in Christmas colours, for the Christmas page. */
-export default function AnnouncementBar({ christmas = false }) {
+/** `christmas` is the same bar in Christmas colours; `live` once the campaign is on. */
+export default function AnnouncementBar({ christmas = false, live = false }) {
   const BadgeIcon = christmas ? Gift : Sparkles;
 
   return (
@@ -77,7 +77,7 @@ export default function AnnouncementBar({ christmas = false }) {
             Buy 1, get 1 <span className="sale-bar-free">free.</span>
           </p>
           <p className="mt-1 text-xs leading-snug text-white/80 xl:text-[13px]">
-            Add any item and a matching one is automatically added to your
+            Add any {christmas ? "eligible item" : "item"} and a matching one is automatically added to your
             cart free. Research Supplies excluded.
           </p>
         </div>
@@ -112,11 +112,20 @@ export default function AnnouncementBar({ christmas = false }) {
             ))}
           </dl>
 
-          <div className="flex shrink-0 items-center gap-5 md:flex-col md:gap-0">
+          <div
+            className={`flex shrink-0 items-center ${
+              christmas ? "flex-col gap-2" : "gap-5 md:flex-col md:gap-0"
+            }`}
+          >
+            {christmas && (
+              <p className="inline-flex items-center gap-1.5 text-[13px] font-bold whitespace-nowrap text-[#f5d694]">
+                <Gift size={15} aria-hidden="true" />9 Days. 9 Mystery Offers.
+              </p>
+            )}
             <Link
-              href={christmas ? `/christmas/sales${DRAFT_QUERY}` : "/sales"}
-              className={`sale-bar-cta inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold whitespace-nowrap text-[var(--navy)] md:flex-none ${
-                christmas ? "snow-cap" : ""
+              href={christmas && !live ? `/christmas/sales${DRAFT_QUERY}` : "/sales"}
+              className={`sale-bar-cta inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold whitespace-nowrap text-[var(--navy)] md:flex-none ${
+                christmas ? "snow-cap w-full md:w-auto" : "flex-1"
               }`}
             >
               Shop the sale

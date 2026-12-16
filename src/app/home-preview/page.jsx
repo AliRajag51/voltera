@@ -1,5 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { adminAccess } from "@/lib/wp/admin";
+import { getCatalog } from "@/lib/wp/catalog";
+import { getCampaign } from "@/lib/wp/daily-drops";
 import HomePreview from "./HomePreview";
 
 /*
@@ -22,5 +24,8 @@ export default async function HomePreviewPage() {
   if (access === "guest") redirect("/?catalog=locked&return_to=%2Fhome-preview");
   if (access !== "admin") notFound();
 
-  return <HomePreview serverNow={Date.now()} />;
+  // Administrators may see the days to come.
+  const { now, drops } = await getCampaign(await getCatalog(), { all: true });
+
+  return <HomePreview serverNow={now} drops={drops} />;
 }

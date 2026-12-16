@@ -3,36 +3,23 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ChevronLeft, ChevronRight, FlaskConical, Gift as GiftIcon, Percent, Truck } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, FlaskConical, Gift as GiftIcon } from "lucide-react";
+import { DRAFT_QUERY } from "@/app/christmas/draft";
 import AnimatedIcon from "@/components/AnimatedIcon";
 import TestingBadge from "@/components/TestingBadge";
-import { useCatalog } from "@/context/CatalogContext";
 import { DAYS, GIFTS, countdown, dayAt, opensAt, simulate } from "./gifts";
 import s from "./christmas.module.css";
 
 /*
- * DRAFT of the Christmas campaign for the home page: the gift scene in the
- * hero, where the day's gift is unwrapped, and below it the nine days as one
- * card to flip through. A small switch, only on this admin page, shows any day
- * without waiting for it.
+ * The Countdown to Christmas: the nine days as one card to flip through, and
+ * the pieces the sales page shares with it. What is in each box comes from the
+ * server as `drops` ({ day: [items] }), for the days that have opened only.
+ *
+ * The default export is the administrators' preview: the gift scene in the hero
+ * and a small switch that shows any day without waiting for it.
  */
 
 const money = (value) => `$${value.toFixed(2)}`;
-
-/** What the gift is worth today, from the live catalogue. */
-export function useDeal(gift) {
-  const { getProductBySlug } = useCatalog();
-  if (!gift) return null;
-  const product = gift.slug ? getProductBySlug(gift.slug) : null;
-  const variant = product?.variants.find((v) => v.label?.toLowerCase() === gift.strength);
-  const was = Number(variant?.price) || null;
-  return {
-    line: gift.deal ?? `${gift.percent}% off`,
-    was,
-    now: was && gift.percent ? Math.round(was * (100 - gift.percent)) / 100 : null,
-    href: product ? `/products/${product.slug}` : "/shop",
-  };
-}
 
 export function Countdown({ to, now, label }) {
   return (
@@ -50,51 +37,55 @@ export function Countdown({ to, now, label }) {
   );
 }
 
-/** "25% off $48.74 $64.99" */
-export function Deal({ deal, ended = false }) {
+/** "62% off, was $65.99, now $25.00" */
+export function Deal({ item }) {
   return (
     <p className={s.deal}>
-      {ended ? deal.line.replace(" today", "") : deal.line}
-      {deal.now && (
-        <span>
-          {money(deal.now)} <s>{money(deal.was)}</s>
-        </span>
-      )}
+      <span className={s.percent}>{item.percent}% off</span>{" "}
+      <s>
+        <span className="sr-only">Regular price </span>
+        {money(item.retail)}
+      </s>{" "}
+      <b>
+        <span className="sr-only">Daily Drop price </span>
+        {money(item.price)}
+      </b>
     </p>
   );
 }
 
-/** The restrictions on one gift, in small print under its offer. */
-export function Terms({ gift }) {
+/** Several drops in one day: each with its price and its own link. */
+export function DropList({ items, live = true }) {
   return (
-    <ul className={s.terms} aria-label="Offer restrictions">
-      <li>December {gift.date} only, until midnight Central</li>
-      {gift.terms.map((term) => (
-        <li key={term}>{term}</li>
+    <ul className={s.dropList}>
+      {items.map((item) => (
+        <li key={item.name}>
+          {live ? <Link href={item.href}>{item.name}</Link> : <span>{item.name}</span>}
+          <Deal item={item} />
+        </li>
       ))}
     </ul>
   );
 }
 
-const TICKET_ICONS = { truck: Truck, percent: Percent };
-
-/** What rises out of the box: one vial, three for the last gift, or a card. */
-function Contents({ gift, sizes }) {
-  if (gift.ticket) {
-    const [icon, big, small] = gift.ticket;
-    const Icon = TICKET_ICONS[icon];
-    return (
-      <span className={s.ticket}>
-        <Icon aria-hidden="true" strokeWidth={1.8} />
-        <b>{big}</b>
-        <small>{small}</small>
-      </span>
-    );
-  }
+/** How a Daily Drop works with the other offers, in small print. */
+export function Terms() {
   return (
-    <span className={`${s.vials} ${gift.art.length > 1 ? s.vialsMany : ""}`}>
-      {gift.art.map((src) => (
-        <Image key={src} src={src} alt="" width={444} height={916} sizes={sizes} />
+    <ul className={s.terms} aria-label="Offer details">
+      <li>Exclusive Daily Drop price, valid until midnight Central.</li>
+      <li>This item is already at its lowest price and excluded from BOGO and additional discounts.</li>
+      <li>All other eligible products in your cart still qualify for BOGO.</li>
+    </ul>
+  );
+}
+
+/** What rises out of the box: one vial, or up to three when there are more. */
+function Contents({ items, sizes }) {
+  const shown = items.slice(0, 3);
+  return (
+    <span className={`${s.vials} ${shown.length > 1 ? s.vialsMany : ""}`}>
+      {shown.map((item) => (
+        <Image key={item.name} src={item.art} alt="" width={444} height={916} sizes={sizes} />
       ))}
     </span>
   );
@@ -119,14 +110,14 @@ function Layer({ name, sizes, className = "", ...rest }) {
   );
 }
 
-export function Box({ gift, wrap, open, sizes, vialSizes }) {
+export function Box({ items, wrap, open, sizes, vialSizes }) {
   return (
     <span className={s.box}>
       {open ? (
         <>
           <Layer name={`${wrap}-body`} sizes={sizes} />
           <span className={s.contents}>
-            <Contents gift={gift} sizes={vialSizes} />
+            <Contents items={items} sizes={vialSizes} />
           </span>
           <Layer name={`${wrap}-front`} sizes={sizes} />
         </>
@@ -139,14 +130,14 @@ export function Box({ gift, wrap, open, sizes, vialSizes }) {
 
 /** Today's gift in the hero. Every picture is loaded up front, so the lid
     lifts off at once when it is opened. */
-function MainGift({ gift, open }) {
+function MainGift({ items, open }) {
   const sizes = "(min-width: 1024px) 480px, 320px";
   return (
     <span className={`${s.box} ${open ? s.boxOpen : ""}`}>
       <Layer name="navy-body" sizes={sizes} loading="eager" className={s.whenOpen} />
       {open && (
         <span className={s.contents}>
-          <Contents gift={gift} sizes="260px" />
+          <Contents items={items} sizes="260px" />
         </span>
       )}
       <Layer name="navy-front" sizes={sizes} loading="eager" className={s.whenOpen} />
@@ -176,9 +167,9 @@ const trustPoints = [
   { value: "US Lab", label: "Tested", icon: "/icons/sterility.json" },
 ];
 
-function Hero({ phase, gift, now, opened, onOpen }) {
-  const deal = useDeal(gift);
-  const open = opened && Boolean(gift);
+function Hero({ phase, items, now, opened, onOpen }) {
+  const open = opened && Boolean(items);
+  const item = items?.[0];
 
   return (
     <section
@@ -278,18 +269,18 @@ function Hero({ phase, gift, now, opened, onOpen }) {
           <Layer name="side-red" sizes="(min-width: 1024px) 340px, 240px" className={s.sideLeft} />
           <Layer name="side-green" sizes="(min-width: 1024px) 340px, 240px" className={s.sideRight} />
 
-          {phase === "live" && !open ? (
+          {phase === "live" && items && !open ? (
             <button
               type="button"
               onClick={onOpen}
               className={`${s.main} ${s.mainReady}`}
-              aria-label="Unwrap today's gift"
+              aria-label="Reveal Today's Drop"
             >
-              <MainGift gift={gift} open={false} />
+              <MainGift items={items} open={false} />
             </button>
           ) : (
             <span className={s.main}>
-              <MainGift gift={gift} open={open} />
+              <MainGift items={items} open={open} />
             </span>
           )}
 
@@ -306,20 +297,18 @@ function Hero({ phase, gift, now, opened, onOpen }) {
 
           {phase === "before" && (
             <p className={s.caption}>
-              First gift unlocks in{" "}
+              First drop unlocks in{" "}
               <b>{countdown(opensAt(1) - now).map(([value]) => value).join(":")}</b>
             </p>
           )}
           {open && (
-            <Link href={deal.href} className={`${s.caption} ${s.captionOpen}`}>
+            <Link href={item.href} className={`${s.caption} ${s.captionOpen}`}>
               <span>
-                {gift.name}, {deal.line}
+                {item.name}, {item.percent}% off
               </span>
-              {deal.now && (
-                <b>
-                  {money(deal.now)} <s>{money(deal.was)}</s>
-                </b>
-              )}
+              <b>
+                {money(item.price)} <s>{money(item.retail)}</s>
+              </b>
               <ArrowUpRight size={18} strokeWidth={2.2} aria-hidden="true" />
             </Link>
           )}
@@ -358,16 +347,17 @@ export function Lights() {
  * One day on the deck. Today's and the past ones are wrapped until they are
  * tapped, and tomorrow's stays a secret: it never names what is inside.
  */
-function GiftCard({ gift, status, offset, now, opened, onOpen }) {
-  const deal = useDeal(gift);
+function GiftCard({ gift, items, status, offset, now, opened, onOpen }) {
   const last = gift.day === DAYS;
-  const wrapped = status !== "locked" && !opened;
-  const revealed = status !== "locked" && !wrapped;
+  // Open, but not announced yet: the box stays shut.
+  const waiting = status !== "locked" && !items;
+  const wrapped = status !== "locked" && !waiting && !opened;
+  const revealed = status !== "locked" && !waiting && !wrapped;
   const date = last ? "Christmas Day" : `December ${gift.date}`;
   const closes = opensAt(gift.day + 1);
   const picture = (
     <>
-      <Box gift={gift} wrap={gift.wrap} open={revealed} sizes="(min-width: 768px) 400px, 260px" vialSizes="160px" />
+      <Box items={items} wrap={gift.wrap} open={revealed} sizes="(min-width: 768px) 400px, 260px" vialSizes="160px" />
       {status === "locked" && <span className={s.question}>?</span>}
     </>
   );
@@ -384,7 +374,7 @@ function GiftCard({ gift, status, offset, now, opened, onOpen }) {
       <div className={s.view}>
         <Image src="/assets-v/snow-scene.webp" alt="" width={2880} height={700} sizes="1100px" className={s.viewSnow} />
         {wrapped ? (
-          <button type="button" onClick={onOpen} className={s.cardBox} aria-label={status === "today" ? "Open today's gift" : `Open the ${date} gift`} tabIndex={-1}>
+          <button type="button" onClick={onOpen} className={s.cardBox} aria-label={status === "today" ? "Reveal Today's Drop" : `Reveal the ${date} drop`} tabIndex={-1}>
             {picture}
           </button>
         ) : (
@@ -408,34 +398,41 @@ function GiftCard({ gift, status, offset, now, opened, onOpen }) {
 
         {status === "locked" && (
           <>
-            <h3>{gift.day === 1 ? "The first gift is almost here" : "Come back tomorrow"}</h3>
+            <h3>{gift.day === 1 ? "The first drop is almost here" : "Come back tomorrow"}</h3>
             <p>
               {last
-                ? "The biggest gift of all opens on Christmas Day. It stays a secret until midnight."
+                ? "The Grand Finale opens on Christmas Day. It stays a secret until midnight Central."
                 : "What's inside stays a secret until midnight Central Time."}
             </p>
             <Countdown now={now} to={opensAt(gift.day)} label="Unlocks in" />
           </>
         )}
 
+        {waiting && (
+          <>
+            <h3>{status === "today" ? "Today’s Drop is on its way" : "This drop has ended"}</h3>
+            {status === "today" && <p>Check back soon to see what&apos;s inside.</p>}
+          </>
+        )}
+
         {wrapped && status === "ended" && (
           <>
             <h3>See what was inside</h3>
-            <p>This gift has ended, but you can still open it and take a look.</p>
+            <p>This drop has ended, but you can still take a look.</p>
             <button type="button" onClick={onOpen} className={`${s.action} snow-cap`}>
               <GiftIcon size={19} strokeWidth={2} aria-hidden="true" />
-              Open this gift
+              Reveal this drop
             </button>
           </>
         )}
 
         {wrapped && status === "today" && (
           <>
-            <h3>Today&apos;s gift is here</h3>
-            <p>It&apos;s yours for today only. Open it and see what&apos;s inside.</p>
+            <h3>Today’s Drop is here.</h3>
+            <p>Unwrap today’s exclusive offer and discover what’s inside.</p>
             <button type="button" onClick={onOpen} className={`${s.action} snow-cap`}>
               <GiftIcon size={19} strokeWidth={2} aria-hidden="true" />
-              Open today&apos;s gift
+              Reveal Today’s Drop
             </button>
             <Countdown now={now} to={closes} label="Ends in" />
           </>
@@ -443,21 +440,29 @@ function GiftCard({ gift, status, offset, now, opened, onOpen }) {
 
         {revealed && (
           <>
-            <h3>{gift.name}</h3>
-            <Deal deal={deal} ended={status === "ended"} />
+            {items.length > 1 ? (
+              <>
+                <h3>{last ? "The Grand Finale" : "Today’s Drops"}</h3>
+                <DropList items={items} live={status === "today"} />
+              </>
+            ) : (
+              <>
+                <h3>{items[0].name}</h3>
+                <Deal item={items[0]} />
+              </>
+            )}
             {status === "today" ? (
               <>
-                {gift.note && <p>{gift.note}</p>}
-                <Link href={deal.href} className={`${s.action} snow-cap`}>
-                  {gift.slug ? "Shop this gift" : "Shop now"}
+                <Link href={items.length > 1 ? `/christmas/sales${DRAFT_QUERY}` : items[0].href} className={`${s.action} snow-cap`}>
+                  Shop Today’s Drop
                   <ArrowUpRight size={19} strokeWidth={2.2} aria-hidden="true" />
                 </Link>
                 <Countdown now={now} to={closes} label="Ends in" />
+                <Terms />
               </>
             ) : (
-              <p>This gift has ended.</p>
+              <p>This drop has ended.</p>
             )}
-            <Terms gift={gift} />
           </>
         )}
       </div>
@@ -470,7 +475,7 @@ function GiftCard({ gift, status, offset, now, opened, onOpen }) {
  * been, forward one step only, to tomorrow. Arrows, the dates, a swipe and the
  * arrow keys all move it. Later days are not on the page at all.
  */
-function Deck({ day, now, opened, onOpen }) {
+function Deck({ day, drops, now, opened, onOpen }) {
   const today = Math.max(1, Math.min(DAYS, day));
   const furthest = Math.max(1, Math.min(DAYS, day + 1));
   const [shown, setShown] = useState(today);
@@ -483,7 +488,7 @@ function Deck({ day, now, opened, onOpen }) {
       <div
         role="region"
         aria-roledescription="carousel"
-        aria-label="Mystery gifts, one day at a time"
+        aria-label="Mystery offers, one day at a time"
         tabIndex={0}
         className={s.deck}
         onKeyDown={(event) => {
@@ -507,6 +512,7 @@ function Deck({ day, now, opened, onOpen }) {
           <GiftCard
             key={gift.day}
             gift={gift}
+            items={drops[gift.day]}
             status={statusOf(gift.day)}
             offset={gift.day - shown}
             now={now}
@@ -514,10 +520,10 @@ function Deck({ day, now, opened, onOpen }) {
             onOpen={() => onOpen(gift.day)}
           />
         ))}
-        <button type="button" aria-label="Previous gift" className={`${s.arrow} ${s.arrowBack}`} disabled={shown === 1} onClick={() => go(shown - 1)}>
+        <button type="button" aria-label="Previous drop" className={`${s.arrow} ${s.arrowBack}`} disabled={shown === 1} onClick={() => go(shown - 1)}>
           <ChevronLeft size={26} aria-hidden="true" />
         </button>
-        <button type="button" aria-label="Next gift" className={`${s.arrow} ${s.arrowOn}`} disabled={shown === furthest} onClick={() => go(shown + 1)}>
+        <button type="button" aria-label="Next drop" className={`${s.arrow} ${s.arrowOn}`} disabled={shown === furthest} onClick={() => go(shown + 1)}>
           <ChevronRight size={26} aria-hidden="true" />
         </button>
       </div>
@@ -542,17 +548,17 @@ function Deck({ day, now, opened, onOpen }) {
   );
 }
 
-export function NineGifts({ day, now, opened, onOpen }) {
+export function NineGifts({ day, drops, now, opened, onOpen }) {
   return (
     <section id="nine-gifts" aria-labelledby="nine-gifts-heading" className={s.section}>
       <div className={s.panel}>
         <Lights />
         <div className={s.head}>
-          <h2 id="nine-gifts-heading">Nine days of mystery gifts</h2>
-          <p>A new one unlocks every night at midnight Central Time and lasts 24 hours.</p>
+          <h2 id="nine-gifts-heading">Countdown to Christmas</h2>
+          <p>Nine days. Nine mystery offers. A new one unlocks every day at midnight Central.</p>
         </div>
         {/* A new day starts on its own card. */}
-        <Deck key={day} day={day} now={now} opened={opened} onOpen={onOpen} />
+        <Deck key={day} day={day} drops={drops} now={now} opened={opened} onOpen={onOpen} />
         <p className={s.research}>
           <span>
             All products are for laboratory research use only. Not for human or animal consumption.
@@ -576,7 +582,7 @@ function DaySwitch({ value, onChange }) {
     <div className={s.switch}>
       {shown && (
         <div className={s.switchPanel}>
-          <p>Preview any day. These offers are samples, not real discounts.</p>
+          <p>Preview any day. Only administrators can see the days to come.</p>
           <div>
             {options.map(([id, label]) => (
               <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}>
@@ -593,7 +599,7 @@ function DaySwitch({ value, onChange }) {
   );
 }
 
-export default function Christmas({ serverNow }) {
+export default function Christmas({ serverNow, drops }) {
   const [real, setReal] = useState(serverNow);
   const [view, setView] = useState(3);
   const [opened, setOpened] = useState([]); // the days unwrapped so far
@@ -609,12 +615,12 @@ export default function Christmas({ serverNow }) {
   const now = view === "live" ? real : simulate(real, view);
   const day = dayAt(now);
   const phase = day < 1 ? "before" : day > DAYS ? "after" : "live";
-  const gift = phase === "live" ? GIFTS[day - 1] : null;
+  const items = phase === "live" ? drops[day] : null;
 
   return (
     <>
-      <Hero phase={phase} gift={gift} now={now} opened={opened.includes(day)} onOpen={() => open(day)} />
-      <NineGifts day={day} now={now} opened={opened} onOpen={open} />
+      <Hero phase={phase} items={items} now={now} opened={opened.includes(day)} onOpen={() => open(day)} />
+      <NineGifts day={day} drops={drops} now={now} opened={opened} onOpen={open} />
       <DaySwitch
         value={view}
         onChange={(id) => {

@@ -30,7 +30,7 @@ export default function ChristmasBogo() {
           </span>
         </h1>
         <p className={styles.lead}>
-          Every item you add comes with a matching one free. It appears in your cart automatically.
+          Every eligible item you add comes with a matching one free. It appears in your cart automatically.
           No code needed.
         </p>
         <Link href="#sale-products" className={`${styles.button} snow-cap`}>
@@ -38,7 +38,7 @@ export default function ChristmasBogo() {
           <ArrowDown size={18} aria-hidden="true" />
         </Link>
         <p className={styles.small}>
-          Research Supplies excluded. Free item matches the item and strength added. Research use
+          Daily Drop items and Research Supplies excluded. Free item matches the item and strength added. Research use
           only.
         </p>
       </div>
