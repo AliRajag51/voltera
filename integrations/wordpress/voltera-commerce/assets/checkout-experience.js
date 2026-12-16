@@ -164,4 +164,43 @@
 		var $main = $('.vco-main').first();
 		if ($main.length) $form.children('.woocommerce-NoticeGroup').prependTo($main);
 	});
+
+	/*
+	 * The ads agency's add_shipping_info and add_payment_info. Their own plugin
+	 * sends begin_checkout (with the items, reused here) and purchase, but not
+	 * these two. Each goes once: when the shopper chooses, or else with the order.
+	 * Nothing here can stop a checkout.
+	 */
+	var agencySent = {};
+	function agencyEvent(name, detail) {
+		try {
+			if (agencySent[name]) return;
+			var layer = window.dataLayer = window.dataLayer || [];
+			var begun;
+			for (var i = 0; i < layer.length; i++) {
+				if (layer[i] && layer[i].event === 'begin_checkout_stape') begun = layer[i].ecommerce;
+			}
+			if (!begun) return;
+			agencySent[name] = true;
+			var id = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+			layer.push({ ecommerce: null });
+			layer.push({ event: name + '_stape', event_id: id, ecommerce: $.extend({ currency: begun.currency, value: begun.value }, detail, { items: begun.items }) });
+		} catch (e) { /* analytics only */ }
+	}
+	function shippingInfo() {
+		try {
+			var $rate = $form.find('input.shipping_method:checked, input.shipping_method[type="hidden"]').first();
+			if ($rate.length) agencyEvent('add_shipping_info', { shipping_tier: $.trim($rate.closest('.vco-option').find('.vco-option__text strong').text()) });
+		} catch (e) { /* analytics only */ }
+	}
+	function paymentInfo() {
+		try {
+			var method = $form.find('input[name="payment_method"]:checked').val();
+			if (method) agencyEvent('add_payment_info', { payment_type: method });
+		} catch (e) { /* analytics only */ }
+	}
+	// Only a person's own click counts; scripts also change these fields.
+	$form.on('change', 'input.shipping_method', function (e) { if (e.originalEvent) shippingInfo(); });
+	$form.on('change', 'input[name="payment_method"]', function (e) { if (e.originalEvent) paymentInfo(); });
+	$form.on('click', '#place_order', function () { shippingInfo(); paymentInfo(); });
 })(jQuery);
