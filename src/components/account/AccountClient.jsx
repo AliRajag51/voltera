@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useProducts } from "@/context/CatalogContext";
 import { queueWelcome } from "@/lib/welcome";
+import { CheckoutLoader } from "@/components/cart/CheckoutButton";
 
 const nav = [
   { slug: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -887,7 +888,8 @@ export default function AccountClient({ section = "dashboard" }) {
   const from = safeFrom(params.get("from"));
   const notice = NOTICES[params.get("error")] || "";
   const [data, setData] = useState({ user: null, orders: [], addresses: null }),
-    [ready, setReady] = useState(false);
+    [ready, setReady] = useState(false),
+    [toCheckout, setToCheckout] = useState(false);
   const reload = useCallback(async () => {
     try {
       const res = await fetch("/api/account/me", { cache: "no-store" });
@@ -987,9 +989,12 @@ export default function AccountClient({ section = "dashboard" }) {
               onSuccess={() => {
                 // A full load refreshes the header and the cart, which now
                 // belongs to the account; then continue where they were going.
+                // Checkout takes a few seconds to open, so say so.
+                setToCheckout(/^\/(api\/)?checkout\b/.test(from || ""));
                 window.location.assign(from || "/account");
               }}
             />
+            {toCheckout && <CheckoutLoader />}
           </>
         ) : (
           <div className="grid items-start gap-7 py-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:py-14">

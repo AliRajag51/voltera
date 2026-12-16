@@ -16,7 +16,7 @@ export default function KitProductCard({
   onRemove,
   remaining,
   productLimitReached,
-  discount = 0,
+  discount: kitDiscount = 0,
 }) {
   const variants = product.variants ?? [];
 
@@ -25,6 +25,8 @@ export default function KitProductCard({
   );
 
   const variant = variants[selectedIndex];
+  // A Daily Drop keeps its own price inside a kit.
+  const discount = variant?.dailyDrop ? 0 : kitDiscount;
 
   const itemKey = `${product.slug}:${variant?.id}`;
 
@@ -91,7 +93,7 @@ export default function KitProductCard({
                 />
               </div>
             )}
-            <BogoBadge product={product} className="absolute top-2 left-2 z-20 sm:top-3 sm:left-3" />
+            <BogoBadge product={product} variant={variant} className="absolute top-2 left-2 z-20 sm:top-3 sm:left-3" />
           </Link>
 
           {/* VIEW COA */}

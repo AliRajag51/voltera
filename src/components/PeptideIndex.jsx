@@ -47,7 +47,7 @@ export default function PeptideIndex() {
   const activate = (index) => {
     if (index === activeIndex) return;
     setActiveIndex(index);
-    setVariantIndex(0);
+    setVariantIndex(Math.max(0, records[index].variants.findIndex((entry) => entry.dailyDrop)));
     setAdded(false);
   };
 
@@ -153,7 +153,7 @@ export default function PeptideIndex() {
             </div>
 
             <div className="pidx-stage" key={`${active.slug}-stage`}>
-              <BogoBadge product={active} className="absolute top-4 left-4 z-10" />
+              <BogoBadge product={active} variant={variant} className="absolute top-4 left-4 z-10" />
               <span aria-hidden="true" className="pidx-watermark">
                 {symbolFor(active).split(" ")[0]}
               </span>

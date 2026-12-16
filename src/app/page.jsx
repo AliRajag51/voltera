@@ -1,7 +1,10 @@
+import ChristmasHome from "@/app/christmas/ChristmasHome";
 import HomeSections from "@/components/HomeSections";
 import AnimatedIcon from "@/components/AnimatedIcon";
 import HeroVialStage from "@/components/HeroVialStage";
 import TestingBadge from "@/components/TestingBadge";
+import { getCatalog } from "@/lib/wp/catalog";
+import { getCampaign } from "@/lib/wp/daily-drops";
 
 import {
   ArrowUpRight,
@@ -14,7 +17,10 @@ const trustPoints = [
   { value: "US Lab", label: "Tested", icon: "/icons/sterility.json" },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { on, now, drops } = await getCampaign(await getCatalog().catch(() => []));
+  if (on) return <ChristmasHome now={now} drops={drops} />;
+
   return (
     <main className="section-flow">
       <section

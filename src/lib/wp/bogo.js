@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { getCatalog } from "./catalog";
+import { getActiveDrops } from "./daily-drops";
 import { storeApi } from "./store-api";
 
 /*
@@ -52,11 +53,13 @@ async function offerOn(id) {
 }
 
 async function askCart() {
-  const catalog = await getCatalog();
+  // A Daily Drop has no BOGO, so it says nothing about the offer.
+  const [catalog, drops] = await Promise.all([getCatalog(), getActiveDrops()]);
   const ids = catalog
     .filter(
       (item) =>
         isBogoProduct(item) &&
+        !drops.has(item.variants[0]?.wooId) &&
         item.variants.length === 1 &&
         item.variants[0].available &&
         item.variants[0].price > 0,

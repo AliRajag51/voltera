@@ -1,4 +1,5 @@
 import "server-only";
+import { getActiveDrops, withDrops } from "./daily-drops";
 import { storeApi, wcRest } from "./store-api";
 
 /*
@@ -352,12 +353,16 @@ export async function getCatalog() {
  * The catalogue as listed. As on WordPress, every visitor sees every product;
  * a signed-out visitor who opens a product (or adds a members-only one) is
  * sent to the "Unlock Our Complete Catalog" popup instead.
+ *
+ * getCatalog() has the shop's normal prices; a Daily Drop is added here, at the
+ * moment of the request, so it starts and ends at midnight to the second.
  */
 export async function getVisibleCatalog() {
-  return getCatalog();
+  const [catalog, drops] = await Promise.all([getCatalog(), getActiveDrops()]);
+  return catalog.map((product) => withDrops(product, drops));
 }
 
 export async function getCatalogProduct(slug) {
-  const catalog = await getCatalog();
+  const catalog = await getVisibleCatalog();
   return catalog.find((product) => product.slug === slug) || null;
 }

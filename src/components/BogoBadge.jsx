@@ -1,15 +1,19 @@
 "use client";
 
 import { useCatalog } from "@/context/CatalogContext";
+import DailyDropBadge from "./DailyDropBadge";
 
 /*
  * "BOGO DEAL", shown on every product the running buy-one-get-one offer covers
  * and on nothing at all while no offer is running. Pass the position (for
- * example "absolute top-3 left-3 z-20") as className.
+ * example "absolute top-3 left-3 z-20") as className. The product of the day
+ * says "DAILY DROP" instead: it has no BOGO until midnight.
  */
-export default function BogoBadge({ product, className = "" }) {
+export default function BogoBadge({ product, variant, className = "" }) {
   const { isBogo } = useCatalog();
-  if (!isBogo(product)) return null;
+  const shown = variant ?? product?.variants?.[product.defaultVariant ?? 0];
+  if (shown?.dailyDrop) return <DailyDropBadge className={className} />;
+  if (!isBogo(product, variant)) return null;
 
   return (
     <span

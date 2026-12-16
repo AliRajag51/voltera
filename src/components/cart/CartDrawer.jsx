@@ -7,6 +7,7 @@ import { formatCartMoney, useCart, useViewCart } from "@/context/CartContext";
 import CartKit from "./CartKit";
 import CartLineItem from "./CartLineItem";
 import CartSuggestions from "./CartSuggestions";
+import CheckoutButton from "./CheckoutButton";
 import FreeShippingProgress from "./FreeShippingProgress";
 import ShipTodayTimer from "@/components/ShipTodayTimer";
 
@@ -283,15 +284,10 @@ export default function CartDrawer() {
                     />
                   </Link>
 
-                  <Link
-                    href="/checkout"
-                    aria-disabled={busy}
-                    onClick={(event) => (busy ? event.preventDefault() : closeCart())}
-                    className="aria-disabled:cursor-wait aria-disabled:opacity-60 btn-primary text-ng-data h-12 min-w-0 gap-2 px-3 whitespace-nowrap"
-                  >
+                  <CheckoutButton className="btn-primary text-ng-data h-12 min-w-0 gap-2 px-3 whitespace-nowrap">
                     Checkout
                     <ArrowRight size={16} strokeWidth={1.8} />
-                  </Link>
+                  </CheckoutButton>
                 </div>
               </footer>
             )}

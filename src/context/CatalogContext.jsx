@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 /*
@@ -13,8 +14,24 @@ export function CatalogProvider({
   products = [],
   signedIn = false,
   bogoLive: bogoKnownLive = false,
+  campaign = null,
   children,
 }) {
+  const router = useRouter();
+  const campaignOn = campaign?.on === true;
+  const changesAt = campaign?.changesAt ?? null;
+  const serverNow = campaign?.now ?? 0;
+
+  // Prices change at midnight: a page left open gets the new day's, spread over
+  // a few seconds so that every open page does not ask at once.
+  useEffect(() => {
+    if (!changesAt) return;
+    const wait = changesAt - serverNow + 1000 + Math.random() * 5000;
+    if (wait > 2 ** 31 - 1) return;
+    const id = setTimeout(() => router.refresh(), Math.max(1000, wait));
+    return () => clearTimeout(id);
+  }, [changesAt, serverNow, router]);
+
   // Whether a buy-one-get-one offer is running. The server usually knows, so
   // badges come with the page; otherwise ask, and until then it reads as "no".
   const [bogoLive, setBogoLive] = useState(bogoKnownLive);
@@ -37,16 +54,27 @@ export function CatalogProvider({
   const value = useMemo(() => {
     const active = products.filter((product) => product.active !== false);
     const bySlug = new Map(active.map((product) => [product.slug, product]));
+    const dropIds = new Set(
+      active.flatMap((product) =>
+        product.variants.filter((variant) => variant.dailyDrop).map((variant) => variant.wooId),
+      ),
+    );
     const byId = new Map(active.map((product) => [String(product.id), product]));
     return {
       products: active,
       signedIn,
-      // Bac Water and other research supplies are never part of the offer.
-      isBogo: (product) => Boolean(product) && bogoLive && product.form !== "supplies",
+      // The Countdown to Christmas is running.
+      campaignOn,
+      // Bac Water, other research supplies and a Daily Drop are never part of
+      // the offer. Pass the strength shown; otherwise it is the default one.
+      isBogo: (product, variant = product?.variants?.[product.defaultVariant ?? 0]) =>
+        Boolean(product) && bogoLive && product.form !== "supplies" && !variant?.dailyDrop,
+      /** Is this variation (or simple product) ID in today's Daily Drop? */
+      isDailyDrop: (id) => dropIds.has(Number(id)),
       getProductBySlug: (slug) => bySlug.get(slug) || null,
       getProductById: (id) => byId.get(String(id)) || null,
     };
-  }, [products, signedIn, bogoLive]);
+  }, [products, signedIn, bogoLive, campaignOn]);
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }

@@ -153,7 +153,7 @@ export default function ShopFeatured() {
                     <FlaskConical size={35} className="text-primary/30" />
                   </div>
                 )}
-                <BogoBadge product={product} className="absolute top-1.5 left-1.5 z-10" />
+                <BogoBadge product={product} variant={variant} className="absolute top-1.5 left-1.5 z-10" />
               </Link>
 
               <div className="min-w-0 flex-1 py-1">

@@ -203,7 +203,7 @@ async function change(body) {
 }
 
 export function CartProvider({ children }) {
-  const { signedIn } = useCatalog();
+  const { signedIn, isDailyDrop } = useCatalog();
   const [cart, setCart] = useState(EMPTY);
   const [isOpen, setIsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -500,7 +500,10 @@ export function CartProvider({ children }) {
 
   const value = useMemo(() => {
     const waiting = adds.length > 0 || Object.keys(edits).length > 0;
-    const items = waiting ? withPending(cart.items, adds, edits) : cart.items;
+    // A Daily Drop has its own price: no kit or bundle discount is shown on it.
+    const items = (waiting ? withPending(cart.items, adds, edits) : cart.items).map((item) =>
+      !item.free && isDailyDrop(item.id) ? { ...item, dailyDrop: true, basePrice: null } : item,
+    );
     const kits = (cart.kits || [])
       .map((kit) => {
         const lines = items.filter((item) => item.kit === kit.id);
@@ -577,6 +580,7 @@ export function CartProvider({ children }) {
     cart,
     adds,
     edits,
+    isDailyDrop,
     isOpen,
     hydrated,
     pending,

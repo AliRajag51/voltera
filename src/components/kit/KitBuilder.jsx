@@ -190,7 +190,8 @@ export default function KitBuilder({ bogoOffer = null, editKit = "" }) {
     ? selectedItems.reduce((sum, item) => {
         const price = Math.round(Number(item.variant.price) * 100);
         return (
-          sum + (price - Math.round((price * (100 - selectedKit.discount)) / 100)) * item.quantity
+          sum + (item.variant.dailyDrop ? 0 : price - Math.round((price * (100 - selectedKit.discount)) / 100)) *
+              item.quantity
         );
       }, 0)
     : 0;

@@ -7,8 +7,9 @@
  * no scheduled job, nothing to put back afterwards. The stored prices are never
  * changed, so switching this off restores them at once.
  *
- * A dropped item takes no part in BOGO, coupons, bundle prices or the payment
- * method discount. Everything else in the cart still does. There is no limit
+ * A dropped item takes no part in BOGO, coupons or bundle prices (client,
+ * 2026-12-16). Everything else in the cart still does. The 5% for paying by
+ * Zelle, Cash App or Venmo counts the whole cart, as always. There is no limit
  * per customer.
  *
  * Option "voltera_daily_drop_enabled":  "yes" to run it; anything else is off.
@@ -27,12 +28,8 @@ final class Voltera_Daily_Drop {
 	public const ENABLED  = 'voltera_daily_drop_enabled';
 	public const SCHEDULE = 'voltera_daily_drop_schedule';
 
-	private const PAYMENT_DISCOUNT = '/^discount for using (zelle|venmo|cash app)/i';
-
 	/** A test moment; null is the real clock. Set by tests only. */
 	public static ?int $test_at = null;
-
-	private static bool $reading = false;
 
 	public static function boot(): void {
 		foreach ( array( 'product', 'product_variation' ) as $type ) {
@@ -57,11 +54,6 @@ final class Voltera_Daily_Drop {
 
 		// Coupons stay valid and work on the rest of the cart.
 		add_filter( 'woocommerce_coupon_get_items_to_apply', array( self::class, 'no_coupon' ), 1000, 2 );
-
-		// After the last of the theme's own corrections to that discount.
-		add_action( 'wp_loaded', static function (): void {
-			add_action( 'woocommerce_cart_calculate_fees', array( self::class, 'no_payment_discount' ), PHP_INT_MAX );
-		}, PHP_INT_MAX );
 
 		add_action( 'woocommerce_checkout_create_order_line_item', array( self::class, 'order_meta' ), 50, 3 );
 		add_action( 'rest_api_init', array( self::class, 'routes' ) );
@@ -179,29 +171,6 @@ final class Voltera_Daily_Drop {
 			return $items;
 		}
 		return array_filter( $items, static fn ( $item ) => ! self::is_drop_line( $item->object ?? null ) );
-	}
-
-	/** "Pay with Venmo, save 5%" counts everything but the dropped items. */
-	public static function no_payment_discount( $cart ): void {
-		if ( ! is_object( $cart ) || ! self::active() ) {
-			return;
-		}
-		$dropped = 0.0;
-		foreach ( $cart->get_cart() as $item ) {
-			if ( self::is_drop_line( $item ) ) {
-				$dropped += (float) ( $item['line_total'] ?? 0 );
-			}
-		}
-		if ( $dropped <= 0 ) {
-			return;
-		}
-		$goods = (float) $cart->get_subtotal() - (float) $cart->get_discount_total();
-		foreach ( $cart->fees_api()->get_fees() as $fee ) {
-			if ( $goods > 0 && (float) $fee->amount < 0 && preg_match( self::PAYMENT_DISCOUNT, wp_strip_all_tags( (string) $fee->name ) ) ) {
-				$fee->amount = round( (float) $fee->amount * max( 0, $goods - $dropped ) / $goods, 2 );
-				$fee->total  = $fee->amount;
-			}
-		}
 	}
 
 	/** On the order, so staff can see why the price was low. */

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Gift as GiftIcon } from "lucide-react";
 import { Box, Countdown, Deal, DropList, Terms } from "@/app/home-preview/Christmas";
 import { DAYS, GIFTS, opensAt } from "@/app/home-preview/gifts";
-import { DRAFT_QUERY } from "../draft";
+import { useCampaignLinks } from "../draft";
 import { useGiftClock } from "../useGiftClock";
 import styles from "./todays-gift.module.css";
 
@@ -16,6 +16,7 @@ import styles from "./todays-gift.module.css";
  * Christmas Day can hold several drops at once.
  */
 export default function TodaysGift({ serverNow, drops, previewDay = null }) {
+  const links = useCampaignLinks();
   const { now, day } = useGiftClock(serverNow, previewDay);
   const live = day >= 1 && day <= DAYS;
   const gift = live ? GIFTS[day - 1] : null;
@@ -77,7 +78,7 @@ export default function TodaysGift({ serverNow, drops, previewDay = null }) {
           </Link>
         )}
         <Link
-          href={`/christmas${DRAFT_QUERY}#nine-gifts`}
+          href={links.home}
           className={styles.all}
         >
           Explore the Countdown

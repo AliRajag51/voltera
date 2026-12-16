@@ -24,8 +24,7 @@ import {
 
 export default function QuickView({ product, onClose }) {
   const { addItem, kitOffers } = useCart();
-  // Bundle & Save: for shoppers who get it, and never on research supplies.
-  const bundles = kitOffers && product.form !== "supplies";
+  // Bundle & Save: for shoppers who get it, never on research supplies or a Daily Drop.
   const [cartError, setCartError] = useState("");
   const titleId = useId();
   const [selectedVariant, setSelectedVariant] = useState(
@@ -34,6 +33,7 @@ export default function QuickView({ product, onClose }) {
   const [quantity, setQuantity] = useState(1);
 
   const variant = product.variants[selectedVariant];
+  const bundles = kitOffers && product.form !== "supplies" && !variant?.dailyDrop;
 
   // The quantity alone decides the bundle tier: 5 to 9, or 10 and up.
   const pack = getPackTier(quantity, bundles);
@@ -109,7 +109,7 @@ export default function QuickView({ product, onClose }) {
         <div className="grid md:grid-cols-2">
           <div className="border-primary/10 relative flex min-h-60 flex-col overflow-hidden rounded-[18px] border bg-[linear-gradient(145deg,#F7F9FD_0%,#EEF4FC_100%)] sm:min-h-[380px] md:min-h-[520px]">
             <div className="relative flex flex-1 items-center justify-center">
-              <BogoBadge product={product} className="absolute top-4 left-4 z-10" />
+              <BogoBadge product={product} variant={variant} className="absolute top-4 left-4 z-10" />
               {(variant?.image || product.image) ? (
                 <Image
                   src={variant?.image || product.image}

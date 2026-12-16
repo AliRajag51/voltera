@@ -17,6 +17,8 @@ import {
 import { formatCartMoney, useCart, useViewCart } from "@/context/CartContext";
 import { useProducts } from "@/context/CatalogContext";
 import CartKit from "@/components/cart/CartKit";
+import CheckoutButton from "@/components/cart/CheckoutButton";
+import DailyDropBadge from "@/components/DailyDropBadge";
 import ShipTodayTimer from "@/components/ShipTodayTimer";
 
 /* ---------------------------------------------------------------------------
@@ -288,6 +290,8 @@ function ManifestLine({ item }) {
               {quantity} × {formatCartMoney(unitPrice)}
             </span>
           )}
+
+          {item.dailyDrop && <DailyDropBadge />}
 
           {item.kitId && (
             <span className="inline-flex w-fit items-center rounded-full border border-[#D8B46A]/60 bg-[#FFF8EC] px-2 py-0.5 font-sans text-[11px] font-bold tabular-nums text-[#8A6418]">
@@ -650,19 +654,14 @@ export default function CartPageClient() {
                 <ShipTodayTimer className="mt-5" />
 
                 <div className="mt-3 grid gap-2">
-                  <Link
-                    href="/checkout"
-                    aria-disabled={busy}
-                    onClick={(event) => busy && event.preventDefault()}
-                    className="aria-disabled:cursor-wait aria-disabled:opacity-60 bg-primary hover:bg-primary-light group inline-flex h-[52px] items-center justify-center gap-2 rounded-full px-7 font-sans text-[13px] font-semibold text-white transition-colors"
-                  >
+                  <CheckoutButton className="bg-primary hover:bg-primary-light group inline-flex h-[52px] items-center justify-center gap-2 rounded-full px-7 font-sans text-[13px] font-semibold text-white transition-colors">
                     Checkout
                     <ArrowRight
                       aria-hidden="true"
                       className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
                       strokeWidth={1.5}
                     />
-                  </Link>
+                  </CheckoutButton>
 
                   <Link
                     href="/shop"

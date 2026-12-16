@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useProducts } from "@/context/CatalogContext";
 import { formatCartMoney, useCart } from "@/context/CartContext";
+import DailyDropBadge from "@/components/DailyDropBadge";
 import { pickSuggestions } from "@/lib/cart-suggestions";
 
 export default function CartSuggestions() {
@@ -60,6 +61,7 @@ export default function CartSuggestions() {
                   {product.name}
                 </p>
                 <p className="text-ng-data text-[#7e91a9]">{variant.label}</p>
+                {variant.dailyDrop && <DailyDropBadge className="my-1" />}
                 <p className="mt-0.5 text-ng-data font-semibold text-[var(--navy)]">
                   {formatCartMoney(variant.price)}
                 </p>

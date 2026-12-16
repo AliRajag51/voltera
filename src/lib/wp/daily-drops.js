@@ -92,15 +92,15 @@ export async function getActiveDrops() {
 /** The product with today's prices; what it normally costs becomes the "was". */
 export function withDrops(product, drops) {
   if (!drops.size || !product?.variants.some((variant) => drops.has(variant.wooId))) return product;
-  return {
-    ...product,
-    variants: product.variants.map((variant) => {
-      const price = drops.get(variant.wooId);
-      return price > 0 && price < variant.price
-        ? { ...variant, price, compareAt: variant.price, dailyDrop: true }
-        : variant;
-    }),
-  };
+  const variants = product.variants.map((variant) => {
+    const price = drops.get(variant.wooId);
+    return price > 0 && price < variant.price
+      ? { ...variant, price, compareAt: variant.price, dailyDrop: true }
+      : variant;
+  });
+  // Its strength is the one shown first, so the badge and price are seen.
+  const lead = variants.findIndex((variant) => variant.dailyDrop);
+  return { ...product, variants, defaultVariant: lead >= 0 ? lead : product.defaultVariant };
 }
 
 function describe(drop, catalog) {

@@ -1,5 +1,8 @@
+import ChristmasBanner from "@/app/christmas/sales/ChristmasBanner";
 import ShopClient from "@/components/shop/ShopClient";
 import { getBogoOffer } from "@/lib/wp/bogo";
+import { getCatalog } from "@/lib/wp/catalog";
+import { getCampaign } from "@/lib/wp/daily-drops";
 
 export const metadata = {
   title: "Sales & Special Offers | Voltera Sciences",
@@ -8,9 +11,13 @@ export const metadata = {
 };
 
 export default async function SalesPage({ searchParams }) {
-  const [params, bogoOffer] = await Promise.all([searchParams, getBogoOffer()]);
+  const [params, bogoOffer, campaign] = await Promise.all([
+    searchParams,
+    getBogoOffer(),
+    getCampaign(await getCatalog().catch(() => [])),
+  ]);
 
-  return (
+  const page = (
     <ShopClient
       key={JSON.stringify([
         "sales",
@@ -22,6 +29,11 @@ export default async function SalesPage({ searchParams }) {
       mode="sale"
       bogoLive={Boolean(bogoOffer)}
       bogoOffer={bogoOffer}
+      {...(campaign.on && {
+        banner: <ChristmasBanner now={campaign.now} drops={campaign.drops} />,
+      })}
     />
   );
+
+  return campaign.on ? <div className="christmas-page">{page}</div> : page;
 }

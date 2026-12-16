@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight, FlaskConical, Gift as GiftIcon } from "lucide-react";
-import { DRAFT_QUERY } from "@/app/christmas/draft";
 import AnimatedIcon from "@/components/AnimatedIcon";
 import TestingBadge from "@/components/TestingBadge";
+import { useCampaignLinks } from "@/app/christmas/draft";
 import { DAYS, GIFTS, countdown, dayAt, opensAt, simulate } from "./gifts";
 import s from "./christmas.module.css";
 
@@ -73,8 +73,13 @@ export function Terms() {
   return (
     <ul className={s.terms} aria-label="Offer details">
       <li>Exclusive Daily Drop price, valid until midnight Central.</li>
-      <li>This item is already at its lowest price and excluded from BOGO and additional discounts.</li>
-      <li>All other eligible products in your cart still qualify for BOGO.</li>
+      <li>
+        Daily Drop pricing is locked in and excluded from BOGO, coupon codes and bundle tier pricing.
+      </li>
+      <li>
+        All other eligible products in your cart still qualify for BOGO, coupon codes and bundle tier
+        pricing.
+      </li>
     </ul>
   );
 }
@@ -348,6 +353,7 @@ export function Lights() {
  * tapped, and tomorrow's stays a secret: it never names what is inside.
  */
 function GiftCard({ gift, items, status, offset, now, opened, onOpen }) {
+  const { sales: salesHref } = useCampaignLinks();
   const last = gift.day === DAYS;
   // Open, but not announced yet: the box stays shut.
   const waiting = status !== "locked" && !items;
@@ -453,7 +459,7 @@ function GiftCard({ gift, items, status, offset, now, opened, onOpen }) {
             )}
             {status === "today" ? (
               <>
-                <Link href={items.length > 1 ? `/christmas/sales${DRAFT_QUERY}` : items[0].href} className={`${s.action} snow-cap`}>
+                <Link href={items.length > 1 ? salesHref : items[0].href} className={`${s.action} snow-cap`}>
                   Shop Today’s Drop
                   <ArrowUpRight size={19} strokeWidth={2.2} aria-hidden="true" />
                 </Link>

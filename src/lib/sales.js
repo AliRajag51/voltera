@@ -20,11 +20,10 @@ export const isProductOnSale = (product) =>
 export const getDiscountPercentage = (variant) => {
   if (!isVariantOnSale(variant)) return 0;
 
-  return Math.floor(
-    ((Number(variant.compareAt) - Number(variant.price)) /
-      Number(variant.compareAt)) *
-      100,
-  );
+  const percent =
+    ((Number(variant.compareAt) - Number(variant.price)) / Number(variant.compareAt)) * 100;
+  // A Daily Drop is rounded as the client advertises it.
+  return variant.dailyDrop ? Math.round(percent) : Math.floor(percent);
 };
 
 export const getProductMaxDiscount = (product) =>

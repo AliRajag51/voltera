@@ -7,6 +7,7 @@ import { Plus, Eye, FlaskConical } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { isSkinCare } from "@/lib/skin-care";
 import { useCatalog } from "@/context/CatalogContext";
+import DailyDropBadge from "@/components/DailyDropBadge";
 
 import { isVariantOnSale, getDiscountPercentage } from "@/lib/sales";
 
@@ -39,6 +40,9 @@ export default function ProductCard({
   bogo = false,
 }) {
   const [selectedVariant, setSelectedVariant] = useState(() => {
+    const drop = product.variants?.findIndex((entry) => entry.dailyDrop) ?? -1;
+    if (drop >= 0) return drop;
+
     if (preferSaleVariant) {
       const saleIndex = product.variants?.findIndex(isVariantOnSale);
 
@@ -55,10 +59,9 @@ export default function ProductCard({
   const { isBogo } = useCatalog();
   // `bogo` is known at once on the shop and sales pages; elsewhere the
   // catalogue finds out a moment after the page loads.
-  const showBogo = bogo || isBogo(product);
-
   const variants = product.variants ?? [];
   const variant = variants[selectedVariant];
+  const showBogo = (bogo && !variant?.dailyDrop) || isBogo(product, variant);
 
   const isOnSale = isVariantOnSale(variant);
   const discountPercentage = getDiscountPercentage(variant);
@@ -130,8 +133,9 @@ export default function ProductCard({
                 />
               </div>
             )}
-            {(isOnSale || showBogo) && (
+            {(isOnSale || showBogo || variant?.dailyDrop) && (
               <div className="absolute top-2 left-2 z-20 flex flex-col items-start gap-1.5 font-sans text-[10px] leading-none font-bold tracking-wide sm:top-3 sm:left-3 sm:text-[11px]">
+                {variant?.dailyDrop && <DailyDropBadge />}
                 {showBogo && (
                   <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8B46A]/70 bg-[#0b1c3e] px-2.5 py-1.5 text-[#F5D694] shadow-[0_3px_10px_rgba(0,0,0,0.25)]">
                     <span aria-hidden="true" className="size-1.5 rounded-full bg-[#F1CA7D]" />

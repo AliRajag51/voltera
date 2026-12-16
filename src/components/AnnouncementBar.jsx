@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { DRAFT_QUERY } from "@/app/christmas/draft";
+import { useCampaignLinks } from "@/app/christmas/draft";
 import { ArrowRight, Gift, Sparkles, Truck, Wallet, Zap } from "lucide-react";
 
 const benefits = [
@@ -35,8 +35,9 @@ const snowflakes = Array.from({ length: 46 }, (_, i) => ({
   drift: `${(i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 6)}px`,
 }));
 
-/** `christmas` is the same bar in Christmas colours; `live` once the campaign is on. */
-export default function AnnouncementBar({ christmas = false, live = false }) {
+/** `christmas` is the same bar in Christmas colours. */
+export default function AnnouncementBar({ christmas = false }) {
+  const links = useCampaignLinks();
   const BadgeIcon = christmas ? Gift : Sparkles;
 
   return (
@@ -123,7 +124,7 @@ export default function AnnouncementBar({ christmas = false, live = false }) {
               </p>
             )}
             <Link
-              href={christmas && !live ? `/christmas/sales${DRAFT_QUERY}` : "/sales"}
+              href={christmas ? links.sales : "/sales"}
               className={`sale-bar-cta inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold whitespace-nowrap text-[var(--navy)] md:flex-none ${
                 christmas ? "snow-cap w-full md:w-auto" : "flex-1"
               }`}

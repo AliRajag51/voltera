@@ -42,7 +42,7 @@ import ShipTodayTimer from "./ShipTodayTimer";
 
 const money = (value) => formatMoney(Number(value) || 0);
 
-function Gallery({ product, variantImage }) {
+function Gallery({ product, variant, variantImage }) {
   // The selected strength's image leads, as on Nextgen.
   const lead = variantImage || product.image;
   const images = useMemo(
@@ -93,6 +93,7 @@ function Gallery({ product, variantImage }) {
         )}
         <BogoBadge
           product={product}
+          variant={variant}
           className="absolute top-4 left-4 z-10 px-3! py-2! text-[12px]! sm:top-5 sm:left-5"
         />
       </div>
@@ -129,7 +130,7 @@ function Gallery({ product, variantImage }) {
   );
 }
 
-function Strengths({ variants, index, setIndex, price, hideOptions = false }) {
+function Strengths({ variants, index, setIndex, price, was = null, hideOptions = false }) {
   return (
     <div>
       <span className={`text-ng-data mb-3 block font-semibold text-[#29232D] ${hideOptions ? "hidden" : ""}`}>
@@ -167,6 +168,7 @@ function Strengths({ variants, index, setIndex, price, hideOptions = false }) {
         </div>
 
         <p className="font-heading text-primary text-[clamp(26px,2.4vw,34px)] leading-none font-semibold tabular-nums">
+          {was && <s className="text-muted mr-2.5 text-[0.62em] font-normal">{was}</s>}
           {price}
         </p>
       </div>
@@ -512,7 +514,7 @@ export default function ProductDetails({ product, fromKit = false }) {
   const { addItem, kitOffers } = useCart();
   // Bundle & Save: for shoppers who get it, never on research supplies, and not
   // shown to someone who is building a kit.
-  const bundles = kitOffers && product.form !== "supplies" && !fromKit;
+  const bundlesOffered = kitOffers && product.form !== "supplies" && !fromKit;
 
   useEffect(() => {
     setVariantIndex(product.defaultVariant ?? 0);
@@ -529,6 +531,8 @@ export default function ProductDetails({ product, fromKit = false }) {
   }, [cartMessage]);
 
   const variant = variants[variantIndex] || variants[0];
+  // A Daily Drop is already at its lowest price: no bundle discount on top.
+  const bundles = bundlesOffered && !variant?.dailyDrop;
 
   // One view_item per product page, with the variant shown first.
   const viewedSlug = useRef(null);
@@ -653,7 +657,7 @@ export default function ProductDetails({ product, fromKit = false }) {
         <div className="page-shell">
           <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-10">
             <div className="min-w-0 lg:sticky lg:top-[110px] lg:self-start">
-              <Gallery product={product} variantImage={variant?.image} />
+              <Gallery product={product} variant={variant} variantImage={variant?.image} />
             </div>
 
             <div className="min-w-0">
@@ -718,8 +722,15 @@ export default function ProductDetails({ product, fromKit = false }) {
                   index={variantIndex}
                   setIndex={changeVariant}
                   price={hasPrice ? money(totalPrice) : "Unavailable"}
+                  was={variant?.dailyDrop ? money(variant.compareAt * quantity) : null}
                   hideOptions={skinCare}
                 />
+                {variant?.dailyDrop && (
+                  <p className="mt-3 font-sans text-[14px] leading-[1.55] font-semibold text-[#8f1b2c]">
+                    Today’s Daily Drop price, locked in until midnight Central. Excluded from BOGO,
+                    coupon codes and bundle tier pricing.
+                  </p>
+                )}
               </div>
 
               {bundles && (

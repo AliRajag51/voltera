@@ -21,6 +21,7 @@ import { useCart } from "@/context/CartContext";
 import { SHOP_CATEGORIES } from "@/data/shop-categories";
 import HeaderSearch from "./HeaderSearch";
 import AnnouncementBar from "./AnnouncementBar";
+import { useCatalog } from "@/context/CatalogContext";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -315,6 +316,7 @@ function MobileSidebar({ open, onClose, pathname }) {
 
 export default function Header() {
   const pathname = usePathname();
+  const { campaignOn } = useCatalog();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -353,7 +355,7 @@ export default function Header() {
 
   return (
     <>
-      <AnnouncementBar christmas={pathname.startsWith("/christmas")} />
+      <AnnouncementBar christmas={campaignOn || pathname.startsWith("/christmas")} />
 
       <header
         className={`sticky top-0 z-50 h-0 w-full transition-transform duration-300 ease-out has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${

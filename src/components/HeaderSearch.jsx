@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { useProducts } from "@/context/CatalogContext";
+import DailyDropBadge from "@/components/DailyDropBadge";
 
 const formatPrice = (price) =>
   new Intl.NumberFormat("en-US", {
@@ -63,6 +64,8 @@ function ProductResult({ product, onClose }) {
               {variant.label}
             </span>
           )}
+
+          {variant?.dailyDrop && <DailyDropBadge />}
 
           <span
             className={`flex items-center gap-1.5 text-ng-data font-medium ${

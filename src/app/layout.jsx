@@ -2,6 +2,7 @@ import CartShell from "@/components/cart/CartShell";
 import { CatalogProvider } from "@/context/CatalogContext";
 import { cookies } from "next/headers";
 import { isBogoKnownLive } from "@/lib/wp/bogo";
+import { getCampaign } from "@/lib/wp/daily-drops";
 import { getVisibleCatalog } from "@/lib/wp/catalog";
 import MembersCatalogPopup from "@/components/MembersCatalogPopup";
 import SiteScripts from "@/components/SiteScripts";
@@ -121,6 +122,8 @@ export default async function RootLayout({ children }) {
   const signedIn = Boolean((await cookies()).get("wp_auth")?.value);
   const products = await getVisibleCatalog().catch(() => []);
   const bogoLive = await isBogoKnownLive();
+  // Only whether it is on and when prices change next; never what is in a box.
+  const { on, now, changesAt } = await getCampaign([]);
 
   return (
     <html
@@ -159,7 +162,7 @@ export default async function RootLayout({ children }) {
           />
         </noscript>
         <SiteScripts />
-        <CatalogProvider products={products} signedIn={signedIn} bogoLive={bogoLive}>
+        <CatalogProvider products={products} signedIn={signedIn} bogoLive={bogoLive} campaign={{ on, now, changesAt }}>
         <CartShell>
           <ResearcherGate />
           {!signedIn && <MembersCatalogPopup />}

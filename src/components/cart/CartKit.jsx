@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Droplet, Pencil, Trash2 } from "lucide-react";
 import { formatCartMoney, useCart } from "@/context/CartContext";
+import DailyDropBadge from "@/components/DailyDropBadge";
 
 /*
  * A kit in the cart: its items, their free matches and its Bac Water, as one
@@ -95,6 +96,7 @@ export default function CartKit({ kit, onNavigate }) {
                     {item.variantLabel && `${item.variantLabel} · `}Qty{" "}
                     {item.quantity}
                   </p>
+                  {item.dailyDrop && <DailyDropBadge className="mt-1.5" />}
                 </div>
               </div>
 
