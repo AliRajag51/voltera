@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { trackViewItem } from "@/lib/tracking";
 import BogoBadge from "./BogoBadge";
 import { isSkinCare } from "@/lib/skin-care";
 import {
@@ -53,6 +54,12 @@ export default function QuickView({ product, onClose }) {
 
   const canAdd =
     hasPrice && Number.isFinite(unitPrice) && unitPrice >= 0 && inStock;
+
+  // A Quick View is a product view too: tell GA4 once, when it opens.
+  useEffect(() => {
+    trackViewItem({ product, variant: product.variants[product.defaultVariant ?? 0] || product.variants[0] });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;

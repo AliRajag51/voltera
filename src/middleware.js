@@ -47,6 +47,13 @@ export function middleware(request) {
     const gate = new URL("/", request.url);
     gate.searchParams.set("catalog", "locked");
     gate.searchParams.set("return_to", pathname + search);
+    // Keep ad and campaign tags on the page GA4 and the pixels see first, or a
+    // paid visit to a product lands as "direct" / "(not set)".
+    for (const [key, value] of searchParams) {
+      if (/^(utm_[a-z_]+|gclid|gbraid|wbraid|fbclid|msclkid|ttclid)$/i.test(key)) {
+        gate.searchParams.set(key, value);
+      }
+    }
     response = NextResponse.redirect(gate, 302);
   } else {
     response = NextResponse.next();

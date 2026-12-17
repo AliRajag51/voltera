@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { trackSignUp } from "@/lib/tracking";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Wallet,
@@ -185,7 +186,10 @@ function AuthForms({ section, onSuccess }) {
       const result = await api(action, data);
       if (action === "forgot") setMessage(result.message);
       else {
-        if (action === "register") queueWelcome();
+        if (action === "register") {
+          queueWelcome();
+          trackSignUp();
+        }
         onSuccess();
       }
     } catch (e) {

@@ -83,6 +83,15 @@ function pixel(...args) {
   }
 }
 
+/** A new account: GA4's sign_up (through GTM) and the Pixel's CompleteRegistration. */
+export function trackSignUp() {
+  dataLayerPush({ event: "sign_up", method: "email" });
+  if (typeof window !== "undefined" && typeof window.gtag === "function") {
+    window.gtag("event", "sign_up", { method: "email" });
+  }
+  pixel("track", "CompleteRegistration");
+}
+
 export function trackPageView(path) {
   dataLayerPush({ event: "page_view", page_path: path });
   pixel("track", "PageView");
