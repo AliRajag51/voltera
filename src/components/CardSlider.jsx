@@ -2,281 +2,18 @@
 
 import { useState, useMemo, useRef, useEffect, useId } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 
 import "swiper/css";
 
-import {
-  ArrowRight,
-  Check,
-  FlaskConical,
-  LoaderCircle,
-  ShoppingCart,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useProducts } from "@/context/CatalogContext";
 
 import { useCart } from "@/context/CartContext";
-import BogoBadge from "./BogoBadge";
-import { isSkinCare } from "@/lib/skin-care";
+import ProductCard from "./ProductCard";
+import QuickView from "./QuickView";
 
-function formatPrice(value) {
-  if (value == null || !Number.isFinite(Number(value))) {
-    return null;
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(Number(value));
-}
-
-function getProductVariants(product) {
-  if (Array.isArray(product.variants) && product.variants.length) {
-    return product.variants.map((variant, index) => ({
-      ...variant,
-      label:
-        variant.strength ||
-        variant.size ||
-        variant.label ||
-        variant.title ||
-        variant.name ||
-        `Option ${index + 1}`,
-    }));
-  }
-
-  return [
-    {
-      id: product.id,
-      label: "Standard",
-      price: product.price,
-      compareAt: product.compareAt,
-    },
-  ];
-}
-// "10mg (5mg + 5mg)" -> "10mg" so pills stay on one line.
-const shortLabel = (label = "") =>
-  label.replace(/\s*\(.*\)\s*$/, "").trim() || label;
-
-const MAX_PILLS = 2;
-
-function ProductCard({ product, isNew }) {
-  const { addItem } = useCart();
-
-  const variants = getProductVariants(product);
-
-  const defaultIndex =
-    Number.isInteger(product.defaultVariant) &&
-    product.defaultVariant >= 0 &&
-    product.defaultVariant < variants.length
-      ? product.defaultVariant
-      : 0;
-
-  const [selectedIndex, setSelectedIndex] = useState(defaultIndex);
-  const [adding, setAdding] = useState(false);
-  const [added, setAdded] = useState(false);
-
-  const selectedVariant = variants[selectedIndex] || variants[0];
-  const price = selectedVariant?.price;
-  const compareAt = selectedVariant?.compareAt;
-
-  const inStock =
-    selectedVariant?.available !== false &&
-    selectedVariant?.inStock !== false &&
-    (selectedVariant?.stock == null || Number(selectedVariant.stock) > 0);
-
-  const hasPrice = price != null && Number.isFinite(Number(price));
-
-  const hasDiscount =
-    hasPrice &&
-    compareAt != null &&
-    Number.isFinite(Number(compareAt)) &&
-    Number(compareAt) > Number(price);
-
-  const savePercent = hasDiscount
-    ? Math.round((1 - Number(price) / Number(compareAt)) * 100)
-    : 0;
-
-  const productUrl = `/products/${product.slug}`;
-  const canAdd = inStock && hasPrice && !adding;
-
-  const handleAddToCart = async () => {
-    if (!canAdd) return;
-    setAdding(true);
-
-    try {
-      await addItem(product, selectedVariant, 1);
-      setAdded(true);
-      window.setTimeout(() => setAdded(false), 1800);
-    } catch (error) {
-      console.error("Unable to add product to cart:", error);
-    } finally {
-      setAdding(false);
-    }
-  };
-
-  return (
-    <article className="arrival-card group">
-      <Link
-        href={productUrl}
-        aria-label={`View ${product.name}`}
-        className="arrival-card-media"
-      >
-        {(selectedVariant?.image || product.image) ? (
-          <Image
-            src={selectedVariant?.image || product.image}
-            alt={product.name}
-            fill
-            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center">
-            <FlaskConical
-              size={48}
-              strokeWidth={1.2}
-              className="text-primary/25"
-            />
-          </div>
-        )}
-
-        <div className="absolute top-2 left-2 z-20 flex flex-col items-start gap-1.5 sm:top-3 sm:left-3">
-          <BogoBadge product={product} variant={selectedVariant} />
-          {hasDiscount && (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-[#D8B46A]/50 bg-linear-to-r from-[#F5E4B7] via-[#E8C77B] to-[#D9AA57] px-2.5 py-1.5 font-sans text-[10px] leading-none font-bold tracking-wide text-[#594018] shadow-[0_3px_10px_rgba(0,0,0,0.12)] sm:text-[11px]">
-              {savePercent > 0 ? `−${savePercent}%` : "SALE"}
-            </span>
-          )}
-        </div>
-      </Link>
-
-      <div className="flex flex-1 flex-col px-2 pt-3 pb-2 sm:px-3 sm:pt-4 sm:pb-3">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <Link href={productUrl} className="block min-w-0">
-            <h3 className="font-heading text-text group-hover:text-primary line-clamp-1 text-[15px] leading-tight font-medium tracking-[-0.02em] transition-colors sm:text-[18px]">
-              {product.name}
-            </h3>
-          </Link>
-
-        </div>
-
-        {/* VARIANT SELECTOR */}
-
-        <div className="mt-2 flex min-w-0 flex-wrap items-center gap-1 sm:gap-1.5">
-          {isSkinCare(product) ? null : variants.length <= MAX_PILLS ? (
-            variants.map((variant, index) => {
-              const selected = selectedIndex === index;
-
-              const unavailable =
-                variant.available === false ||
-                variant.inStock === false ||
-                (variant.stock != null && Number(variant.stock) < 1);
-
-              return (
-                <button
-                  key={variant.id ?? index}
-                  type="button"
-                  title={variant.label}
-                  disabled={unavailable}
-                  aria-pressed={selected}
-                  onClick={() => {
-                    setSelectedIndex(index);
-                    setAdded(false);
-                  }}
-                  className={`arrival-pill ${
-                    selected ? "is-selected" : ""
-                  } ${unavailable ? "cursor-not-allowed opacity-40" : ""}`}
-                >
-                  {shortLabel(variant.label)}
-                </button>
-              );
-            })
-          ) : (
-            <>
-              <span className="arrival-pill is-selected">
-                {shortLabel(selectedVariant.label)}
-              </span>
-
-              <select
-                aria-label={`Select strength for ${product.name}`}
-                value={selectedIndex}
-                onChange={(event) => {
-                  setSelectedIndex(Number(event.target.value));
-                  setAdded(false);
-                }}
-                className="arrival-pill swiper-no-swiping border-primary/15 text-primary max-w-full min-w-0 cursor-pointer border bg-white outline-none"
-              >
-                {variants.map((variant, index) => {
-                  const unavailable =
-                    variant.available === false ||
-                    variant.inStock === false ||
-                    (variant.stock != null && Number(variant.stock) < 1);
-
-                  return (
-                    <option
-                      key={variant.id ?? index}
-                      value={index}
-                      disabled={unavailable}
-                    >
-                      {shortLabel(variant.label)}
-                      {unavailable ? " — Out of stock" : ""}
-                    </option>
-                  );
-                })}
-              </select>
-            </>
-          )}
-        </div>
-
-        <div className="mt-auto flex items-end justify-between gap-2 pt-4">
-          <div className="min-w-0">
-            {hasPrice ? (
-              <>
-                {hasDiscount && (
-                  <span className="block font-sans text-[11px] leading-none text-[#91A3AB] line-through sm:text-[12px]">
-                    {formatPrice(compareAt)}
-                  </span>
-                )}
-                <span className="mt-1 block font-sans text-[17px] leading-none font-bold tracking-tight text-[var(--navy)] sm:text-[21px]">
-                  {formatPrice(price)}
-                </span>
-              </>
-            ) : (
-              <span className="text-muted font-sans text-[12px]">
-                View pricing
-              </span>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!canAdd}
-            aria-label={
-              !inStock
-                ? `${product.name} is out of stock`
-                : `Add ${product.name} to cart`
-            }
-            className={`arrival-cart ${added ? "is-added" : ""}`}
-          >
-            {adding ? (
-              <LoaderCircle
-                size={18}
-                className="animate-spin"
-                aria-hidden="true"
-              />
-            ) : added ? (
-              <Check size={18} strokeWidth={2.4} aria-hidden="true" />
-            ) : (
-              <ShoppingCart size={17} strokeWidth={2} aria-hidden="true" />
-            )}
-          </button>
-        </div>
-      </div>
-    </article>
-  );
-}
 // ==========================================
 // CAROUSEL CONFIGURATION
 // ==========================================
@@ -324,6 +61,7 @@ export default function CardSlider({
   productSlugs,
 }) {
   const swiperRef = useRef(null);
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
   const headingId = useId();
 
   const hoveredRef = useRef(false);
@@ -683,13 +421,20 @@ export default function CardSlider({
             {sliderProducts.map((product) => (
               <SwiperSlide key={product.id ?? product.slug} className="!h-auto">
                 <div className="h-full">
-                  <ProductCard product={product} isNew={!currentProduct} />
+                  <ProductCard product={product} onQuickView={setQuickViewProduct} />
                 </div>
               </SwiperSlide>
             ))}
           </Swiper>
         </div>
       </div>
+
+      {quickViewProduct && (
+        <QuickView
+          product={quickViewProduct}
+          onClose={() => setQuickViewProduct(null)}
+        />
+      )}
 
       {/* LINEAR CONTINUOUS MOVEMENT */}
 

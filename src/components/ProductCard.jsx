@@ -3,15 +3,13 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Plus, Eye, FlaskConical } from "lucide-react";
+import { Eye, FlaskConical, Gift } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { isSkinCare } from "@/lib/skin-care";
 import { useCatalog } from "@/context/CatalogContext";
 import DailyDropBadge from "@/components/DailyDropBadge";
 
 import { isVariantOnSale, getDiscountPercentage } from "@/lib/sales";
-
-const MAX_VISIBLE_VARIANTS = 2;
 
 const formatPrice = (price) => {
   if (price == null || !Number.isFinite(Number(price))) {
@@ -23,6 +21,10 @@ const formatPrice = (price) => {
     currency: "USD",
   }).format(Number(price));
 };
+
+// With BOGO two vials cost the price of one: half, rounded down to the cent
+// ($64.99 -> $32.49, never $32.50).
+const perVial = (price) => Math.floor((Number(price) * 100) / 2) / 100;
 
 // Card pills show the headline dose only, e.g. "10mg (5mg + 5mg)" -> "10mg".
 // The full label stays in the title tooltip and in Quick View.
@@ -74,21 +76,6 @@ export default function ProductCard({
     variant?.price != null && Number.isFinite(Number(variant.price));
 
   const canAdd = Boolean(variant && inStock && hasPrice);
-
-  // Always include selected dosage in the visible list.
-  const visibleIndices = Array.from(
-    { length: Math.min(MAX_VISIBLE_VARIANTS, variants.length) },
-    (_, index) => index,
-  );
-
-  if (
-    selectedVariant >= MAX_VISIBLE_VARIANTS &&
-    visibleIndices.length === MAX_VISIBLE_VARIANTS
-  ) {
-    visibleIndices[MAX_VISIBLE_VARIANTS - 1] = selectedVariant;
-  }
-
-  const hiddenCount = Math.max(0, variants.length - MAX_VISIBLE_VARIANTS);
 
   const handleAddToCart = async () => {
     if (!canAdd || adding) return;
@@ -181,9 +168,8 @@ export default function ProductCard({
           <div className="mt-2 min-h-[24px] sm:mt-3 sm:min-h-[32px]">
             {/* Skin care has no size options to show. */}
             {isSkinCare(product) ? null : variants.length > 1 ? (
-              <div className="flex min-w-0 flex-nowrap items-center gap-1 overflow-hidden sm:gap-1.5">
-                {visibleIndices.map((index) => {
-                  const item = variants[index];
+              <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-1.5">
+                {variants.map((item, index) => {
                   const selected = selectedVariant === index;
 
                   const unavailable =
@@ -211,17 +197,6 @@ export default function ProductCard({
                     </button>
                   );
                 })}
-
-                {hiddenCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => onQuickView?.(product)}
-                    aria-label={`View ${hiddenCount} more variants of ${product.name}`}
-                    className={`${PILL_BASE} text-primary shrink-0 border-[var(--hairline)] bg-[var(--mist-light)] hover:border-[#b9c9d6] hover:bg-[#e3f1fc]`}
-                  >
-                    +{hiddenCount} more
-                  </button>
-                )}
               </div>
             ) : (
               <span
@@ -238,17 +213,36 @@ export default function ProductCard({
     ========================= */}
 
           <div className="mt-auto pt-2 sm:pt-3">
-            <div className="flex min-h-[34px] flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-[#EDF2F4] pt-2 sm:min-h-[42px] sm:pt-3">
-              <span className="font-sans text-[16px] font-bold text-[var(--navy)] sm:text-[19px]">
-                {hasPrice ? formatPrice(variant.price) : "Price pending"}
-              </span>
-
-              {isOnSale && (
-                <span className="text-ng-data text-[#91A3AB] line-through">
-                  {formatPrice(variant.compareAt)}
+            {showBogo && hasPrice ? (
+              <div className="border-t border-[#EDF2F4] pt-2 sm:pt-3">
+                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:gap-x-2">
+                  <span className="font-sans text-[12px] text-[#91A3AB] line-through sm:text-[16px]">
+                    {formatPrice(variant.price)}
+                  </span>
+                  <span className="font-sans text-[18px] leading-none font-extrabold text-[#a31f34] sm:text-[24px]">
+                    {formatPrice(perVial(variant.price))}
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#a31f34] sm:text-[13px]">
+                    per vial
+                  </span>
+                </div>
+                <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-[#e9f5ee] px-1.5 py-1 text-[10.5px] leading-none font-bold text-[#1d6b45] sm:mt-2 sm:gap-1.5 sm:px-2 sm:text-[11.5px]">
+                  <Gift size={13} strokeWidth={2.2} aria-hidden="true" /> Buy 1, get 1 free
                 </span>
-              )}
-            </div>
+              </div>
+            ) : (
+              <div className="flex min-h-[34px] flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-[#EDF2F4] pt-2 sm:min-h-[42px] sm:pt-3">
+                <span className="font-sans text-[16px] font-bold text-[var(--navy)] sm:text-[19px]">
+                  {hasPrice ? formatPrice(variant.price) : "Price pending"}
+                </span>
+
+                {isOnSale && (
+                  <span className="text-ng-data text-[#91A3AB] line-through">
+                    {formatPrice(variant.compareAt)}
+                  </span>
+                )}
+              </div>
+            )}
 
             {/* ERROR */}
 
