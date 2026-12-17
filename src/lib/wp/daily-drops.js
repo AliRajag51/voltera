@@ -133,7 +133,9 @@ export async function getCampaign(catalog, { all = false, from = 0 } = {}) {
   const days = schedule.days.length ? schedule.days : PLANNED;
   const now = campaignNow();
   const today = dayAt(now);
-  const on = schedule.enabled && today <= DAYS;
+  // Nothing shows before the first midnight, so nobody puts off an order to wait
+  // for it (client, 2026-12-16). Open pages still learn when to refresh.
+  const on = schedule.enabled && today >= 1 && today <= DAYS;
   const drops = {};
   for (let day = 1; day <= (all ? DAYS : Math.min(Math.max(today, from), DAYS)); day += 1) {
     const items = dropsOn({ days }, day)
@@ -141,5 +143,5 @@ export async function getCampaign(catalog, { all = false, from = 0 } = {}) {
       .filter(Boolean);
     if (items.length) drops[day] = items;
   }
-  return { on, now, drops, changesAt: on ? opensAt(today + 1) : null };
+  return { on, now, drops, changesAt: schedule.enabled && today <= DAYS ? opensAt(today + 1) : null };
 }
