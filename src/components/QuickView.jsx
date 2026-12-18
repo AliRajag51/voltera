@@ -14,6 +14,8 @@ import {
 import { useCart } from "@/context/CartContext";
 import { trackViewItem } from "@/lib/tracking";
 import BogoBadge from "./BogoBadge";
+import BogoPrice from "./BogoPrice";
+import { useCatalog } from "@/context/CatalogContext";
 import { isSkinCare } from "@/lib/skin-care";
 import {
   PACK_OPTIONS,
@@ -46,6 +48,9 @@ export default function QuickView({ product, onClose }) {
   const discount = pack?.discountPercent ?? 0;
 
   const totalPrice = getPackPrice(unitPrice, quantity, discount);
+
+  const { isBogo } = useCatalog();
+  const bogo = hasPrice && isBogo(product, variant);
 
   const stock =
     variant?.stock == null ? Infinity : Math.max(0, Number(variant.stock));
@@ -156,11 +161,15 @@ export default function QuickView({ product, onClose }) {
                 aria-live="polite"
                 className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2"
               >
-                <span className="font-heading text-primary text-[22px] leading-none font-semibold sm:text-[25px]">
-                  {hasPrice ? formatMoney(totalPrice) : "—"}
-                </span>
+                {bogo ? (
+                  <BogoPrice price={unitPrice} size="lg" />
+                ) : (
+                  <span className="font-heading text-primary text-[22px] leading-none font-semibold sm:text-[25px]">
+                    {hasPrice ? formatMoney(totalPrice) : "—"}
+                  </span>
+                )}
 
-                {hasPrice && discount > 0 && (
+                {hasPrice && discount > 0 && !bogo && (
                   <>
                     <span className="text-muted font-sans text-ng-data font-medium line-through sm:text-base">
                       {formatMoney(unitPrice * quantity)}

@@ -6,9 +6,10 @@ import Link from "next/link";
 
 import { ArrowUpRight, Minus, Plus, FlaskConical } from "lucide-react";
 
-import { useProducts } from "@/context/CatalogContext";
+import { useCatalog, useProducts } from "@/context/CatalogContext";
 import { formatCartMoney, useCart } from "@/context/CartContext";
 import BogoBadge from "../BogoBadge";
+import BogoPrice from "../BogoPrice";
 import TestingBadge from "../TestingBadge";
 
 // ==========================================
@@ -43,6 +44,7 @@ export default function ShopFeatured() {
   const product = featuredProducts[productIndex];
 
   const variant = product?.variants?.[variantIndex];
+  const { isBogo } = useCatalog();
 
   if (!product || !variant) return null;
 
@@ -221,6 +223,9 @@ export default function ShopFeatured() {
             ========================================== */}
 
             <div className="border-primary/5 mt-3 flex items-center justify-between gap-3 rounded-2xl border bg-[#F7F9FC] px-3 py-3 sm:px-4">
+              {hasPrice && isBogo(product, variant) ? (
+                <BogoPrice price={variant.price} size="md" />
+              ) : (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-sans text-[22px] leading-none font-bold text-[var(--navy)] sm:text-[28px]">
                   {hasPrice
@@ -234,6 +239,7 @@ export default function ShopFeatured() {
                   </span>
                 )}
               </div>
+              )}
 
               <div className="border-primary/10 flex h-9 shrink-0 items-center gap-1 rounded-full border bg-white p-0.5 sm:h-10">
                 <button

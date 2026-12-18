@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { useProducts } from "@/context/CatalogContext";
+import { useCatalog, useProducts } from "@/context/CatalogContext";
+import BogoPrice from "@/components/BogoPrice";
 import { formatCartMoney, useCart } from "@/context/CartContext";
 import DailyDropBadge from "@/components/DailyDropBadge";
 import { pickSuggestions } from "@/lib/cart-suggestions";
@@ -10,6 +11,7 @@ import { pickSuggestions } from "@/lib/cart-suggestions";
 export default function CartSuggestions() {
   const { items, remaining, busy, addItem } = useCart();
   const products = useProducts();
+  const { isBogo } = useCatalog();
   const [chosen, setChosen] = useState({ picks: [], reaches: false });
 
   // Chosen again whenever the cart or the amount left to free shipping changes,
@@ -62,9 +64,13 @@ export default function CartSuggestions() {
                 </p>
                 <p className="text-ng-data text-[#7e91a9]">{variant.label}</p>
                 {variant.dailyDrop && <DailyDropBadge className="my-1" />}
-                <p className="mt-0.5 text-ng-data font-semibold text-[var(--navy)]">
-                  {formatCartMoney(variant.price)}
-                </p>
+                {isBogo(product, variant) ? (
+                  <BogoPrice price={variant.price} size="sm" className="mt-0.5" />
+                ) : (
+                  <p className="mt-0.5 text-ng-data font-semibold text-[var(--navy)]">
+                    {formatCartMoney(variant.price)}
+                  </p>
+                )}
               </div>
             </div>
             <button

@@ -14,7 +14,8 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-import { useProducts } from "@/context/CatalogContext";
+import { useCatalog, useProducts } from "@/context/CatalogContext";
+import BogoPrice from "@/components/BogoPrice";
 import DailyDropBadge from "@/components/DailyDropBadge";
 
 const formatPrice = (price) =>
@@ -26,6 +27,7 @@ const formatPrice = (price) =>
 function ProductResult({ product, onClose }) {
   const variants = product.variants || [];
   const variant = variants[product.defaultVariant ?? 0] || variants[0];
+  const { isBogo } = useCatalog();
 
   const inStock =
     variant?.inStock !== false &&
@@ -84,7 +86,9 @@ function ProductResult({ product, onClose }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
-        {variant?.price != null && (
+        {variant?.price != null && isBogo(product, variant) ? (
+          <BogoPrice price={variant.price} size="sm" className="text-right" />
+        ) : variant?.price != null && (
           <span className="font-heading text-primary text-ng-data sm:text-base">
             {formatPrice(variant.price)}
           </span>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight, Check, LoaderCircle, ShoppingCart } from "lucide-react";
 import { getCutout } from "@/data/cutouts";
 import BogoBadge from "@/components/BogoBadge";
+import BogoPrice from "@/components/BogoPrice";
 import { useCatalog } from "@/context/CatalogContext";
 import { useCart } from "@/context/CartContext";
 
@@ -31,7 +32,7 @@ export default function PeptideIndex() {
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
   const { addItem } = useCart();
-  const { getProductBySlug } = useCatalog();
+  const { getProductBySlug, isBogo } = useCatalog();
   const records = GLP_SLUGS.map(getProductBySlug).filter(Boolean);
 
   if (records.length < 2) return null;
@@ -197,6 +198,9 @@ export default function PeptideIndex() {
               </div>
 
               <div className="mt-5 flex items-end justify-between gap-3 border-t border-white/10 pt-4">
+                {isBogo(active, variant) && variant?.price != null ? (
+                  <BogoPrice price={variant.price} size="md" dark />
+                ) : (
                 <div>
                   {hasDiscount && (
                     <span className="block text-[12px] text-white/40 line-through">
@@ -207,6 +211,7 @@ export default function PeptideIndex() {
                     {formatPrice(variant.price)}
                   </strong>
                 </div>
+                )}
                 {savePercent > 0 && <span className="pidx-save">Save {savePercent}%</span>}
               </div>
 

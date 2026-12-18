@@ -32,6 +32,8 @@ import {
 
 import { useCart } from "@/context/CartContext";
 import BogoBadge from "./BogoBadge";
+import BogoPrice from "./BogoPrice";
+import { useCatalog } from "@/context/CatalogContext";
 import CardSlider from "./CardSlider";
 import ProductResearchSection from "./ProductResearchSection";
 import TestingBadge from "./TestingBadge";
@@ -130,7 +132,7 @@ function Gallery({ product, variant, variantImage }) {
   );
 }
 
-function Strengths({ variants, index, setIndex, price, was = null, hideOptions = false }) {
+function Strengths({ variants, index, setIndex, price, was = null, bogoPrice = null, hideOptions = false }) {
   return (
     <div>
       <span className={`text-ng-data mb-3 block font-semibold text-[#29232D] ${hideOptions ? "hidden" : ""}`}>
@@ -167,10 +169,14 @@ function Strengths({ variants, index, setIndex, price, was = null, hideOptions =
           })}
         </div>
 
-        <p className="font-heading text-primary text-[clamp(26px,2.4vw,34px)] leading-none font-semibold tabular-nums">
-          {was && <s className="text-muted mr-2.5 text-[0.62em] font-normal">{was}</s>}
-          {price}
-        </p>
+        {bogoPrice != null ? (
+          <BogoPrice price={bogoPrice} size="lg" />
+        ) : (
+          <p className="font-heading text-primary text-[clamp(26px,2.4vw,34px)] leading-none font-semibold tabular-nums">
+            {was && <s className="text-muted mr-2.5 text-[0.62em] font-normal">{was}</s>}
+            {price}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -552,6 +558,9 @@ export default function ProductDetails({ product, fromKit = false }) {
 
   const discountPercent = pack?.discountPercent ?? 0;
 
+  const { isBogo } = useCatalog();
+  const bogo = hasPrice && isBogo(product, variant);
+
   const totalPrice = getPackPrice(unitPrice, quantity, discountPercent);
 
   const totalBottles = quantity;
@@ -723,6 +732,7 @@ export default function ProductDetails({ product, fromKit = false }) {
                   setIndex={changeVariant}
                   price={hasPrice ? money(totalPrice) : "Unavailable"}
                   was={variant?.dailyDrop ? money(variant.compareAt * quantity) : null}
+                  bogoPrice={bogo ? unitPrice : null}
                   hideOptions={skinCare}
                 />
                 {variant?.dailyDrop && (

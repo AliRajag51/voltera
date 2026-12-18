@@ -3,11 +3,12 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Eye, FlaskConical, Gift } from "lucide-react";
+import { Eye, FlaskConical } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { isSkinCare } from "@/lib/skin-care";
 import { useCatalog } from "@/context/CatalogContext";
 import DailyDropBadge from "@/components/DailyDropBadge";
+import BogoPrice from "@/components/BogoPrice";
 
 import { isVariantOnSale, getDiscountPercentage } from "@/lib/sales";
 
@@ -21,10 +22,6 @@ const formatPrice = (price) => {
     currency: "USD",
   }).format(Number(price));
 };
-
-// With BOGO two vials cost the price of one: half, rounded down to the cent
-// ($64.99 -> $32.49, never $32.50).
-const perVial = (price) => Math.floor((Number(price) * 100) / 2) / 100;
 
 // Card pills show the headline dose only, e.g. "10mg (5mg + 5mg)" -> "10mg".
 // The full label stays in the title tooltip and in Quick View.
@@ -214,22 +211,10 @@ export default function ProductCard({
 
           <div className="mt-auto pt-2 sm:pt-3">
             {showBogo && hasPrice ? (
-              <div className="border-t border-[#EDF2F4] pt-2 sm:pt-3">
-                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:gap-x-2">
-                  <span className="font-sans text-[12px] text-[#91A3AB] line-through sm:text-[16px]">
-                    {formatPrice(variant.price)}
-                  </span>
-                  <span className="font-sans text-[18px] leading-none font-extrabold text-[#a31f34] sm:text-[24px]">
-                    {formatPrice(perVial(variant.price))}
-                  </span>
-                  <span className="text-[11px] font-semibold text-[#a31f34] sm:text-[13px]">
-                    per vial
-                  </span>
-                </div>
-                <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-[#e9f5ee] px-1.5 py-1 text-[10.5px] leading-none font-bold text-[#1d6b45] sm:mt-2 sm:gap-1.5 sm:px-2 sm:text-[11.5px]">
-                  <Gift size={13} strokeWidth={2.2} aria-hidden="true" /> Buy 1, get 1 free
-                </span>
-              </div>
+              <BogoPrice
+                price={variant.price}
+                className="border-t border-[#EDF2F4] pt-2 sm:pt-3"
+              />
             ) : (
               <div className="flex min-h-[34px] flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-[#EDF2F4] pt-2 sm:min-h-[42px] sm:pt-3">
                 <span className="font-sans text-[16px] font-bold text-[var(--navy)] sm:text-[19px]">
