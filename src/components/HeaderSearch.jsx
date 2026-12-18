@@ -87,7 +87,7 @@ function ProductResult({ product, onClose }) {
 
       <div className="flex shrink-0 items-center gap-3">
         {variant?.price != null && isBogo(product, variant) ? (
-          <BogoPrice price={variant.price} size="sm" className="text-right" />
+          <BogoPrice price={variant.price} size="sm" className="[&>p]:justify-end" />
         ) : variant?.price != null && (
           <span className="font-heading text-primary text-ng-data sm:text-base">
             {formatPrice(variant.price)}
