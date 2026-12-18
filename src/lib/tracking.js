@@ -83,13 +83,31 @@ function pixel(...args) {
   }
 }
 
-/** A new account: GA4's sign_up (through GTM) and the Pixel's CompleteRegistration. */
-export function trackSignUp() {
+/**
+ * A new account: GA4's sign_up and the Pixel's CompleteRegistration.
+ * The account page reloads right after registering, which used to drop these
+ * hits (31 accounts on 17 Dec, 19 sign_ups in GA4). The promise resolves once
+ * GA4 has sent the hit, or after maxWait if it is blocked or slow, so the
+ * caller can wait before leaving the page.
+ */
+export function trackSignUp({ maxWait = 1200 } = {}) {
   dataLayerPush({ event: "sign_up", method: "email" });
-  if (typeof window !== "undefined" && typeof window.gtag === "function") {
-    window.gtag("event", "sign_up", { method: "email" });
-  }
   pixel("track", "CompleteRegistration");
+  if (typeof window === "undefined" || typeof window.gtag !== "function") {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(resolve, maxWait);
+    window.gtag("event", "sign_up", {
+      method: "email",
+      transport_type: "beacon",
+      event_callback: () => {
+        window.clearTimeout(timer);
+        resolve();
+      },
+      event_timeout: maxWait,
+    });
+  });
 }
 
 export function trackPageView(path) {

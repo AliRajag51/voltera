@@ -188,7 +188,8 @@ function AuthForms({ section, onSuccess }) {
       else {
         if (action === "register") {
           queueWelcome();
-          trackSignUp();
+          // The page reloads next; let the sign-up hit leave first (max ~1.2s).
+          await trackSignUp();
         }
         onSuccess();
       }
