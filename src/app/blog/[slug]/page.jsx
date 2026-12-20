@@ -18,15 +18,12 @@ import { getBlog, getPost, neighbours, productsForPost, relatedPosts, toCard } f
 import { getVisibleCatalog } from "@/lib/wp/catalog";
 import "../blog.css";
 
+// Rendered per request like the product pages: the root layout reads the
+// sign-in cookie, so this route cannot be pre-built. Posts are cached for an
+// hour in src/lib/wp/blog.js.
 export const revalidate = 3600;
-export const dynamicParams = true;
 
 const SITE = "https://www.volterasciences.com";
-
-export async function generateStaticParams() {
-  const { posts } = await getBlog();
-  return posts.filter((post) => !post.sample).map((post) => ({ slug: post.slug }));
-}
 
 export async function generateMetadata({ params }) {
   const post = await getPost((await params).slug);
