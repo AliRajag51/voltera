@@ -76,3 +76,24 @@ export async function POST(request) {
     return json({ error: "Something went wrong. Please try again." }, 502);
   }
 }
+
+/** Leave a product's waitlist: DELETE /api/waitlist { productId, email? } */
+export async function DELETE(request) {
+  const limit = rateLimit(`waitlist:${clientKey(request)}`, { max: 8, windowMs: 60_000 });
+  if (!limit.ok) return tooManyRequests(limit.retryAfter);
+  if (!sameOrigin(request)) return forbidden();
+
+  const body = await request.json().catch(() => ({}));
+  const productId = Number.parseInt(String(body?.productId ?? ""), 10);
+  const email = typeof body?.email === "string" ? body.email.trim().slice(0, 190) : "";
+  const auth = (await cookies()).get(AUTH_COOKIE)?.value || "";
+  if (!Number.isFinite(productId) || productId <= 0 || (!auth && !email)) {
+    return json({ error: "Something went wrong. Please try again." }, 400);
+  }
+  try {
+    await bridgeApi("/voltera-waitlist/leave", { product_id: productId, email, auth }, 12_000);
+    return json({ status: "left" });
+  } catch {
+    return json({ error: "Something went wrong. Please try again." }, 502);
+  }
+}

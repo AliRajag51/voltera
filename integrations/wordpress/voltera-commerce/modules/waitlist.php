@@ -11,6 +11,14 @@
  * every nvm/v1 route); a browser never calls WordPress:
  *   POST nvm/v1/voltera-waitlist/join    { product_id, email?, auth? }
  *   POST nvm/v1/voltera-waitlist/status  { auth? , email? }  -> product ids waited on
+ *   POST nvm/v1/voltera-waitlist/leave   { product_id, auth?, email? }
+ *
+ * A new sign-up gets WooCommerce's own "You have joined the waitlist" email
+ * (WooCommerce only sends it after a double opt-in click, which is off here).
+ * Its "Unsubscribe" link, and the one in the back-in-stock email, point at
+ * WordPress; storefront-redirect.php sends every WordPress page to the
+ * storefront before WooCommerce reads the link, so the link is handled here
+ * first and the shopper lands on the product with ?waitlist=left.
  * `auth` is the shopper's wp_auth cookie; when it is valid the sign-up belongs to
  * that account and uses its email.
  *
@@ -23,6 +31,11 @@ defined( 'ABSPATH' ) || exit;
 
 use Automattic\WooCommerce\Internal\StockNotifications\Frontend\SignupService;
 use Automattic\WooCommerce\Internal\StockNotifications\Frontend\SignupResult;
+use Automattic\WooCommerce\Internal\StockNotifications\Emails\EmailManager;
+use Automattic\WooCommerce\Internal\StockNotifications\Factory;
+use Automattic\WooCommerce\Internal\StockNotifications\Notification;
+use Automattic\WooCommerce\Internal\StockNotifications\Enums\NotificationStatus;
+use Automattic\WooCommerce\Internal\StockNotifications\Enums\NotificationCancellationSource;
 
 final class Voltera_Waitlist {
 
@@ -30,6 +43,8 @@ final class Voltera_Waitlist {
 
 	public static function boot(): void {
 		add_action( 'rest_api_init', array( self::class, 'routes' ) );
+		// Before storefront-redirect.php (template_redirect, priority 0).
+		add_action( 'template_redirect', array( self::class, 'email_unsubscribe' ), -10 );
 	}
 
 	public static function routes(): void {
@@ -40,6 +55,15 @@ final class Voltera_Waitlist {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( self::class, 'join' ),
+				'permission_callback' => array( 'NVM_Headless_Bridge', 'rest_permission' ),
+			)
+		);
+		register_rest_route(
+			'nvm/v1',
+			'/voltera-waitlist/leave',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( self::class, 'leave' ),
 				'permission_callback' => array( 'NVM_Headless_Bridge', 'rest_permission' ),
 			)
 		);
@@ -105,6 +129,7 @@ final class Voltera_Waitlist {
 				$code = (string) $result->get_code();
 				// Joined now, or already on the list: either way the shopper is waiting.
 				$already = false !== strpos( $code, 'already' );
+				if ( ! $already ) self::send_joined_email( $result->get_notification() );
 				return self::reply( $already ? 'already_joined' : 'joined', 200 );
 			}
 			return self::reply( 'failed', 400 );
@@ -112,6 +137,85 @@ final class Voltera_Waitlist {
 			self::log( 'Join failed: ' . $e->getMessage() );
 			return self::reply( 'failed', 500 );
 		}
+	}
+
+	/** WooCommerce's "You have joined the waitlist" email. A failure never undoes the sign-up. */
+	private static function send_joined_email( $notification ): void {
+		try {
+			if ( $notification instanceof Notification && class_exists( EmailManager::class ) ) {
+				wc_get_container()->get( EmailManager::class )->send_verified_email( $notification );
+			}
+		} catch ( \Throwable $e ) {
+			self::log( 'Joined email not sent: ' . $e->getMessage() );
+		}
+	}
+
+	/** Cancel this shopper's sign-up for one product, from the storefront. */
+	public static function leave( WP_REST_Request $request ) {
+		try {
+			global $wpdb;
+			$product_id = absint( $request->get_param( 'product_id' ) );
+			$user_id    = self::user_id( $request->get_param( 'auth' ) );
+			$email      = sanitize_email( (string) $request->get_param( 'email' ) );
+			if ( $user_id && '' === $email ) {
+				$user  = get_userdata( $user_id );
+				$email = $user ? (string) $user->user_email : '';
+			}
+			if ( ! $product_id || ( ! $user_id && '' === $email ) ) return self::reply( 'invalid_request', 400 );
+			$table = $wpdb->prefix . 'wc_stock_notifications';
+			$ids   = $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT id FROM {$table} WHERE product_id = %d AND status IN ('active','pending') AND ( ( user_id > 0 AND user_id = %d ) OR ( user_email <> '' AND user_email = %s ) )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					$product_id,
+					$user_id,
+					strtolower( $email )
+				)
+			);
+			foreach ( $ids as $id ) self::cancel( Factory::get_notification( (int) $id ) );
+			return self::reply( 'left', 200 );
+		} catch ( \Throwable $e ) {
+			self::log( 'Leave failed: ' . $e->getMessage() );
+			return self::reply( 'failed', 500 );
+		}
+	}
+
+	private static function cancel( $notification ): void {
+		if ( ! $notification instanceof Notification ) return;
+		if ( ! in_array( $notification->get_status(), array( NotificationStatus::ACTIVE, NotificationStatus::PENDING ), true ) ) return;
+		$notification->set_status( NotificationStatus::CANCELLED );
+		$notification->set_cancellation_source( NotificationCancellationSource::USER );
+		$notification->set_date_cancelled( time() );
+		$notification->save();
+	}
+
+	/** The email's "Unsubscribe" link: cancel, then show the product on the storefront. */
+	public static function email_unsubscribe(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- the link carries its own secret key.
+		if ( ! isset( $_GET['notification_id'], $_GET['email_link_action_key'], $_GET['email_link_action'] ) ) return;
+		if ( 'unsubscribe' !== sanitize_key( wp_unslash( $_GET['email_link_action'] ) ) ) return;
+		$id  = absint( wp_unslash( $_GET['notification_id'] ) );
+		$key = sanitize_text_field( wp_unslash( $_GET['email_link_action_key'] ) );
+		// phpcs:enable
+		$state = 'invalid';
+		$slug  = '';
+		try {
+			$notification = class_exists( Factory::class ) ? Factory::get_notification( $id ) : null;
+			if ( $notification instanceof Notification && $notification->check_unsubscribe_key( $key ) ) {
+				$product = wc_get_product( $notification->get_product_id() );
+				if ( $product ) {
+					$parent = $product->get_parent_id() ? wc_get_product( $product->get_parent_id() ) : $product;
+					$slug   = $parent ? $parent->get_slug() : '';
+				}
+				self::cancel( $notification );
+				$state = 'left';
+			}
+		} catch ( \Throwable $e ) {
+			self::log( 'Email unsubscribe failed: ' . $e->getMessage() );
+		}
+		$base = class_exists( 'NVM_Headless_Bridge' ) && NVM_Headless_Bridge::frontend_url() ? untrailingslashit( NVM_Headless_Bridge::frontend_url() ) : 'https://www.volterasciences.com';
+		$path = '' !== $slug ? '/products/' . rawurlencode( $slug ) : '/shop';
+		wp_redirect( $base . $path . '?waitlist=' . $state, 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- our own storefront.
+		exit;
 	}
 
 	/** The product ids this shopper is waiting for (active or pending sign-ups). */
