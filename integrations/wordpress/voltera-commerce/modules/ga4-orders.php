@@ -9,14 +9,27 @@
  *
  * This sends the same "purchase" from WordPress when an order is placed, with
  * the shopper's own GA4 visitor and session IDs (read from the _ga cookies at
- * checkout), so GA4 credits it to the same visit, ad or email. GA4 drops a
- * purchase whose transaction ID it already has, so orders the browser did send
- * are not counted twice.
+ * checkout), so GA4 credits it to the same visit, ad or email.
+ *
+ * GA4 keeps only one purchase per transaction ID, and of two it keeps the one
+ * with the EARLIER timestamp. The browser's purchase carries the visit's ad or
+ * email source; this copy often cannot join that visit. So this copy is sent 15
+ * minutes after the order and stamped with the time it is sent: whenever the
+ * browser did send the order, the browser's copy wins and keeps its source, and
+ * this copy only fills in orders the browser missed. (v1, Dec 19-20 2026,
+ * stamped the order time instead, so it replaced the browser's copy and showed
+ * those orders as "(not set)" / "(unassigned imported)".)
  *
  * It never changes an order's totals or status and never stops an order: every
  * step is wrapped, and a failure is only logged (WooCommerce > Status > Logs,
  * source "voltera-ga4-orders"). Sending happens in the background (Action
  * Scheduler), never during checkout.
+ *
+ * Revenue is product revenue only, as Metorik's "Net Revenue" counts it: the
+ * order total minus shipping, tax and positive fees (Shipping Protection).
+ * Discounts, including the 5% Venmo/Zelle/Cash App discount, stay taken off.
+ * The browser's purchase (GTM Kit) gets the same value through GTM Kit's
+ * gtmkit_datalayer_content_order_received filter, so both copies agree.
  *
  * Switches (WooCommerce > GA4 orders): mode "off" or "live", and the API secret.
  * Emergency off, without the admin: define( 'VOLTERA_GA4_ORDERS', false );
@@ -39,12 +52,14 @@ final class Voltera_GA4_Orders {
 	const LOG_SOURCE     = 'voltera-ga4-orders';
 	const PAID           = array( 'processing', 'on-hold', 'completed' );
 	const MAX_AGE        = 70 * HOUR_IN_SECONDS; // GA4 accepts events up to 72 hours old.
+	const DELAY          = 15 * MINUTE_IN_SECONDS;
 
 	public static function boot(): void {
 		add_action( 'woocommerce_checkout_order_processed', array( self::class, 'on_classic_checkout' ), 98, 3 );
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( self::class, 'remember_ids' ), 98, 1 );
 		add_action( 'woocommerce_order_status_changed', array( self::class, 'on_status' ), 20, 4 );
 		add_action( self::HOOK, array( self::class, 'send' ), 10, 1 );
+		add_filter( 'gtmkit_datalayer_content_order_received', array( self::class, 'net_browser_value' ), 20, 1 );
 		add_action( 'admin_menu', array( self::class, 'menu' ), 62 );
 		add_action( 'admin_post_' . self::OPTION_MODE, array( self::class, 'save' ) );
 	}
@@ -98,6 +113,41 @@ final class Voltera_GA4_Orders {
 		return $ids;
 	}
 
+	/* ----------------------------------------------------------- revenue */
+
+	/**
+	 * Product revenue: total minus shipping, tax and positive fees. Matches
+	 * Metorik's Net Revenue to the cent (Dec 19 2026: 14 orders, $3,226.16).
+	 */
+	public static function net_value( WC_Order $order ): float {
+		$fees = 0.0;
+		foreach ( $order->get_fees() as $fee ) {
+			$amount = (float) $fee->get_total();
+			if ( $amount > 0 ) $fees += $amount;
+		}
+		$net = (float) $order->get_total() - (float) $order->get_shipping_total() - (float) $order->get_total_tax() - $fees;
+		return round( max( 0.0, $net ), 2 );
+	}
+
+	/** GTM Kit's browser purchase: the same product-only value. Never throws. */
+	public static function net_browser_value( $data_layer ) {
+		try {
+			if ( 'off' === self::value_mode() || ! is_array( $data_layer ) || empty( $data_layer['ecommerce']['transaction_id'] ) ) return $data_layer;
+			$order = wc_get_order( (int) $data_layer['ecommerce']['transaction_id'] );
+			if ( $order instanceof WC_Order && (string) $order->get_order_number() === (string) $data_layer['ecommerce']['transaction_id'] ) {
+				$data_layer['ecommerce']['value'] = self::net_value( $order );
+			}
+		} catch ( \Throwable $e ) {
+			self::log( 'Browser value not adjusted: ' . $e->getMessage() );
+		}
+		return $data_layer;
+	}
+
+	/** "net" (product revenue, default) or "off" (full order total, as before). */
+	public static function value_mode(): string {
+		return 'off' === get_option( 'voltera_ga4_net_value', 'net' ) ? 'off' : 'net';
+	}
+
 	/* --------------------------------------------------------- on payment */
 
 	public static function on_status( $order_id, $from, $to, $order = null ): void {
@@ -106,8 +156,9 @@ final class Voltera_GA4_Orders {
 			$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
 			if ( ! self::eligible( $order ) ) return;
 			if ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::HOOK, array( (int) $order->get_id() ), self::GROUP ) ) return;
-			// A minute later, in the background: checkout is never slowed down.
-			as_schedule_single_action( time() + MINUTE_IN_SECONDS, self::HOOK, array( (int) $order->get_id() ), self::GROUP );
+			// Later, in the background: checkout is never slowed down, and the
+			// browser's purchase (earlier timestamp) always arrives first.
+			as_schedule_single_action( time() + self::DELAY, self::HOOK, array( (int) $order->get_id() ), self::GROUP );
 		} catch ( \Throwable $e ) {
 			self::log( 'Order ' . $order_id . ' not queued: ' . $e->getMessage() );
 		}
@@ -140,7 +191,8 @@ final class Voltera_GA4_Orders {
 				array(
 					'timeout' => 10,
 					'headers' => array( 'Content-Type' => 'application/json' ),
-					'body'    => wp_json_encode( self::payload( $order, $when ) ),
+					// Stamped now, never the order time: see the note at the top.
+					'body'    => wp_json_encode( self::payload( $order, time() ) ),
 				)
 			);
 			$code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
@@ -185,7 +237,7 @@ final class Voltera_GA4_Orders {
 
 		$params = array(
 			'transaction_id'       => (string) $order->get_order_number(),
-			'value'                => round( (float) $order->get_total(), 2 ),
+			'value'                => 'off' === self::value_mode() ? round( (float) $order->get_total(), 2 ) : self::net_value( $order ),
 			'currency'             => $order->get_currency(),
 			'tax'                  => round( (float) $order->get_total_tax(), 2 ),
 			'shipping'             => round( (float) $order->get_shipping_total(), 2 ),
