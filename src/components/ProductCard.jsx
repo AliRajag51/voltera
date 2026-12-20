@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Eye, FlaskConical } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { isSkinCare } from "@/lib/skin-care";
+import WaitlistButton from "./WaitlistButton";
 import { useCatalog } from "@/context/CatalogContext";
 import DailyDropBadge from "@/components/DailyDropBadge";
 import BogoPrice from "@/components/BogoPrice";
@@ -241,6 +242,14 @@ export default function ProductCard({
           ADD TO CART BUTTON
       ========================= */}
 
+            {variant && !inStock && hasPrice ? (
+              <WaitlistButton
+                size="sm"
+                className="relative z-10 mt-2 sm:mt-3"
+                productId={variant.id}
+                productName={`${product.name}${variant.label ? ` ${variant.label}` : ""}`}
+              />
+            ) : (
             <button
               type="button"
               onClick={handleAddToCart}
@@ -267,6 +276,7 @@ export default function ProductCard({
                 </span>
               )}
             </button>
+            )}
           </div>
         </div>
       </div>

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { trackViewItem } from "@/lib/tracking";
+import WaitlistButton from "./WaitlistButton";
 import BogoBadge from "./BogoBadge";
 import BogoPrice from "./BogoPrice";
 import { useCatalog } from "@/context/CatalogContext";
@@ -309,6 +310,9 @@ export default function QuickView({ product, onClose }) {
             )}
 
             <div className="border-primary/10 mt-3 border-t pt-3">
+              {variant?.inStock === false ? (
+                <WaitlistButton productId={variant.id} productName={`${product.name}${variant.label ? ` ${variant.label}` : ""}`} />
+              ) : (
               <div className="flex w-full items-center gap-3">
                 <div className="flex h-12 shrink-0 items-center rounded-full border border-[var(--hairline)] bg-[var(--mist-light)] px-1">
                   <button
@@ -356,6 +360,7 @@ export default function QuickView({ product, onClose }) {
                   />
                 </button>
               </div>
+              )}
 
               {cartError && (
                 <p

@@ -40,6 +40,7 @@ import TestingBadge from "./TestingBadge";
 import { isSkinCare } from "@/lib/skin-care";
 import { categoryLabel, formOverride } from "@/lib/product-form";
 import { trackViewItem } from "@/lib/tracking";
+import WaitlistButton from "./WaitlistButton";
 import ShipTodayTimer from "./ShipTodayTimer";
 
 const money = (value) => formatMoney(Number(value) || 0);
@@ -758,6 +759,9 @@ export default function ProductDetails({ product, fromKit = false }) {
               )}
 
               <div className="mt-6">
+                {variant?.inStock === false ? (
+                  <WaitlistButton productId={variant.id} productName={`${product.name}${variant.label ? ` ${variant.label}` : ""}`} />
+                ) : (
                 <div className="flex w-full min-w-0 items-center gap-2 sm:gap-3">
                   <div className="shrink-0">
                     <Quantity
@@ -792,8 +796,9 @@ export default function ProductDetails({ product, fromKit = false }) {
                     )}
                   </button>
                 </div>
+                )}
 
-                <ShipTodayTimer className="mt-3" />
+                {variant?.inStock !== false && <ShipTodayTimer className="mt-3" />}
 
                 {cartMessage && (
                   <p
