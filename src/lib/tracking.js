@@ -163,3 +163,13 @@ export function trackAddToCart({ product, variant, quantity }) {
     currency: "USD",
   });
 }
+
+/**
+ * Blog events for GA4 (sent straight to the GA4 tag, since GTM_ID only carries
+ * Ads): "view_article" when an article opens, and GA4's recommended "share"
+ * when a reader shares one. Page views are already sent for every page.
+ */
+export function trackBlogEvent(name, params = {}) {
+  if (typeof window === "undefined") return;
+  if (typeof window.gtag === "function") window.gtag("event", name, params);
+}

@@ -27,6 +27,7 @@ const navLinks = [
   { name: "Home", href: "/" },
   { name: "Shop", href: "/shop" },
   { name: "COA", href: "/coa" },
+  { name: "Blog", href: "/blog" },
   { name: "Contact", href: "/contact" },
   { name: "Partner Program", href: "/partner-program" },
 ];

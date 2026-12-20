@@ -28,6 +28,7 @@ const footerLinks = [
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
       { label: "FAQs", href: "/faqs" },
+      { label: "Blog", href: "/blog" },
     ],
   },
   {
