@@ -15,13 +15,15 @@ const CHECK_EVERY_SECONDS = 60;
 const PATIENCE_MS = 2500;
 const OFF = { enabled: false, days: [] };
 
-/* The client's offers (2026-12-16), for the preview pages until WordPress holds
-   the schedule. Days 7 to 9 are still to come. Never sent to the browser early. */
+/* The client's offers, for the preview pages until WordPress holds the
+   schedule. 2026-12-20: VLS-3RT 10mg moved in on Monday the 21st and the rest
+   moved up a day. Days 8 and 9 are still to come. Never sent to the browser early. */
 const PLANNED = [
   [874, 25],
   [838, 47],
   [1204, 40],
   [2134, 50],
+  [903, 25],
   [865, 18],
   [3624, 25],
 ].map(([id, price], i) => ({ date: `2026-12-${17 + i}`, items: [{ id, price }] }));
@@ -34,6 +36,7 @@ const ART = {
   2134: "/pngs/vials/tesamorelin-20mg.png",
   865: CUTOUTS["ghk-cu"],
   3624: "/pngs/vials/sermorelin-10mg.png",
+  903: CUTOUTS["vls-3rt"],
 };
 
 const cachedSchedule = unstable_cache(
