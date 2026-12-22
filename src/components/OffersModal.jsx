@@ -11,8 +11,8 @@ const offers = [
     text: "Add 2 to your cart, get 1 free. Add 4, get 2 free. Mix and match, lowest priced items are free. Bac Water is excluded from BOGO.",
   },
   {
-    term: "An extra 5% off at checkout",
-    text: "Pay with Venmo, Cash App or Zelle to save another 5% on your merchandise balance after discounts.",
+    term: "An extra 10% off at checkout",
+    text: "Pay with Venmo, Cash App or Zelle to save another 10% on your merchandise balance after discounts.",
   },
   {
     term: "Shipping rewards",

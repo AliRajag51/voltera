@@ -6,7 +6,7 @@ import { ArrowRight, Gift, Sparkles, Truck, Wallet, Zap } from "lucide-react";
 
 const benefits = [
   {
-    title: "Extra 5%",
+    title: "Extra 10%",
     description: "With Venmo, Cash App or Zelle",
     icon: Wallet,
   },

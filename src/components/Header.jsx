@@ -21,6 +21,7 @@ import { useCart } from "@/context/CartContext";
 import { SHOP_CATEGORIES } from "@/data/shop-categories";
 import HeaderSearch from "./HeaderSearch";
 import AnnouncementBar from "./AnnouncementBar";
+import PaymentNotice from "./PaymentNotice";
 import { useCatalog } from "@/context/CatalogContext";
 
 const navLinks = [
@@ -355,6 +356,7 @@ export default function Header() {
 
   return (
     <>
+      <PaymentNotice />
       <AnnouncementBar christmas={campaignOn || pathname.startsWith("/christmas")} />
 
       <header
