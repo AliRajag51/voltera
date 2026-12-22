@@ -32,6 +32,36 @@ final class Voltera_Checkout_Experience {
 		add_action( 'wp', array( self::class, 'on_wp' ), 20 );
 		add_action( 'admin_menu', array( self::class, 'menu' ), 60 );
 		add_action( 'admin_post_' . self::OPTION, array( self::class, 'save' ) );
+		add_action( 'woocommerce_checkout_before_customer_details', array( self::class, 'card_down_notice' ), 5 );
+	}
+
+	/**
+	 * Card processing outage notice at the top of checkout. Shown while the
+	 * option voltera_card_down_notice is "yes"; set it to "no" when cards work again.
+	 */
+	public static function card_down_notice(): void {
+		if ( 'yes' !== get_option( 'voltera_card_down_notice', 'no' ) ) return;
+		$rate = 0;
+		foreach ( (array) get_option( 'elex_discount_per_payment_method_options', array() ) as $rule ) {
+			if ( 'venmo' === ( $rule['id'] ?? '' ) && 'yes' === ( $rule['checkbox_value'] ?? '' ) ) $rate = (float) ( $rule['value'] ?? 0 );
+		}
+		$save = $rate > 0 ? ' and save <strong>' . esc_html( rtrim( rtrim( number_format( $rate, 2, '.', '' ), '0' ), '.' ) ) . '%</strong> while you do' : '';
+		?>
+		<style>
+			.vco-cardnote { display: flex; gap: 14px; align-items: flex-start; margin: 14px 0 22px; padding: 18px 20px; border: 1.5px solid #e2b85f; border-radius: 14px; background: #fff7e8; color: #152e4d; }
+			.vco-cardnote svg { flex: none; margin-top: 2px; color: #b9822b; }
+			.vco-cardnote__title { margin: 0 0 4px; font-size: 17px; font-weight: 700; line-height: 1.3; }
+			.vco-cardnote__text { margin: 0; font-size: 15px; line-height: 1.5; }
+			@media (max-width: 600px) { .vco-cardnote { padding: 15px 16px; } .vco-cardnote__title { font-size: 16px; } .vco-cardnote__text { font-size: 14px; } }
+		</style>
+		<div class="vco-cardnote" role="status">
+			<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>
+			<div>
+				<p class="vco-cardnote__title">Card payments are briefly unavailable</p>
+				<p class="vco-cardnote__text">We're working with our processor to get card payments running again. You can still complete your order with <strong>Zelle, Cash App or Venmo</strong><?php echo $save; // phpcs:ignore -- built from escaped parts ?>.</p>
+			</div>
+		</div>
+		<?php
 	}
 
 	/* ---------------------------------------------------------------- switch */
