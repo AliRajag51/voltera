@@ -138,14 +138,16 @@
 	display: block;
 }
 .vco-thanks--plain > .woocommerce > p:first-child,
-.vco-thanks--plain .woocommerce-notice,
-.vco-thanks--plain .woocommerce-info {
-	font-family: var(--vco-display); font-size: 20px; font-weight: 700; color: var(--vco-navy); margin: 0 0 8px; padding: 0; border: 0; background: none;
+.vco-thanks--plain .woocommerce-notice {
+	font-family: var(--vco-display); font-size: 22px; font-weight: 700; color: var(--vco-navy); margin: 0 0 8px; padding: 0; border: 0; background: none;
 }
+.vco-thanks--plain .woocommerce-info { margin: 0; padding: 0; border: 0; background: none; color: var(--vco-ink-soft); font-size: 15px; }
+.vco-thanks--plain .woocommerce-info::before { display: none; }
 .vco-thanks--plain p { margin: 0 0 14px; color: var(--vco-ink-soft); }
-.vco-thanks--plain form.login { border: 0; padding: 0; margin: 18px 0 0; }
+.vco .vco-thanks--plain form.woocommerce-form-login { display: block; border: 0; padding: 0; margin: 18px 0 0; }
 .vco-thanks--plain .form-row { display: block; margin: 0 0 14px; padding: 0; width: 100%; float: none; }
-.vco-thanks--plain label { display: block; font-size: 14px; font-weight: 600; color: var(--vco-navy); margin-bottom: 6px; }
+.vco .vco-thanks--plain .form-row label { position: static; transform: none; display: block; max-width: none; padding: 0; background: none; opacity: 1; font-size: 14px; font-weight: 600; color: var(--vco-navy); margin: 0 0 6px; pointer-events: auto; }
+.vco .vco-thanks--plain .form-row label.woocommerce-form-login__rememberme { display: flex; }
 .vco-thanks--plain .password-input { display: block; position: relative; }
 .vco-thanks--plain input.input-text {
 	width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--vco-rule-strong); border-radius: var(--vco-radius);
