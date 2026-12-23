@@ -37,7 +37,7 @@ export default function QuickView({ product, onClose }) {
   const [quantity, setQuantity] = useState(1);
 
   const variant = product.variants[selectedVariant];
-  const bundles = kitOffers && product.form !== "supplies" && !variant?.dailyDrop;
+  const bundles = kitOffers && product.form !== "supplies" && !isSkinCare(product) && !variant?.dailyDrop;
 
   // The quantity alone decides the bundle tier: 5 to 9, or 10 and up.
   const pack = getPackTier(quantity, bundles);

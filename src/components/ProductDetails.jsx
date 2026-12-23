@@ -521,7 +521,8 @@ export default function ProductDetails({ product, fromKit = false }) {
   const { addItem, kitOffers } = useCart();
   // Bundle & Save: for shoppers who get it, never on research supplies, and not
   // shown to someone who is building a kit.
-  const bundlesOffered = kitOffers && product.form !== "supplies" && !fromKit;
+  // Not on skin care (Amir, Dec 23).
+  const bundlesOffered = kitOffers && product.form !== "supplies" && !isSkinCare(product) && !fromKit;
 
   useEffect(() => {
     setVariantIndex(product.defaultVariant ?? 0);
