@@ -20,7 +20,7 @@ final class Voltera_Checkout_Experience {
 
 	const OPTION    = 'voltera_checkout_experience';
 	const HANDLE    = 'voltera-checkout-experience';
-	const TEMPLATES = array( 'checkout/form-checkout.php', 'checkout/form-billing.php', 'checkout/review-order.php' );
+	const TEMPLATES = array( 'checkout/form-checkout.php', 'checkout/form-billing.php', 'checkout/review-order.php', 'checkout/thankyou.php' );
 	const MARKER    = 'vco_layout=1';
 
 	public static function boot(): void {
@@ -89,7 +89,12 @@ final class Voltera_Checkout_Experience {
 			return isset( $_POST['post_data'] ) && false !== strpos( (string) wp_unslash( $_POST['post_data'] ), self::MARKER );
 		}
 		if ( is_admin() || ! did_action( 'wp' ) ) return false;
-		return is_checkout() && ! is_wc_endpoint_url();
+		return is_checkout() && ( ! is_wc_endpoint_url() || self::is_thanks() );
+	}
+
+	/** The order received page after payment, drawn in the same style. */
+	public static function is_thanks(): bool {
+		return function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' );
 	}
 
 	/* ------------------------------------------------------------------ page */
@@ -131,7 +136,9 @@ final class Voltera_Checkout_Experience {
 			return is_file( "$dir/assets/$file" ) ? (string) filemtime( "$dir/assets/$file" ) : '1';
 		};
 		wp_enqueue_style( self::HANDLE, $url . 'checkout-experience.css', array(), $ver( 'checkout-experience.css' ) );
-		wp_enqueue_script( self::HANDLE, $url . 'checkout-experience.js', array( 'jquery', 'wc-checkout' ), $ver( 'checkout-experience.js' ), true );
+		$thanks = self::is_thanks();
+		wp_enqueue_script( self::HANDLE, $url . 'checkout-experience.js', $thanks ? array( 'jquery' ) : array( 'jquery', 'wc-checkout' ), $ver( 'checkout-experience.js' ), true );
+		if ( $thanks ) wp_enqueue_style( self::HANDLE . '-thanks', $url . 'thankyou.css', array( self::HANDLE ), $ver( 'thankyou.css' ) );
 	}
 
 	public static function body_class( $classes ) {
