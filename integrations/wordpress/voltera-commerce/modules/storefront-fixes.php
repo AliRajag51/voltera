@@ -19,6 +19,11 @@
  *    at a set moment. A scheduled job then takes off what is left of the
  *    campaign amount (campaign credit counts as spent first), and from that
  *    moment checkout no longer accepts it. Other credit is not touched.
+ *
+ * 5. Welcome credit: every new customer account gets $25 store credit, in its
+ *    own campaign that ends 14 days after registration (same expiry job as
+ *    above). Not given to an email that already has a paid order. Switched
+ *    off by setting the option voltera_signup_credit to anything but 'on'.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -37,6 +42,15 @@ final class Voltera_Storefront_Fixes {
 	public const CAMPAIGN_STATUS = '_voltera_credit_campaign_status';
 	/** Action Scheduler hook that ends a campaign; one argument, the campaign key. */
 	public const EXPIRE_HOOK = 'voltera_expire_credit_campaign';
+
+	/** Welcome credit for new accounts: option 'on' turns it on; amount and days it lasts. */
+	public const SIGNUP_OPTION = 'voltera_signup_credit';
+	private const SIGNUP_AMOUNT = 25.0;
+	private const SIGNUP_DAYS   = 14;
+	/** User meta: when the welcome credit was given (Unix), so it is never given twice. */
+	private const SIGNUP_META   = '_voltera_signup_credit';
+	/** Campaign keys of welcome credit start with this; one campaign per customer. */
+	private const SIGNUP_PREFIX = 'signup-';
 
 	/** Unpaid card orders are cancelled after this long; Zelle, Cash App and Venmo keep WooCommerce's hold time. */
 	private const CARD_GATEWAY        = 'maef_child_gateway';
@@ -61,6 +75,8 @@ final class Voltera_Storefront_Fixes {
 		// After Advanced Coupons (10) rebuilds the balance line on each checkout refresh.
 		add_filter( 'woocommerce_update_order_review_fragments', array( self::class, 'credit_minimum_in_box' ), 20 );
 		add_action( self::EXPIRE_HOOK, array( self::class, 'expire_campaign' ), 10, 1 );
+		// After Advanced Coupons sets a new user's balance to zero (10).
+		add_action( 'user_register', array( self::class, 'give_signup_credit' ), 30, 1 );
 		// Metorik syncs carts on shutdown at 10; the cart owner is set just around it.
 		add_action( 'shutdown', array( self::class, 'metorik_owner_on' ), 9 );
 		add_action( 'shutdown', array( self::class, 'metorik_owner_off' ), 11 );
@@ -259,6 +275,59 @@ final class Voltera_Storefront_Fixes {
 		}
 		if ( 100 === count( $users ) ) {
 			as_schedule_single_action( time() + 30, self::EXPIRE_HOOK, array( $key ), 'voltera' );
+		} elseif ( 0 === strpos( $key, self::SIGNUP_PREFIX ) ) {
+			// A customer's own welcome campaign is finished: drop it so the option stays small.
+			$campaigns = get_option( self::CAMPAIGNS, array() );
+			unset( $campaigns[ $key ] );
+			update_option( self::CAMPAIGNS, $campaigns, false );
+		}
+	}
+
+	/**
+	 * Gives a new customer account the welcome credit, in its own campaign that
+	 * ends SIGNUP_DAYS after registration. Only customer accounts, only once,
+	 * and not when the email already has a paid order. Registration never
+	 * fails because of this: any problem just means no credit.
+	 */
+	public static function give_signup_credit( $user_id ): void {
+		try {
+			$user_id = (int) $user_id;
+			if ( 'on' !== get_option( self::SIGNUP_OPTION ) || ! function_exists( 'ACFWF' ) || ! function_exists( 'as_schedule_single_action' ) ) return;
+			$user = get_userdata( $user_id );
+			if ( ! $user || ! in_array( 'customer', (array) $user->roles, true ) || get_user_meta( $user_id, self::SIGNUP_META, true ) ) return;
+			if ( function_exists( 'wc_get_orders' ) && is_email( $user->user_email ) && wc_get_orders( array(
+				'billing_email' => $user->user_email,
+				'status'        => array( 'processing', 'completed' ),
+				'limit'         => 1,
+				'return'        => 'ids',
+			) ) ) return;
+
+			$now     = time();
+			$expires = $now + self::SIGNUP_DAYS * DAY_IN_SECONDS;
+			$entry   = new \ACFWF\Models\Objects\Store_Credit_Entry();
+			$entry->set_prop( 'user_id', $user_id );
+			$entry->set_prop( 'type', 'increase' );
+			$entry->set_prop( 'action', 'admin_increase' );
+			$entry->set_prop( 'object_id', $user_id );
+			$entry->set_prop( 'amount', self::SIGNUP_AMOUNT );
+			$entry->set_prop( 'note', sprintf( '$%d welcome credit, expires %s CT', (int) self::SIGNUP_AMOUNT, wp_date( 'M j, Y g:i A', $expires ) ) );
+			if ( is_wp_error( $entry->save( true ) ) ) return;
+			update_user_meta( $user_id, self::SIGNUP_META, $now );
+
+			$key                 = self::SIGNUP_PREFIX . $user_id;
+			$campaigns           = get_option( self::CAMPAIGNS, array() );
+			$campaigns[ $key ]   = array(
+				'amount'     => self::SIGNUP_AMOUNT,
+				'loaded_at'  => $now,
+				'expires_at' => $expires,
+				'label'      => sprintf( '$%d welcome credit', (int) self::SIGNUP_AMOUNT ),
+			);
+			update_option( self::CAMPAIGNS, $campaigns, false );
+			update_user_meta( $user_id, self::CAMPAIGN_META, $key );
+			update_user_meta( $user_id, self::CAMPAIGN_STATUS, 'active' );
+			as_schedule_single_action( $expires, self::EXPIRE_HOOK, array( $key ), 'voltera' );
+		} catch ( \Throwable $error ) {
+			error_log( 'Voltera welcome credit ' . $user_id . ': ' . $error->getMessage() );
 		}
 	}
 
