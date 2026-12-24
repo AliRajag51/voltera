@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ChevronRight } from "lucide-react";
+import BogoEnds from "./BogoEnds";
 
 /* ---------------------------------------------------------------------------
    Sales page hero: one navy panel, lit like the product photography.
@@ -52,7 +53,7 @@ function BogoPanel() {
 
         <div className="md:pb-12 lg:pb-14">
           <p className="m-0 font-sans text-[17px] font-semibold text-[#F1CA7D] sm:text-[20px]">
-            Limited time offer
+            <BogoEnds fallback="Limited time offer">Limited time offer · Ends Dec 26, 11:59 PM PT</BogoEnds>
           </p>
 
           <h1 className="font-heading mt-3 text-[clamp(44px,6.4vw,84px)] leading-[0.98] font-semibold tracking-[-0.045em] text-white">

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import { Lights } from "@/app/home-preview/Christmas";
+import BogoEnds from "@/components/sales/BogoEnds";
 import styles from "./christmas-bogo.module.css";
 
 /*
@@ -22,7 +23,9 @@ export default function ChristmasBogo() {
     <div className={styles.panel}>
       <div className={styles.offer}>
         <Lights />
-        <p className={styles.kicker}>Limited time offer</p>
+        <p className={styles.kicker}>
+          <BogoEnds fallback="Limited time offer">Limited time offer · Ends Dec 26, 11:59 PM PT</BogoEnds>
+        </p>
         <h1>
           <span>Buy 1,</span>
           <span>

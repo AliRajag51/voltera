@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCampaignLinks } from "@/app/christmas/draft";
-import { ArrowRight, Gift, Sparkles, Truck, Wallet, Zap } from "lucide-react";
+import { ArrowRight, Clock, Gift, Sparkles, Truck, Wallet, Zap } from "lucide-react";
+import BogoEnds, { BOGO_ENDS_TEXT } from "@/components/sales/BogoEnds";
 
 const benefits = [
   {
@@ -73,6 +74,12 @@ export default function AnnouncementBar({ christmas = false }) {
               <BadgeIcon size={14} aria-hidden="true" />
               {christmas ? "Christmas Offer" : "New Offer"}
             </p>
+            <BogoEnds>
+              <p className="sale-bar-ends inline-flex items-center gap-1.5 text-[12px] font-bold whitespace-nowrap text-[#f5d694]">
+                <Clock size={13} aria-hidden="true" />
+                {BOGO_ENDS_TEXT}
+              </p>
+            </BogoEnds>
           </div>
           <p className="font-heading mt-2 text-[26px] leading-[1.15] font-bold tracking-[-0.03em] whitespace-nowrap xl:text-[30px]">
             Buy 1, get 1 <span className="sale-bar-free">free.</span>

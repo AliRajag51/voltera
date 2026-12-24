@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import AnimatedIcon from "@/components/AnimatedIcon";
 import TestingBadge from "@/components/TestingBadge";
+import BogoCountdown from "@/components/sales/BogoCountdown";
 import { CUTOUTS } from "@/data/cutouts";
 import scene from "@/app/home-preview/christmas.module.css";
 import styles from "./christmas.module.css";
@@ -32,7 +33,10 @@ export default function ChristmasHero() {
     >
       <div className="mx-auto grid w-full max-w-7xl items-center gap-3 px-4 pt-[84px] pb-24 sm:gap-5 sm:px-6 sm:pt-28 lg:min-h-[clamp(37rem,47vw,47rem)] lg:grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)] lg:gap-8 lg:px-8 lg:pt-20 lg:pb-24">
         <div className="hero-copy relative z-[2] w-full max-w-[640px] min-w-0">
-          <TestingBadge className="mb-4 sm:mb-6" />
+          <div className="mb-4 flex flex-wrap items-stretch min-[360px]:flex-nowrap gap-2 sm:mb-6 sm:gap-4">
+            <TestingBadge />
+            <BogoCountdown />
+          </div>
 
           <h1
             id="hero-heading"
