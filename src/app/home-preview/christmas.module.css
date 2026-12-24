@@ -50,6 +50,11 @@
 .vialsMany img:first-child { rotate: -7deg; }
 .vialsMany img:last-child { rotate: 7deg; }
 .vialsMany img:nth-child(2) { position: relative; z-index: 1; height: 100%; }
+/* Two vials: the same size, leaning in towards each other. */
+.vialsTwo { gap: 2%; }
+.vialsTwo img { height: 90%; }
+.vialsTwo img:first-child { rotate: -5deg; transform-origin: bottom right; }
+.vialsTwo img:last-child { rotate: 5deg; transform-origin: bottom left; }
 
 .ticket {
   container-type: inline-size;

@@ -100,7 +100,7 @@ export function Terms() {
 function Contents({ items, sizes }) {
   const shown = items.slice(0, 3);
   return (
-    <span className={`${s.vials} ${shown.length > 1 ? s.vialsMany : ""}`}>
+    <span className={`${s.vials} ${shown.length === 2 ? s.vialsTwo : shown.length > 1 ? s.vialsMany : ""}`}>
       {shown.map((item) => (
         <Image key={item.name} src={item.art} alt="" width={444} height={916} sizes={sizes} />
       ))}

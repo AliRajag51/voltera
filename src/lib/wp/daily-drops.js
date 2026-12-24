@@ -37,6 +37,8 @@ const ART = {
   865: CUTOUTS["ghk-cu"],
   3624: "/pngs/vials/sermorelin-10mg.png",
   903: CUTOUTS["vls-3rt"],
+  1734: "/pngs/vials/semax-10mg.png",
+  1738: "/pngs/vials/selank-10mg.png",
 };
 
 const cachedSchedule = unstable_cache(
