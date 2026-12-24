@@ -24,7 +24,7 @@ export default function ChristmasBogo() {
       <div className={styles.offer}>
         <Lights />
         <p className={styles.kicker}>
-          <BogoEnds fallback="Limited time offer">Limited time offer · Ends Dec 26, 11:59 PM PT</BogoEnds>
+          <BogoEnds fallback="Limited time offer">Limited time offer · Ends Dec 31, 11:59 PM PT</BogoEnds>
         </p>
         <h1>
           <span>Buy 1,</span>

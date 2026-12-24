@@ -7,7 +7,7 @@ import { BOGO_ENDS_AT } from "@/lib/bogo-end";
 
 /*
  * Live "BOGO ends in" countdown, sized to sit beside the 8X Testing badge in
- * the landing hero. Counts to BOGO_ENDS_AT (Dec 26, 11:59 PM PT) and is gone
+ * the landing hero. Counts to BOGO_ENDS_AT (Dec 31, 11:59 PM PT) and is gone
  * once that moment passes. The numbers appear after the page loads, so the
  * server and the browser never disagree about the time.
  */
@@ -42,8 +42,8 @@ export default function BogoCountdown({ className = "" }) {
   return (
     <Link
       href="/sales"
-      title="Buy 1, get 1 free ends Dec 26, 11:59 PM PT"
-      aria-label="Buy 1, get 1 free ends December 26 at 11:59 PM Pacific. Shop the sale."
+      title="Buy 1, get 1 free ends Dec 31, 11:59 PM PT"
+      aria-label="Buy 1, get 1 free ends December 31 at 11:59 PM Pacific. Shop the sale."
       className={`bogo-countdown inline-flex flex-col justify-center gap-1 shrink rounded-[14px] px-2.5 py-2 sm:gap-1.5 sm:px-5 sm:rounded-[16px] sm:py-3 ${className}`}
     >
       <span className="bogo-countdown-kicker font-heading text-[10px] leading-none font-extrabold tracking-[0.14em] whitespace-nowrap uppercase sm:text-[13px]">

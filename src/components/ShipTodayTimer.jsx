@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Clock3 } from "lucide-react";
-import { CUTOFF_NOTE, clockParts, shipState } from "@/lib/ship-cutoff";
+import { CUTOFF_NOTE, clockParts, holidayNote, shipState } from "@/lib/ship-cutoff";
 
 /*
  * Live same-day shipping countdown, under Add to Cart and in the cart.
@@ -16,7 +16,7 @@ function useShipState() {
   useEffect(() => {
     const tick = () => {
       const next = shipState(new Date());
-      setState(Number.isFinite(next.msLeft) ? next : null);
+      setState(Number.isFinite(next.msLeft) ? { ...next, holiday: holidayNote(new Date()) } : null);
     };
     tick();
     const id = window.setInterval(tick, 1000);
@@ -66,9 +66,15 @@ export default function ShipTodayTimer({ className = "" }) {
             <strong>Same-day shipping, Mon–Sat</strong>
           )}
         </p>
-        <p className="text-muted m-0 mt-0.5 font-sans text-[12px] leading-snug">
-          {CUTOFF_NOTE}
-        </p>
+        {state?.holiday ? (
+          <p className="m-0 mt-1 font-sans text-[12.5px] leading-snug font-semibold text-[#80590F]">
+            {state.holiday}
+          </p>
+        ) : (
+          <p className="text-muted m-0 mt-0.5 font-sans text-[12px] leading-snug">
+            {CUTOFF_NOTE}
+          </p>
+        )}
       </div>
     </div>
   );

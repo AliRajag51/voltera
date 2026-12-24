@@ -19,6 +19,17 @@ const cutoffHourOf = (day) => (weekday(day) === 6 ? SATURDAY_CUTOFF_HOUR : CUTOF
 const HOUR = 3600000;
 
 /*
+ * One-off closures the client announces (2026-12-24: "anything placed today
+ * won't ship until Saturday"). Christmas Day is already a carrier holiday.
+ * HOLIDAY_NOTE shows until HOLIDAY_NOTE_UNTIL, Saturday's 2 PM CT cutoff.
+ */
+const CLOSED_DAYS = new Set(["2026-12-24"]);
+export const HOLIDAY_NOTE = "Holiday schedule: orders placed Dec 24–25 ship Saturday, Dec 26.";
+const HOLIDAY_NOTE_UNTIL = Date.UTC(2026, 11, 26, 20, 0, 0);
+export const holidayNote = (now = new Date()) =>
+  now.getTime() < HOLIDAY_NOTE_UNTIL ? HOLIDAY_NOTE : null;
+
+/*
  * Central Time by arithmetic, not Intl: browsers disagree on time-zone
  * formatting, and US rules are fixed. Daylight time runs from the second
  * Sunday of March, 2:00 AM CST (08:00 UTC), to the first Sunday of November,
@@ -96,6 +107,8 @@ function carrierHolidays(y) {
 function isShippingDay(day) {
   const dow = weekday(day);
   if (dow === 0) return false;
+  const iso = `${day.y}-${String(day.m).padStart(2, "0")}-${String(day.d).padStart(2, "0")}`;
+  if (CLOSED_DAYS.has(iso)) return false;
   return !carrierHolidays(day.y).has(key(day)) && !carrierHolidays(day.y + 1).has(key(day));
 }
 
