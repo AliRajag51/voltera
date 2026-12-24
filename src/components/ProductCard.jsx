@@ -9,6 +9,8 @@ import { isSkinCare } from "@/lib/skin-care";
 import WaitlistButton from "./WaitlistButton";
 import { useCatalog } from "@/context/CatalogContext";
 import DailyDropBadge from "@/components/DailyDropBadge";
+import LimitedSupplyBadge from "@/components/LimitedSupplyBadge";
+import { isLimitedSupply } from "@/lib/limited-supply";
 import BogoPrice from "@/components/BogoPrice";
 
 import { isVariantOnSale, getDiscountPercentage } from "@/lib/sales";
@@ -118,9 +120,10 @@ export default function ProductCard({
                 />
               </div>
             )}
-            {(isOnSale || showBogo || variant?.dailyDrop) && (
+            {(isOnSale || showBogo || variant?.dailyDrop || isLimitedSupply(product.slug)) && (
               <div className="absolute top-2 left-2 z-20 flex flex-col items-start gap-1.5 font-sans text-[10px] leading-none font-bold tracking-wide sm:top-3 sm:left-3 sm:text-[11px]">
                 {variant?.dailyDrop && <DailyDropBadge />}
+                <LimitedSupplyBadge slug={product.slug} short />
                 {showBogo && (
                   <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8B46A]/70 bg-[#0b1c3e] px-2.5 py-1.5 text-[#F5D694] shadow-[0_3px_10px_rgba(0,0,0,0.25)]">
                     <span aria-hidden="true" className="size-1.5 rounded-full bg-[#F1CA7D]" />

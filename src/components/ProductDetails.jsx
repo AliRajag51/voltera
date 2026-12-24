@@ -37,6 +37,7 @@ import { useCatalog } from "@/context/CatalogContext";
 import CardSlider from "./CardSlider";
 import ProductResearchSection from "./ProductResearchSection";
 import TestingBadge from "./TestingBadge";
+import LimitedSupplyBadge from "./LimitedSupplyBadge";
 import { isSkinCare } from "@/lib/skin-care";
 import { categoryLabel, formOverride } from "@/lib/product-form";
 import { trackViewItem } from "@/lib/tracking";
@@ -684,6 +685,7 @@ export default function ProductDetails({ product, fromKit = false }) {
                 <h1 className="font-heading text-primary text-[clamp(28px,3.2vw,45px)] leading-[1.12] font-semibold tracking-[-0.025em]">
                   {product.name}
                 </h1>
+                <LimitedSupplyBadge slug={product.slug} className="mt-3 px-3! py-2! text-[12px]!" />
               </header>
 
               <div className="mt-4 flex flex-wrap items-center gap-2">

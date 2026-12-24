@@ -19,6 +19,7 @@ import { useProducts } from "@/context/CatalogContext";
 import CartKit from "@/components/cart/CartKit";
 import CheckoutButton from "@/components/cart/CheckoutButton";
 import DailyDropBadge from "@/components/DailyDropBadge";
+import LimitedSupplyBadge from "@/components/LimitedSupplyBadge";
 import ShipTodayTimer from "@/components/ShipTodayTimer";
 
 /* ---------------------------------------------------------------------------
@@ -292,6 +293,8 @@ function ManifestLine({ item }) {
           )}
 
           {item.dailyDrop && <DailyDropBadge />}
+
+          {!item.gift && !item.autoFree && <LimitedSupplyBadge slug={item.slug} />}
 
           {item.kitId && (
             <span className="inline-flex w-fit items-center rounded-full border border-[#D8B46A]/60 bg-[#FFF8EC] px-2 py-0.5 font-sans text-[11px] font-bold tabular-nums text-[#8A6418]">

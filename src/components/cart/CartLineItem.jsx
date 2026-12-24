@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LoaderCircle, Minus, Plus, Trash2 } from "lucide-react";
 import { formatCartMoney, useCart } from "@/context/CartContext";
 import DailyDropBadge from "@/components/DailyDropBadge";
+import LimitedSupplyBadge from "@/components/LimitedSupplyBadge";
 
 export default function CartLineItem({ item, onNavigate }) {
   const { updateQuantity, removeItem } = useCart();
@@ -45,6 +46,7 @@ export default function CartLineItem({ item, onNavigate }) {
             </Link>
             <p className="mt-1 text-ng-data text-[#788aa0]">{item.variantLabel}</p>
             {item.dailyDrop && <DailyDropBadge className="mt-1.5" />}
+            {!item.gift && !item.autoFree && <LimitedSupplyBadge slug={item.slug} className="mt-1.5" />}
           </div>
           {/* WooCommerce's line total: it already reflects BOGO and sale prices. */}
           <span className="flex shrink-0 flex-col items-end text-ng-data font-bold text-[var(--navy)]">
