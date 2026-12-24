@@ -32,6 +32,17 @@ const MOVED = [
   ["/shipping-policy-new", "/shipping-policy"],
   ["/thank-you", "/"],
   ["/hello-world", "/"],
+
+  // Blog: WordPress kept posts at the root and had category archives.
+  [
+    "/buy-research-peptides-understanding-laboratory-procurement-requirements",
+    "/blog/buy-research-peptides-understanding-laboratory-procurement-requirements",
+  ],
+  [
+    "/research-peptides-usa-understanding-quality-and-industry-standards",
+    "/blog/research-peptides-usa-understanding-quality-and-industry-standards",
+  ],
+  ["/category/:rest*", "/blog"],
 ];
 
 /* Affiliate pages still live on WordPress. Only www sends visitors there, so
