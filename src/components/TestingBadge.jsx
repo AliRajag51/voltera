@@ -2,7 +2,7 @@
 export default function TestingBadge({ className = "" }) {
   return (
     <p
-      className={`hero-badge inline-flex items-center gap-3 rounded-[14px] px-4 py-2 sm:gap-5 sm:rounded-[16px] sm:px-6 sm:py-3 ${className}`}
+      className={`hero-badge inline-flex shrink-0 items-center gap-3 rounded-[14px] px-4 py-2 sm:gap-5 sm:rounded-[16px] sm:px-6 sm:py-3 ${className}`}
     >
       <span className="hero-badge-number font-heading text-[30px] leading-none font-extrabold tracking-[-0.04em] sm:text-[48px]">
         8X

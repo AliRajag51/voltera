@@ -41,15 +41,18 @@ export default function BogoCountdown({ className = "" }) {
       href="/sales"
       title="Buy 1, get 1 free ends Dec 26, 11:59 PM PT"
       aria-label="Buy 1, get 1 free ends December 26 at 11:59 PM Pacific. Shop the sale."
-      className={`bogo-countdown inline-flex flex-col justify-center gap-1 rounded-[14px] px-3 py-2 sm:gap-1.5 sm:rounded-[16px] sm:px-5 sm:py-3 ${className}`}
+      className={`bogo-countdown inline-flex flex-col justify-center gap-1 shrink rounded-[14px] px-2.5 py-2 sm:gap-1.5 sm:px-5 sm:rounded-[16px] sm:py-3 ${className}`}
     >
       <span className="bogo-countdown-kicker font-heading text-[10px] leading-none font-extrabold tracking-[0.14em] whitespace-nowrap uppercase sm:text-[13px]">
         BOGO ends in
       </span>
-      <span aria-hidden="true" className="font-heading flex items-baseline gap-1 leading-none font-extrabold whitespace-nowrap tabular-nums sm:gap-1.5">
+      <span aria-hidden="true" className="font-heading flex items-baseline gap-0.5 leading-none font-extrabold whitespace-nowrap tabular-nums sm:gap-1.5">
         {(parts ?? partsLeft(0)).map(([value, unit], i) => (
           <span key={unit} className="flex items-baseline">
-            <span className="text-[17px] sm:text-[26px]">{parts ? (i === 0 ? value : pad(value)) : "--"}</span>
+            {/* Fixed slot per number: the font's digits differ in width, so the card would grow and shrink each second. */}
+            <span className={`inline-block text-center text-[16px] sm:text-[26px] ${i === 0 ? "min-w-[1.2ch]" : "w-[2.1ch] sm:w-[2.3ch]"}`}>
+              {parts ? (i === 0 ? value : pad(value)) : "--"}
+            </span>
             <span className="bogo-countdown-unit ml-px text-[10px] font-bold sm:text-[13px]">{unit}</span>
           </span>
         ))}
