@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ChevronRight } from "lucide-react";
 import BogoEnds from "./BogoEnds";
+import { bogoEnded } from "@/lib/bogo-end";
 
 /* ---------------------------------------------------------------------------
    Sales page hero: one navy panel, lit like the product photography.
@@ -144,7 +145,8 @@ export default function BogoBanner({ lead = null, panel = <BogoPanel /> }) {
 
         {lead}
 
-        {panel}
+        {/* Left out of the page once the BOGO has ended, so it never shows. */}
+        {!bogoEnded() && panel}
       </div>
     </header>
   );

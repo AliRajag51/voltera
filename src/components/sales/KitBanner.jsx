@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useCatalog } from "@/context/CatalogContext";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -25,7 +26,9 @@ const VIALS = [
 export default function KitBanner({ bogoOffer = null }) {
   const { items = [], kitOffers } = useCart();
   // As in the kit builder: the shopper's own cart is the last word.
-  const offer = kitOffers || items.some((item) => item.autoFree) ? "match" : bogoOffer;
+  // The free match is the BOGO's: none once it has ended.
+  const { bogoEnded } = useCatalog();
+  const offer = bogoEnded ? null : kitOffers || items.some((item) => item.autoFree) ? "match" : bogoOffer;
   const saves = kitOffers || Boolean(offer);
 
   // Only once WooCommerce really adds a free match for every item.

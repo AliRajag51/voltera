@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCampaignLinks } from "@/app/christmas/draft";
+import { useCatalog } from "@/context/CatalogContext";
 import { ArrowRight, Clock, Gift, Sparkles, Truck, Wallet, Zap } from "lucide-react";
 import BogoEnds, { BOGO_ENDS_TEXT } from "@/components/sales/BogoEnds";
 
@@ -39,11 +40,13 @@ const snowflakes = Array.from({ length: 46 }, (_, i) => ({
 /** `christmas` is the same bar in Christmas colours. */
 export default function AnnouncementBar({ christmas = false }) {
   const links = useCampaignLinks();
+  // After the BOGO ends the bar keeps its other perks; nothing about BOGO stays.
+  const { bogoEnded } = useCatalog();
   const BadgeIcon = christmas ? Gift : Sparkles;
 
   return (
     <aside
-      aria-label="Buy one, get one free offer"
+      aria-label={bogoEnded ? "Current offers" : "Buy one, get one free offer"}
       className={`sale-bar relative isolate z-40 overflow-hidden text-white ${
         christmas ? "sale-bar--christmas" : ""
       }`}
@@ -68,6 +71,7 @@ export default function AnnouncementBar({ christmas = false }) {
       </div>
 
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-3.5 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8">
+        {!bogoEnded && (
         <div className="min-w-0 lg:max-w-[25rem]">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <p className="sale-bar-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold tracking-[0.12em] text-[var(--navy)] uppercase">
@@ -89,6 +93,7 @@ export default function AnnouncementBar({ christmas = false }) {
             cart free. Research Supplies excluded.
           </p>
         </div>
+        )}
 
         <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-5">
           <dl className="sale-bar-steps grid flex-1 grid-cols-3 gap-2 lg:flex lg:gap-3">

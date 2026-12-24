@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useCatalog } from "@/context/CatalogContext";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight, FlaskConical, Gift as GiftIcon } from "lucide-react";
@@ -70,6 +71,17 @@ export function DropList({ items, live = true }) {
 
 /** How a Daily Drop works with the other offers, in small print. */
 export function Terms() {
+  // After the BOGO ends, the small print no longer mentions it.
+  const { bogoEnded } = useCatalog();
+  if (bogoEnded) {
+    return (
+      <ul className={s.terms} aria-label="Offer details">
+        <li>Exclusive Daily Drop price, valid until midnight Central.</li>
+        <li>Daily Drop pricing is locked in and excluded from coupon codes and bundle tier pricing.</li>
+        <li>All other eligible products in your cart still qualify for coupon codes and bundle tier pricing.</li>
+      </ul>
+    );
+  }
   return (
     <ul className={s.terms} aria-label="Offer details">
       <li>Exclusive Daily Drop price, valid until midnight Central.</li>

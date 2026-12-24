@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { getCatalog } from "./catalog";
 import { getActiveDrops } from "./daily-drops";
 import { storeApi } from "./store-api";
+import { bogoEnded } from "@/lib/bogo-end";
 
 /*
  * Is a buy-one-get-one offer running right now?
@@ -104,6 +105,8 @@ const cachedCheck = unstable_cache(checkCart, ["bogo-live-v3"], {
 
 /** "match", "mix", or null: no offer, or it cannot be checked. */
 export async function getBogoOffer() {
+  // The announced end has passed: no offer on the site, whatever the cart says.
+  if (bogoEnded()) return null;
   try {
     const saved = await cachedCheck();
     // A failed refresh keeps the last answer; do not lean on it for long.

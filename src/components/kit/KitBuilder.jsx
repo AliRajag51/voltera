@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 
-import { useProducts } from "@/context/CatalogContext";
+import { useCatalog, useProducts } from "@/context/CatalogContext";
 
 import {
   KIT_OPTIONS,
@@ -49,7 +49,9 @@ export default function KitBuilder({ bogoOffer = null, editKit = "" }) {
   // This shopper's own cart is the last word: WooCommerce adds a free match
   // only for someone who gets the "buy 1, get the same 1 free" offer. The kit
   // offers go to the same people as that offer, so either one is the sign.
-  const offer = kitOffers || cartItems.some((item) => item.autoFree) ? "match" : bogoOffer;
+  // The free match is the BOGO's: none once it has ended.
+  const { bogoEnded } = useCatalog();
+  const offer = bogoEnded ? null : kitOffers || cartItems.some((item) => item.autoFree) ? "match" : bogoOffer;
   const products = useProducts();
   const eligibleProducts = useMemo(
     () => products.filter(isKitEligible),

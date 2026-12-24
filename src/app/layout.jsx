@@ -2,6 +2,7 @@ import CartShell from "@/components/cart/CartShell";
 import { CatalogProvider } from "@/context/CatalogContext";
 import { cookies } from "next/headers";
 import { isBogoKnownLive } from "@/lib/wp/bogo";
+import { bogoEnded } from "@/lib/bogo-end";
 import { getCampaign } from "@/lib/wp/daily-drops";
 import { getVisibleCatalog } from "@/lib/wp/catalog";
 import MembersCatalogPopup from "@/components/MembersCatalogPopup";
@@ -162,7 +163,7 @@ export default async function RootLayout({ children }) {
           />
         </noscript>
         <SiteScripts />
-        <CatalogProvider products={products} signedIn={signedIn} bogoLive={bogoLive} campaign={{ on, now, changesAt }}>
+        <CatalogProvider products={products} signedIn={signedIn} bogoLive={bogoLive} bogoEnded={bogoEnded()} campaign={{ on, now, changesAt }}>
         <CartShell>
           <ResearcherGate />
           {!signedIn && <MembersCatalogPopup />}

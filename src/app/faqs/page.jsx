@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { bogoEnded } from "@/lib/bogo-end";
 import {
   ArrowUpRight,
   ChevronRight,
@@ -49,6 +50,7 @@ const groups = [
     items: [
       {
         question: "How does the Buy 1, Get 1 offer work?",
+        bogo: true,
         answer:
           "While the offer is running, the lowest-priced item in every two eligible items you add is free: add two and one is free, add four and two are free. You can mix and match products. Research Supplies are excluded. The discount is applied automatically in your cart.",
       },
@@ -192,7 +194,7 @@ export default function FAQsPage() {
               </header>
 
               <div className="space-y-3">
-                {items.map(({ question, answer }) => (
+                {items.filter((item) => !(item.bogo && bogoEnded())).map(({ question, answer }) => (
                   <details
                     key={question}
                     className="group border-border hover:border-primary/25 open:border-secondary/40 overflow-hidden rounded-xl border bg-white transition-all duration-300 open:shadow-sm"

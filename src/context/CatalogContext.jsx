@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { BOGO_ENDS_AT } from "@/lib/bogo-end";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 /*
@@ -14,6 +15,7 @@ export function CatalogProvider({
   products = [],
   signedIn = false,
   bogoLive: bogoKnownLive = false,
+  bogoEnded: bogoEndedAtRender = false,
   campaign = null,
   children,
 }) {
@@ -35,6 +37,21 @@ export function CatalogProvider({
   // Whether a buy-one-get-one offer is running. The server usually knows, so
   // badges come with the page; otherwise ask, and until then it reads as "no".
   const [bogoLive, setBogoLive] = useState(bogoKnownLive);
+
+  // The BOGO's announced end (lib/bogo-end). The server says whether it has
+  // passed, so a page rendered after it never shows BOGO at all. A page open at
+  // that moment drops it then, and asks the server for its BOGO-free version.
+  const [bogoOver, setBogoOver] = useState(bogoEndedAtRender);
+  useEffect(() => {
+    if (bogoOver) return;
+    const left = BOGO_ENDS_AT - Date.now();
+    if (left > 2 ** 31 - 1) return;
+    const id = setTimeout(() => {
+      setBogoOver(true);
+      router.refresh();
+    }, Math.max(0, left) + 1000);
+    return () => clearTimeout(id);
+  }, [bogoOver, router]);
 
   useEffect(() => {
     if (bogoKnownLive) {
@@ -65,16 +82,18 @@ export function CatalogProvider({
       signedIn,
       // The Countdown to Christmas is running.
       campaignOn,
+      // The BOGO has ended: hide everything about it.
+      bogoEnded: bogoOver,
       // Bac Water, other research supplies and a Daily Drop are never part of
       // the offer. Pass the strength shown; otherwise it is the default one.
       isBogo: (product, variant = product?.variants?.[product.defaultVariant ?? 0]) =>
-        Boolean(product) && bogoLive && product.form !== "supplies" && !variant?.dailyDrop,
+        Boolean(product) && bogoLive && !bogoOver && product.form !== "supplies" && !variant?.dailyDrop,
       /** Is this variation (or simple product) ID in today's Daily Drop? */
       isDailyDrop: (id) => dropIds.has(Number(id)),
       getProductBySlug: (slug) => bySlug.get(slug) || null,
       getProductById: (id) => byId.get(String(id)) || null,
     };
-  }, [products, signedIn, bogoLive, campaignOn]);
+  }, [products, signedIn, bogoLive, bogoOver, campaignOn]);
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }

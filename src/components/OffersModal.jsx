@@ -4,10 +4,12 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowUpRight, X } from "lucide-react";
 import { SALE_ENDS } from "@/data/sale";
+import { useCatalog } from "@/context/CatalogContext";
 
 const offers = [
   {
     term: "Buy 1, get 1 free",
+    bogo: true,
     text: "Add 2 to your cart, get 1 free. Add 4, get 2 free. Mix and match, lowest priced items are free. Bac Water is excluded from BOGO.",
   },
   {
@@ -20,12 +22,14 @@ const offers = [
   },
   {
     term: "Savings cap",
+    bogo: true,
     text: "BOGO + coupon savings are capped at 50%.",
   },
 ];
 
 export default function OffersModal({ onClose }) {
   const dialogRef = useRef(null);
+  const { bogoEnded } = useCatalog();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -83,7 +87,7 @@ export default function OffersModal({ onClose }) {
 
         <div className="p-5 sm:p-7">
           <dl className="divide-border divide-y">
-            {offers.map(({ term, text }) => (
+            {offers.filter((offer) => !(bogoEnded && offer.bogo)).map(({ term, text }) => (
               <div key={term} className="py-3 first:pt-0">
                 <dt className="font-heading text-base font-semibold">{term}</dt>
                 <dd className="text-primary/85 mt-1 text-ng-body leading-relaxed">

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BOGO_ENDS_AT } from "./BogoEnds";
+import { useCatalog } from "@/context/CatalogContext";
+import { BOGO_ENDS_AT } from "@/lib/bogo-end";
 
 /*
  * Live "BOGO ends in" countdown, sized to sit beside the 8X Testing badge in
@@ -24,16 +25,18 @@ function partsLeft(ms) {
 }
 
 export default function BogoCountdown({ className = "" }) {
+  const { bogoEnded } = useCatalog();
   const [left, setLeft] = useState(null);
 
   useEffect(() => {
+    if (bogoEnded) return undefined;
     const tick = () => setLeft(BOGO_ENDS_AT - Date.now());
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [bogoEnded]);
 
-  if (left !== null && left <= 0) return null;
+  if (bogoEnded || (left !== null && left <= 0)) return null;
   const parts = left === null ? null : partsLeft(left);
 
   return (
