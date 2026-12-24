@@ -21,7 +21,7 @@
  *    moment checkout no longer accepts it. Other credit is not touched.
  *
  * 5. Welcome credit: every new customer account gets $25 store credit, in its
- *    own campaign that ends 14 days after registration (same expiry job as
+ *    own campaign that ends 31 days after registration (same expiry job as
  *    above). Not given to an email that already has a paid order. Switched
  *    off by setting the option voltera_signup_credit to anything but 'on'.
  */
@@ -46,7 +46,7 @@ final class Voltera_Storefront_Fixes {
 	/** Welcome credit for new accounts: option 'on' turns it on; amount and days it lasts. */
 	public const SIGNUP_OPTION = 'voltera_signup_credit';
 	private const SIGNUP_AMOUNT = 25.0;
-	private const SIGNUP_DAYS   = 14;
+	private const SIGNUP_DAYS   = 31;
 	/** User meta: when the welcome credit was given (Unix), so it is never given twice. */
 	private const SIGNUP_META   = '_voltera_signup_credit';
 	/** Campaign keys of welcome credit start with this; one campaign per customer. */
