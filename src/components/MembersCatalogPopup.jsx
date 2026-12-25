@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Check, X } from "lucide-react";
+import { safePath } from "@/lib/wp/safe-path";
 
 /*
  * Members catalog popup — the frontend twin of WordPress's "Members Catalog
@@ -18,12 +19,6 @@ const FEATURES = [
   ["Detailed Information", "Review product and research documentation."],
   ["Quick & Free Access", "Registration only takes a moment."],
 ];
-
-function safePath(value) {
-  if (typeof value !== "string" || !value.startsWith("/")) return "/";
-  if (value.startsWith("//") || value.startsWith("/\\") || /[\r\n]/.test(value)) return "/";
-  return value;
-}
 
 function Popup() {
   const params = useSearchParams();
