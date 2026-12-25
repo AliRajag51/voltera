@@ -1,9 +1,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
-import { isAdministrator } from "./admin";
 import { allowed, ladderTestOn } from "./gift-ladder-test";
-import { isSessionUser, readAuth } from "./session";
+import { readAuth } from "./session";
 import { bridgeApi, bridgeReadApi } from "./store-api";
 
 /*
@@ -41,10 +40,12 @@ async function isAdmin() {
   const visitor = createHash("sha256").update(auth).digest("hex");
   return unstable_cache(
     async () => {
-      const { user } = await bridgeReadApi("/me", { auth }); // a failure is not kept
-      return isSessionUser(user) && (await isAdministrator(user.id));
+      const answer = await bridgeReadApi("/gift-ladder", { auth });
+      // Only a clear answer is kept.
+      if (typeof answer?.admin !== "boolean") throw new Error("WordPress did not say.");
+      return answer.admin;
     },
-    ["gift-admin-v1", visitor],
+    ["gift-admin-v3", visitor],
     { revalidate: ADMIN_KEPT_SECONDS },
   )();
 }

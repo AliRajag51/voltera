@@ -318,6 +318,13 @@ final class Voltera_Gift_Ladder {
 		return 'admins' === $audience ? 'admins' : '';
 	}
 
+	/** Is this storefront sign-in an administrator's? */
+	private static function is_admin_session( string $auth ): bool {
+		$id   = '' !== $auth ? (int) wp_validate_auth_cookie( $auth, 'logged_in' ) : 0;
+		$user = $id ? get_userdata( $id ) : false;
+		return $user && in_array( 'administrator', (array) $user->roles, true );
+	}
+
 	/** Who has the offer now: for the storefront's server only. */
 	public static function routes(): void {
 		if ( ! class_exists( 'NVM_Headless_Bridge' ) ) {
@@ -325,8 +332,9 @@ final class Voltera_Gift_Ladder {
 		}
 		register_rest_route( 'nvm/v1', '/gift-ladder', array(
 			'methods'             => 'POST',
-			'callback'            => static fn () => rest_ensure_response( array(
+			'callback'            => static fn ( $request ) => rest_ensure_response( array(
 				'audience' => self::audience_now(),
+				'admin'    => self::is_admin_session( (string) $request->get_param( 'auth' ) ),
 			) ),
 			'permission_callback' => array( 'NVM_Headless_Bridge', 'rest_permission' ),
 		) );
