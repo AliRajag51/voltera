@@ -9,6 +9,7 @@ import CartLineItem from "./CartLineItem";
 import CartSuggestions from "./CartSuggestions";
 import CheckoutButton from "./CheckoutButton";
 import FreeShippingProgress from "./FreeShippingProgress";
+import GiftLadder from "./GiftLadder";
 import ShipTodayTimer from "@/components/ShipTodayTimer";
 
 export default function CartDrawer() {
@@ -21,6 +22,7 @@ export default function CartDrawer() {
     looseItems,
     itemCount,
     subtotal,
+    fees,
     hydrated,
     busy,
     error,
@@ -188,6 +190,7 @@ export default function CartDrawer() {
           <div className="flex min-h-0 min-w-0 flex-col">
             <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pt-3 pb-6 sm:px-5">
               <FreeShippingProgress compact />
+              <GiftLadder className="mt-3" />
 
               {error && (
                 <p role="alert" className="text-ng-data mt-3 font-sans text-red-600">
@@ -242,6 +245,17 @@ export default function CartDrawer() {
 
             {items.length > 0 && (
               <footer className="border-border shrink-0 border-t bg-white px-3.5 py-4 shadow-[0_-12px_24px_rgba(1,17,59,0.04)] sm:px-5">
+                {fees
+                  .filter((fee) => fee.amount < 0)
+                  .map((fee) => (
+                    <p
+                      key={fee.key}
+                      className="text-ng-data mb-2.5 flex justify-between gap-3 rounded-xl bg-[#FFF3D6] px-3 py-2 font-sans font-bold text-[#8A6418]"
+                    >
+                      <span>{fee.name}</span>
+                      <span className="tabular-nums">−{formatCartMoney(-fee.amount)}</span>
+                    </p>
+                  ))}
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <span className="text-primary text-ng-data font-sans font-bold">

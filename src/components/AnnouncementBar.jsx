@@ -41,7 +41,7 @@ const snowflakes = Array.from({ length: 46 }, (_, i) => ({
 export default function AnnouncementBar({ christmas = false }) {
   const links = useCampaignLinks();
   // After the BOGO ends the bar keeps its other perks; nothing about BOGO stays.
-  const { bogoEnded } = useCatalog();
+  const { bogoEnded, giftDay } = useCatalog();
   const BadgeIcon = christmas ? Gift : Sparkles;
 
   return (
@@ -132,7 +132,8 @@ export default function AnnouncementBar({ christmas = false }) {
           >
             {christmas && (
               <p className="inline-flex items-center gap-1.5 text-[13px] font-bold whitespace-nowrap text-[#f5d694]">
-                <Gift size={15} aria-hidden="true" />9 Days. 9 Mystery Offers.
+                <Gift size={15} aria-hidden="true" />
+                {giftDay ? "Today: 10% off + free gifts" : "9 Days. 9 Mystery Offers."}
               </p>
             )}
             <Link

@@ -54,7 +54,22 @@ export const EMPTY_CART = Object.freeze({
   // null: WooCommerce has not been asked yet.
   kitOffers: null,
   kits: [],
+  // null: this shopper has no gift ladder.
+  giftLadder: null,
 });
+
+/* WordPress decides who sees the ladder, what counts and which gifts there are. */
+function normalizeLadder(data) {
+  if (data?.active !== true || !Array.isArray(data.tiers)) return null;
+  return {
+    spend: Number(data.spend) || 0,
+    tiers: data.tiers.map((tier) => ({
+      min: Number(tier.min),
+      chosen: Number(tier.chosen) || null,
+      gifts: (tier.gifts || []).map(Number),
+    })),
+  };
+}
 
 export function normalizeCart(cart) {
   if (!cart || typeof cart !== "object") return { ...EMPTY_CART };
@@ -83,6 +98,8 @@ export function normalizeCart(cart) {
     const free = lineTotal === 0 && wasTotal != null;
     // From the "Voltera Kit & Bundle Offers" plugin: which kit a line belongs to.
     const kitData = item.extensions?.["voltera-kit"] || {};
+    // The gift ladder level (in dollars) a free gift was chosen at.
+    const giftTier = Number(item.extensions?.["voltera-gift-ladder"]?.tier) || null;
 
     return {
       key: item.key,
@@ -99,7 +116,8 @@ export function normalizeCart(cart) {
       lineTotal,
       wasTotal,
       free,
-      gift: free && slug === GIFT_SLUG,
+      gift: giftTier != null || (free && slug === GIFT_SLUG),
+      giftTier,
       kit: typeof kitData.kit === "string" && kitData.kit ? kitData.kit : null,
       kitGift: kitData.gift === true,
       // The shop price before a kit or bundle discount.
@@ -147,6 +165,7 @@ export function normalizeCart(cart) {
       size: Number(kit.size),
       percent: Number(kit.percent),
     })),
+    giftLadder: normalizeLadder(cart.extensions?.["voltera-gift-ladder"]),
     currency: totals.currency_code || "USD",
   };
 }

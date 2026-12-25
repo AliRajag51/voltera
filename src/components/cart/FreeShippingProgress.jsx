@@ -5,15 +5,14 @@ import { Truck, Check, Sparkles } from "lucide-react";
 import { CART_SETTINGS, formatCartMoney, useCart } from "@/context/CartContext";
 
 export default function FreeShippingProgress({ compact = false }) {
-  const { remaining, freeShippingProgress, qualifiesForFreeShipping } =
-    useCart();
+  const { remaining, freeShippingProgress, qualifiesForFreeShipping } = useCart();
 
   const progress = Math.max(0, Math.min(100, freeShippingProgress));
 
   return (
     <div
       className={`relative isolate overflow-hidden rounded-[18px] border border-[#C9953D]/20 bg-[linear-gradient(125deg,var(--navy-deep)_0%,var(--navy)_55%,var(--navy-soft)_100%)] text-white shadow-[0_8px_25px_rgba(1,17,59,0.12)] ${
-        compact ? "p-4" : "p-5"
+        compact ? "px-4 py-3" : "p-5"
       }`}
     >
       <div
@@ -31,7 +30,7 @@ export default function FreeShippingProgress({ compact = false }) {
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E8C77B]/60 to-transparent"
       />
 
-      <div className="relative z-10 flex items-start gap-3">
+      <div className="relative z-10 flex items-center gap-3">
         <span
           className={`flex size-10 shrink-0 items-center justify-center rounded-xl border transition-colors duration-300 ${
             qualifiesForFreeShipping
@@ -47,56 +46,50 @@ export default function FreeShippingProgress({ compact = false }) {
         </span>
 
         <div className="min-w-0 flex-1">
-          <p className="font-sans text-ng-data leading-[1.7] font-semibold text-white">
+          <p className="text-ng-data font-sans leading-snug font-semibold text-white">
             {qualifiesForFreeShipping ? (
               <span className="flex flex-wrap items-center gap-1.5">
                 You've unlocked free shipping!
-                <Sparkles
-                  size={15}
-                  className="text-[#E8C77B]"
-                  aria-hidden="true"
-                />
+                <Sparkles size={15} className="text-[#E8C77B]" aria-hidden="true" />
               </span>
             ) : (
               <>
                 You're{" "}
-                <strong className="font-bold text-[#E8C77B]">
-                  {formatCartMoney(remaining)}
-                </strong>{" "}
+                <strong className="font-bold text-[#E8C77B]">{formatCartMoney(remaining)}</strong>{" "}
                 away from free shipping
               </>
             )}
           </p>
 
-          <div
-            role="progressbar"
-            aria-label="Free shipping progress"
-            aria-valuenow={Math.round(progress)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="mt-3 h-[7px] overflow-hidden rounded-full bg-white/15"
-          >
+          {/* The percent sits at the end of the bar, not on a line of its own. */}
+          <div className="mt-2 flex items-center gap-2.5">
             <div
-              className="h-full rounded-full bg-[linear-gradient(90deg,#C9953D_0%,#D9AA57_55%,#E8C77B_100%)] transition-[width] duration-700 ease-out"
-              style={{
-                width: `${progress}%`,
-              }}
-            />
-          </div>
-
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-            <p className="font-sans text-ng-data leading-relaxed text-white/65">
-              Free shipping over{" "}
-              <span className="font-semibold text-white/90">
-                {formatCartMoney(CART_SETTINGS.freeShippingThreshold)}
-              </span>{" "}
-              · Before taxes
-            </p>
-
-            <span className="font-sans text-ng-data font-bold text-[#E8C77B]">
+              role="progressbar"
+              aria-label="Free shipping progress"
+              aria-valuenow={Math.round(progress)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="h-[6px] min-w-0 flex-1 overflow-hidden rounded-full bg-white/15"
+            >
+              <div
+                className="h-full rounded-full bg-[linear-gradient(90deg,#C9953D_0%,#D9AA57_55%,#E8C77B_100%)] transition-[width] duration-700 ease-out"
+                style={{
+                  width: `${progress}%`,
+                }}
+              />
+            </div>
+            <span className="shrink-0 font-sans text-[13px] leading-none font-bold text-[#E8C77B] tabular-nums">
               {Math.round(progress)}%
             </span>
           </div>
+
+          <p className="mt-1.5 mb-0 font-sans text-[12.5px] leading-snug text-white/65">
+            Free shipping over{" "}
+            <span className="font-semibold text-white/90">
+              {formatCartMoney(CART_SETTINGS.freeShippingThreshold)}
+            </span>{" "}
+            · Before taxes
+          </p>
         </div>
       </div>
     </div>

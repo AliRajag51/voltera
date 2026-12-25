@@ -21,6 +21,7 @@ export function CatalogProvider({
 }) {
   const router = useRouter();
   const campaignOn = campaign?.on === true;
+  const giftDay = campaign?.giftDay === true;
   const changesAt = campaign?.changesAt ?? null;
   const serverNow = campaign?.now ?? 0;
 
@@ -82,6 +83,7 @@ export function CatalogProvider({
       signedIn,
       // The Countdown to Christmas is running.
       campaignOn,
+      giftDay,
       // The BOGO has ended: hide everything about it.
       bogoEnded: bogoOver,
       // Bac Water, other research supplies and a Daily Drop are never part of
@@ -93,7 +95,7 @@ export function CatalogProvider({
       getProductBySlug: (slug) => bySlug.get(slug) || null,
       getProductById: (id) => byId.get(String(id)) || null,
     };
-  }, [products, signedIn, bogoLive, bogoOver, campaignOn]);
+  }, [products, signedIn, bogoLive, bogoOver, campaignOn, giftDay]);
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }

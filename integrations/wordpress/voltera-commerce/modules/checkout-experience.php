@@ -275,7 +275,7 @@ final class Voltera_Checkout_Experience {
 		$paid    = (float) ( $item['line_subtotal'] ?? 0 );
 		$product = wc_get_product( ! empty( $item['variation_id'] ) ? $item['variation_id'] : $item['product_id'] );
 		$regular = $product ? (float) $product->get_price( 'edit' ) * (float) $item['quantity'] : 0.0;
-		$gift    = ! empty( $item['vko_gift'] ) || ! empty( $item['vlo_gift'] ) || ! empty( $item['vtgr_gift'] );
+		$gift    = ! empty( $item['vko_gift'] ) || ! empty( $item['vlo_gift'] ) || ! empty( $item['vtgr_gift'] ) || ! empty( $item['vgl_gift'] );
 		$bogo    = ! empty( $item['wdr_free_product'] );
 		$zero    = $paid < 0.005 && $regular > 0;
 		$was     = $regular - $paid > 0.005 ? '<del>' . wc_price( $regular ) . '</del> ' : '';

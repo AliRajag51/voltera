@@ -62,6 +62,7 @@ const EMPTY = {
   coupons: [],
   kitOffers: null,
   kits: [],
+  giftLadder: null,
 };
 
 // How long to wait for more clicks on +/- before sending one update.
@@ -479,6 +480,9 @@ export function CartProvider({ children }) {
   const applyCoupon = useCallback((code) => run({ action: "apply-coupon", code }), [run]);
   const removeCoupon = useCallback((code) => run({ action: "remove-coupon", code }), [run]);
 
+  /** Choose or change a gift ladder level's free gift; without an `id`, take it out. */
+  const chooseGift = useCallback((tier, id = 0) => run({ action: "gift", tier, id }), [run]);
+
   /** Remove a kit: its items, their free matches and its Bac Water. */
   const removeKit = useCallback(
     async (id) => {
@@ -544,6 +548,7 @@ export function CartProvider({ children }) {
       // Everything that is not part of a kit.
       looseItems: items.filter((item) => !inKit.has(item.kit)),
       kitOffers,
+      giftLadder: cart.giftLadder || null,
       itemCount: cart.itemCount,
       subtotal,
       discount: cart.discount,
@@ -566,6 +571,7 @@ export function CartProvider({ children }) {
       clearCart,
       applyCoupon,
       removeCoupon,
+      chooseGift,
       refresh,
       openCart,
       closeCart,
@@ -595,6 +601,7 @@ export function CartProvider({ children }) {
     clearCart,
     applyCoupon,
     removeCoupon,
+    chooseGift,
     refresh,
     openCart,
     closeCart,

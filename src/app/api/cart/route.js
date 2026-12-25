@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { storeApi } from "@/lib/wp/store-api";
 import { normalizeCart, EMPTY_CART } from "@/lib/wp/cart";
+import { chooseTestGift, ladderTestOn, withTestLadder } from "@/lib/wp/gift-ladder-test";
 import {
   AUTH_COOKIE,
   TOKEN_COOKIE,
@@ -21,6 +22,7 @@ import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
  *                  { action: "remove", key }
  *                  { action: "apply-coupon" | "remove-coupon", code }
  *                  { action: "kit", op: "add" | "replace" | "remove", kit, size, items }
+ *                  { action: "gift", tier, id }   (id 0 takes the gift out)
  *                  { action: "clear" }
  *
  * Writes are sent once and never replayed: a lost answer does not prove
@@ -38,8 +40,11 @@ async function heldToken() {
   };
 }
 
-function reply(cart, token, auth, status = 200) {
-  const response = NextResponse.json({ cart }, { status, headers: noStore });
+async function reply(cart, token, auth, status = 200) {
+  const response = NextResponse.json(
+    { cart: ladderTestOn ? await withTestLadder(cart) : cart },
+    { status, headers: noStore },
+  );
   if (token) setCartToken(response, token, auth);
   return response;
 }
@@ -211,6 +216,34 @@ export async function POST(request) {
         setCartToken(response, error.token || token, auth);
         return response;
       }
+    }
+
+    if (action === "gift") {
+      if (!token) return refusal("Your cart has expired.", 409, null, auth, { ...EMPTY_CART });
+      const data = {
+        tier: Math.floor(Number(payload.tier) || 0),
+        id: Math.floor(Number(payload.id) || 0),
+      };
+      if (ladderTestOn) {
+        const current = await storeApi("/cart", { token, retry: false });
+        const { cart, choices, error } = await chooseTestGift(normalizeCart(current.data), data);
+        if (error) return refusal(error, 400, current.token, auth);
+        const response = NextResponse.json({ cart }, { headers: noStore });
+        setCartToken(response, current.token, auth);
+        response.cookies.set("gift_ladder_test", JSON.stringify(choices), { httpOnly: true, path: "/" });
+        return response;
+      }
+      const result = await storeApi("/cart/extensions", {
+        method: "POST",
+        body: { namespace: "voltera-gift-ladder", data },
+        token,
+      }).catch((error) => {
+        // Not for this shopper: never to be mistaken for an expired cart.
+        if (error.code === "voltera_gift_refused" && error.status === 403) error.status = 400;
+        throw error;
+      });
+      const after = await settled(result);
+      return reply(after.cart, after.token, auth);
     }
 
     if (action === "update" || action === "remove") {

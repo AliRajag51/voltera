@@ -18,6 +18,7 @@ import { formatCartMoney, useCart, useViewCart } from "@/context/CartContext";
 import { useProducts } from "@/context/CatalogContext";
 import CartKit from "@/components/cart/CartKit";
 import CheckoutButton from "@/components/cart/CheckoutButton";
+import GiftLadder, { GiftLineControls } from "@/components/cart/GiftLadder";
 import DailyDropBadge from "@/components/DailyDropBadge";
 import LimitedSupplyBadge from "@/components/LimitedSupplyBadge";
 import ShipTodayTimer from "@/components/ShipTodayTimer";
@@ -303,7 +304,9 @@ function ManifestLine({ item }) {
           )}
         </div>
 
-        {item.gift || item.autoFree ? (
+        {item.giftTier ? (
+          <GiftLineControls item={item} />
+        ) : item.gift || item.autoFree ? (
           <div>
             <span className="text-ng-data inline-flex h-9 items-center rounded-full bg-[#FFF3D6] px-3.5 font-semibold text-[#8A6418]">
               {item.gift ? "1 gift" : `${item.quantity} free with BOGO`}
@@ -575,6 +578,7 @@ export default function CartPageClient() {
 
                 <div className="mb-5">
                   <ShippingGauge />
+                  <GiftLadder className="mt-3" />
                 </div>
 
                 <div className="mb-5">

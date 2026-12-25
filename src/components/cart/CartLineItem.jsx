@@ -6,6 +6,7 @@ import { LoaderCircle, Minus, Plus, Trash2 } from "lucide-react";
 import { formatCartMoney, useCart } from "@/context/CartContext";
 import DailyDropBadge from "@/components/DailyDropBadge";
 import LimitedSupplyBadge from "@/components/LimitedSupplyBadge";
+import { GiftLineControls } from "./GiftLadder";
 
 export default function CartLineItem({ item, onNavigate }) {
   const { updateQuantity, removeItem } = useCart();
@@ -75,7 +76,11 @@ export default function CartLineItem({ item, onNavigate }) {
             )}
           </span>
         </div>
-        {item.gift || item.autoFree ? (
+        {item.giftTier ? (
+          <div className="mt-3">
+            <GiftLineControls item={item} />
+          </div>
+        ) : item.gift || item.autoFree ? (
           <div className="mt-3">
             <span className="text-ng-data inline-flex h-9 items-center rounded-full bg-[#FFF3D6] px-3.5 font-semibold text-[#8A6418]">
               {item.gift ? "1 gift" : `${item.quantity} free with BOGO`}
