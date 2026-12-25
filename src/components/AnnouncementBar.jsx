@@ -133,7 +133,7 @@ export default function AnnouncementBar({ christmas = false }) {
             {christmas && (
               <p className="inline-flex items-center gap-1.5 text-[13px] font-bold whitespace-nowrap text-[#f5d694]">
                 <Gift size={15} aria-hidden="true" />
-                {giftDay ? "Today: 10% off + free gifts" : "9 Days. 9 Mystery Offers."}
+                {giftDay ? "Today: BOGO + 10% off + free gifts" : "9 Days. 9 Mystery Offers."}
               </p>
             )}
             <Link

@@ -65,7 +65,7 @@ export default function GiftOffer({ serverNow, previewDay = null, className = ""
             id="gift-offer-heading"
             className="font-heading mt-1.5 mb-0 text-[26px] leading-[1.12] font-semibold tracking-[-0.035em] text-balance text-white sm:text-[34px]"
           >
-            10% off everything + free gifts
+            BOGO + 10% OFF + FREE Gifts
           </h2>
         </div>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -116,8 +116,12 @@ export default function GiftOffer({ serverNow, previewDay = null, className = ""
       </ol>
 
       <p className="mt-4 mb-0 font-sans text-[13px] leading-relaxed text-white/85">
-        Choose one gift at each level in your cart. The 10% comes off by itself, and levels count
-        your products after all discounts. Ends midnight Central.{" "}
+        <strong className="font-bold text-white">
+          10% off all products is applied automatically at checkout, in addition to BOGO. No code needed.
+        </strong>{" "}
+        Each level unlocks 1 free gift from its own list, for a total of {GIFT_TIERS.length} free
+        gifts at ${GIFT_TIERS.at(-1)[0]}. Choose your gifts in the cart. Levels count your products
+        after all discounts. Ends midnight Central.{" "}
         <span className="font-semibold text-[#ffe1a0]">For laboratory research use only.</span>
       </p>
     </section>
