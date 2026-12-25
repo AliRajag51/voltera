@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useProducts } from "@/context/CatalogContext";
 import { queueWelcome } from "@/lib/welcome";
+import { safePath } from "@/lib/wp/safe-path";
 import { CheckoutLoader } from "@/components/cart/CheckoutButton";
 import { GoogleButton, GoogleLink } from "@/components/account/GoogleSignIn";
 
@@ -843,11 +844,7 @@ function Password({ reset = null, onSuccess, googleLogin = false }) {
   );
 }
 /* Only same-origin relative paths are ever followed after sign-in. */
-function safeFrom(value) {
-  if (typeof value !== "string" || !value.startsWith("/")) return null;
-  if (value.startsWith("//") || value.startsWith("/\\") || /[\r\n]/.test(value)) return null;
-  return value;
-}
+const safeFrom = (value) => safePath(value, null);
 
 const NOTICES = {
   signin_to_checkout: "Sign in to check out. Your cart is saved.",
