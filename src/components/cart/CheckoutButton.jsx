@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LockKeyhole, PackageCheck, ShieldCheck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { LadderDialog, useLadder } from "./GiftLadder";
 import styles from "./checkout-loader.module.css";
 
 /*
@@ -11,6 +12,9 @@ import styles from "./checkout-loader.module.css";
  * used to sit still until then, so customers pressed again (client, 2026-12-16).
  * From the press until checkout replaces this page, a loader says what is going
  * on.
+ *
+ * While a Christmas gift that was earned has not been chosen, the press opens
+ * the gifts first, and checkout follows from there (client, 2026-12-25).
  */
 
 // After this long, offer the link again in case the connection has stalled.
@@ -34,6 +38,9 @@ const COPY = {
 export default function CheckoutButton({ className = "", children }) {
   const { busy, items, error } = useCart();
   const [phase, setPhase] = useState(null); // null, "saving" or "opening"
+  const [choosing, setChoosing] = useState(false);
+  const ladder = useLadder();
+  const toChoose = ladder?.toChoose || 0;
 
   // Coming back from checkout can restore this page exactly as it was left.
   useEffect(() => {
@@ -49,11 +56,27 @@ export default function CheckoutButton({ className = "", children }) {
       setPhase(null); // the cart shows why
       return;
     }
+    if (toChoose) {
+      setPhase(null);
+      setChoosing(true);
+      return;
+    }
     setPhase("opening");
     window.location.assign("/checkout");
-  }, [phase, busy, error, items.length]);
+  }, [phase, busy, error, items.length, toChoose]);
+
+  const goToCheckout = () => {
+    setChoosing(false);
+    setPhase("opening");
+    window.location.assign("/checkout");
+  };
 
   const press = (event) => {
+    if (toChoose && !busy && !phase) {
+      event.preventDefault();
+      setChoosing(true);
+      return;
+    }
     // A new tab or window leaves this page as it is.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (phase) {
@@ -71,6 +94,9 @@ export default function CheckoutButton({ className = "", children }) {
       <a href="/checkout" onClick={press} aria-busy={Boolean(phase)} className={className}>
         {children}
       </a>
+      {choosing && ladder && (
+        <LadderDialog ladder={ladder} onClose={() => setChoosing(false)} onCheckout={goToCheckout} />
+      )}
       {phase && <CheckoutLoader phase={phase} />}
     </>
   );

@@ -15,6 +15,8 @@ import { giftName } from "@/data/gift-tiers";
  *
  *   <GiftLadder />        the strip in the cart, which opens the ladder
  *   <GiftLineControls />  the level and "Remove" on a gift's own cart line
+ *   <LadderDialog />      also opened by the checkout button while a gift that
+ *                         was earned has not been chosen (client, 2026-12-25)
  */
 
 const GOLD_BAR = "bg-[linear-gradient(90deg,#C9953D_0%,#D9AA57_55%,#E8C77B_100%)]";
@@ -26,7 +28,7 @@ const short = (value) => formatCartMoney(value).replace(/\.00$/, "");
 const OFFER_DAY = "December 25 only";
 const OFFER_ENDS = "Ends 11:59 PM Central";
 
-function useLadder() {
+export function useLadder() {
   const { giftLadder } = useCart();
   return useMemo(() => {
     if (!giftLadder?.tiers.length) return null;
@@ -133,10 +135,12 @@ export default function GiftLadder({ className = "" }) {
 
 /* ------------------------------------------------------------ the ladder */
 
-function LadderDialog({ ladder, onClose }) {
+/** With `onCheckout`, the gifts earned are chosen here before checkout opens. */
+export function LadderDialog({ ladder, onClose, onCheckout = null }) {
   const { busy, chooseGift } = useCart();
   const products = useProducts();
   const dialogRef = useRef(null);
+  const listRef = useRef(null);
   const [choosing, setChoosing] = useState(null); // "level:id" on its way
   const [message, setMessage] = useState("");
 
@@ -150,6 +154,14 @@ function LadderDialog({ ladder, onClose }) {
     [products],
   );
 
+  // On the way to checkout only the levels reached matter. A level whose gifts
+  // cannot be shown never holds up an order.
+  const levels = onCheckout ? ladder.tiers.filter((tier) => tier.unlocked) : ladder.tiers;
+  const waiting = levels.filter(
+    (tier) => tier.unlocked && !tier.chosen && tier.gifts.some((id) => byId.has(id)),
+  );
+  const nextLevel = waiting[0]?.min;
+
   useEffect(() => {
     const dialog = dialogRef.current;
     const overflow = document.body.style.overflow;
@@ -159,6 +171,17 @@ function LadderDialog({ ladder, onClose }) {
       document.body.style.overflow = overflow;
     };
   }, []);
+
+  // After each choice, bring the next level that needs one into view.
+  const guided = Boolean(onCheckout);
+  useEffect(() => {
+    const list = listRef.current;
+    const level = guided && nextLevel && list?.querySelector(`[data-level="${nextLevel}"]`);
+    if (!level) return;
+    const top = list.scrollTop + level.getBoundingClientRect().top - list.getBoundingClientRect().top - 12;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    list.scrollTo({ top, behavior: still ? "auto" : "smooth" });
+  }, [guided, nextLevel]);
 
   async function choose(tier, id) {
     if (busy || choosing) return;
@@ -206,13 +229,30 @@ function LadderDialog({ ladder, onClose }) {
                 id="gift-ladder-title"
                 className="font-heading text-[21px] leading-tight font-semibold tracking-tight text-white sm:text-[25px]"
               >
-                Your Christmas gifts
+                {onCheckout ? `Choose your free gift${ladder.unlocked === 1 ? "" : "s"}` : "Your Christmas gifts"}
               </h2>
               <p className="mt-1 font-sans text-[13.5px] leading-snug text-white/75" aria-live="polite">
-                <strong className="font-bold text-white">{formatCartMoney(ladder.spend)}</strong> after
-                discounts · {ladder.unlocked} of {ladder.tiers.length} unlocked
-                {ladder.toChoose > 0 && (
-                  <strong className="font-bold text-[#E8C77B]"> · {ladder.toChoose} to choose</strong>
+                {onCheckout ? (
+                  waiting.length ? (
+                    <>
+                      You earned{" "}
+                      <strong className="font-bold text-[#E8C77B]">
+                        {plural(ladder.unlocked, "free gift")}
+                      </strong>
+                      . Choose 1 from {ladder.unlocked === 1 ? "this list" : "each list"}, then continue
+                      to checkout.
+                    </>
+                  ) : (
+                    "All set. Your free gifts are in your cart."
+                  )
+                ) : (
+                  <>
+                    <strong className="font-bold text-white">{formatCartMoney(ladder.spend)}</strong>{" "}
+                    after discounts · {ladder.unlocked} of {ladder.tiers.length} unlocked
+                    {ladder.toChoose > 0 && (
+                      <strong className="font-bold text-[#E8C77B]"> · {ladder.toChoose} to choose</strong>
+                    )}
+                  </>
                 )}
               </p>
             </div>
@@ -227,14 +267,17 @@ function LadderDialog({ ladder, onClose }) {
           </div>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
+        <div
+          ref={listRef}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6"
+        >
           <ol className="m-0 list-none p-0">
-            {ladder.tiers.map((tier, index) => (
+            {levels.map((tier, index) => (
               <Level
                 key={tier.min}
                 tier={tier}
                 number={index + 1}
-                last={index === ladder.tiers.length - 1}
+                last={index === levels.length - 1}
                 byId={byId}
                 choosing={choosing}
                 disabled={busy || Boolean(choosing)}
@@ -250,13 +293,40 @@ function LadderDialog({ ladder, onClose }) {
               {message}
             </p>
           )}
-          <button
-            type="button"
-            onClick={() => dialogRef.current.close()}
-            className="btn-primary h-12 w-full font-sans text-[15px] font-bold"
-          >
-            Back to cart
-          </button>
+          {onCheckout ? (
+            <>
+              <button
+                type="button"
+                disabled={waiting.length > 0 || busy || Boolean(choosing)}
+                onClick={onCheckout}
+                className="btn-primary h-12 w-full font-sans text-[15px] font-bold disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {choosing
+                  ? "Adding your gift…"
+                  : waiting.length
+                    ? `Choose ${plural(waiting.length, "free gift")} to continue`
+                    : "Continue to checkout"}
+              </button>
+              {/* A gift that could not be added must not stop the order. */}
+              {message && waiting.length > 0 && !choosing && (
+                <button
+                  type="button"
+                  onClick={onCheckout}
+                  className="mt-2.5 block w-full text-center font-sans text-[13.5px] font-semibold text-[var(--navy)] underline underline-offset-2"
+                >
+                  Continue without this gift
+                </button>
+              )}
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => dialogRef.current.close()}
+              className="btn-primary h-12 w-full font-sans text-[15px] font-bold"
+            >
+              Back to cart
+            </button>
+          )}
           <p className="mt-2.5 mb-0 text-center font-sans text-[11px] font-semibold tracking-[0.12em] text-[var(--gold-deep)] uppercase">
             ◆ For laboratory research use only
           </p>
@@ -271,7 +341,7 @@ function Level({ tier, number, last, byId, choosing, disabled, onChoose }) {
   const gifts = tier.gifts.map((id) => ({ id, ...byId.get(id) })).filter((gift) => gift.product);
 
   return (
-    <li className="relative pb-7 pl-12 last:pb-1">
+    <li data-level={tier.min} className="relative pb-7 pl-12 last:pb-1">
       {!last && (
         <span
           aria-hidden="true"
