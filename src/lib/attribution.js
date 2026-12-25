@@ -47,6 +47,8 @@ const PAYMENT_HOSTS = [
   "usapayments.com",
   "zellepay.com",
 ];
+/* "Continue with Google" returns from here; it is not a Google search. */
+const SIGN_IN_HOSTS = ["accounts.google.com"];
 const SEARCH_ENGINES = [
   [/(^|\.)google\.[a-z.]+$/, "google"],
   [/(^|\.)bing\.com$/, "bing"],
@@ -95,7 +97,12 @@ function matchesHost(host, list) {
 }
 
 export function isInternalHost(host) {
-  return !host || matchesHost(host, INTERNAL_HOSTS) || matchesHost(host, PAYMENT_HOSTS);
+  return (
+    !host ||
+    matchesHost(host, INTERNAL_HOSTS) ||
+    matchesHost(host, PAYMENT_HOSTS) ||
+    matchesHost(host, SIGN_IN_HOSTS)
+  );
 }
 
 /**

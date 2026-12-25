@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import AccountClient from "@/components/account/AccountClient";
+import { googleConfig } from "@/lib/wp/google-auth";
 
 export const metadata = {
   title: "My Account | Voltera Sciences",
@@ -16,7 +17,10 @@ export default async function AccountPage({ params }) {
         </main>
       }
     >
-      <AccountClient section={section[0] || "dashboard"} />
+      <AccountClient
+        section={section[0] || "dashboard"}
+        googleLogin={googleConfig() !== null}
+      />
     </Suspense>
   );
 }

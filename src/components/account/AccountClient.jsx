@@ -23,6 +23,7 @@ import {
 import { useProducts } from "@/context/CatalogContext";
 import { queueWelcome } from "@/lib/welcome";
 import { CheckoutLoader } from "@/components/cart/CheckoutButton";
+import { GoogleButton, GoogleLink } from "@/components/account/GoogleSignIn";
 
 const nav = [
   { slug: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -144,7 +145,7 @@ function Empty({ icon: Icon, title, description, href, action }) {
     </div>
   );
 }
-function AuthForms({ section, onSuccess }) {
+function AuthForms({ section, onSuccess, googleLogin = false, from = null }) {
   // Each form keeps its own values: typing in one never fills the other.
   const [login, setLogin] = useState({ email: "", password: "", code: "" });
   // Shown only when WordPress says this account needs a two-factor code.
@@ -250,6 +251,7 @@ function AuthForms({ section, onSuccess }) {
         <p className="text-muted mt-2 text-ng-body">
           Sign in with the email you order with.
         </p>
+        {googleLogin && <GoogleButton from={from} />}
         <form onSubmit={(e) => submit(e, "login")} className="mt-7 space-y-5">
           <Field
             label="Email"
@@ -312,6 +314,7 @@ function AuthForms({ section, onSuccess }) {
             Register today and get your 15%-off coupon code instantly.
           </span>
         </div>
+        {googleLogin && <GoogleButton from={from} offerEmails />}
         <form
           onSubmit={(e) => submit(e, "register")}
           className="mt-7 space-y-5"
@@ -760,7 +763,7 @@ function Details({ user, reload }) {
     </Panel>
   );
 }
-function Password({ reset = null, onSuccess }) {
+function Password({ reset = null, onSuccess, googleLogin = false }) {
   const resetToken = reset?.key ? reset : null;
   const [form, setForm] = useState({
       current_password: "",
@@ -824,6 +827,12 @@ function Password({ reset = null, onSuccess }) {
           onChange={change}
         />
         <Button busy={busy}>Update password</Button>
+        {googleLogin && !resetToken && (
+          <p className="text-muted text-ng-body leading-7">
+            Joined with Google and never set a password? Sign out, then choose
+            &ldquo;Forgot password?&rdquo; on the sign-in page to create one.
+          </p>
+        )}
         {notice && (
           <p role="status" className="text-primary text-ng-body">
             {notice}
@@ -844,7 +853,21 @@ const NOTICES = {
   signin_to_checkout: "Sign in to check out. Your cart is saved.",
   session_expired_at_checkout: "Your session expired. Sign in again to finish checking out.",
   auth_return_failed: "That sign-in link has expired. Please sign in again.",
+  google_failed: "Google sign-in did not work. Please try again, or use your email and password.",
+  google_use_password: "Please sign in to this account with your email and password.",
+  google_email: "Your Google account has no verified email address. Please use your email and password.",
+  google_denied: "This account cannot sign in here.",
+  google_closed: "Account registration is not open.",
 };
+
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** True once, on the first page after Google created an account (g_new cookie). */
+function takeGoogleSignUp() {
+  if (!/(?:^|; )g_new=1/.test(document.cookie)) return false;
+  document.cookie = "g_new=; path=/; max-age=0";
+  return true;
+}
 
 /* The Advanced Coupons balance WordPress sends with the account. Hidden until
    it does, and while it is zero. */
@@ -881,7 +904,7 @@ function StoreCredit({ amount }) {
   );
 }
 
-export default function AccountClient({ section = "dashboard" }) {
+export default function AccountClient({ section = "dashboard", googleLogin = false }) {
   const router = useRouter(),
     params = useSearchParams();
   // WooCommerce reset links carry ?key=…&id=… (or &login=…).
@@ -908,6 +931,18 @@ export default function AccountClient({ section = "dashboard" }) {
   useEffect(() => {
     reload();
   }, [reload]);
+  // A new account made with Google: the same steps as after the sign-up form.
+  useEffect(() => {
+    if (!googleLogin || !takeGoogleSignUp()) return;
+    (async () => {
+      // This page has only just loaded; give GA4 a moment to be there.
+      for (let i = 0; i < 15 && typeof window.gtag !== "function"; i += 1) await pause(100);
+      await trackSignUp({ method: "google" });
+      queueWelcome();
+      window.location.assign(safeFrom(from) || "/account");
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   async function logout() {
     await api("logout", {}).catch(() => {});
     // A full load clears the cart drawer and header for the next visitor.
@@ -989,8 +1024,18 @@ export default function AccountClient({ section = "dashboard" }) {
                 {notice}
               </p>
             )}
+            {googleLogin && params.get("google") === "link" && section === "dashboard" ? (
+              <GoogleLink
+                onSuccess={(to) => {
+                  setToCheckout(/^\/(api\/)?checkout\b/.test(to || ""));
+                  window.location.assign(safeFrom(to) || "/account");
+                }}
+              />
+            ) : (
             <AuthForms
               section={section}
+              googleLogin={googleLogin}
+              from={from}
               onSuccess={() => {
                 // A full load refreshes the header and the cart, which now
                 // belongs to the account; then continue where they were going.
@@ -999,6 +1044,7 @@ export default function AccountClient({ section = "dashboard" }) {
                 window.location.assign(from || "/account");
               }}
             />
+            )}
             {toCheckout && <CheckoutLoader />}
           </>
         ) : (
@@ -1090,7 +1136,7 @@ export default function AccountClient({ section = "dashboard" }) {
               {active.slug === "details" && (
                 <Details key={user.id} user={user} reload={reload} />
               )}
-              {active.slug === "password" && <Password />}
+              {active.slug === "password" && <Password googleLogin={googleLogin} />}
               {active.slug === "payment-methods" && (
                 <Panel
                   title="Payment methods"

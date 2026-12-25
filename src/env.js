@@ -14,6 +14,10 @@ export const env = createEnv({
     WC_CONSUMER_KEY: z.string().startsWith("ck_"),
     WC_CONSUMER_SECRET: z.string().startsWith("cs_"),
     CATALOG_REVALIDATE: z.coerce.number().int().positive().optional(),
+    // "Continue with Google". Off unless "on" and both credentials are set.
+    GOOGLE_LOGIN_ENABLED: z.enum(["on", "off"]).optional(),
+    GOOGLE_CLIENT_ID: z.string().endsWith(".apps.googleusercontent.com").optional(),
+    GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   },
 
   /**
@@ -36,6 +40,9 @@ export const env = createEnv({
     WC_CONSUMER_KEY: process.env.WC_CONSUMER_KEY,
     WC_CONSUMER_SECRET: process.env.WC_CONSUMER_SECRET,
     CATALOG_REVALIDATE: process.env.CATALOG_REVALIDATE,
+    GOOGLE_LOGIN_ENABLED: process.env.GOOGLE_LOGIN_ENABLED,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
     // NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
   },
   /**
