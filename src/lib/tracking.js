@@ -90,8 +90,8 @@ function pixel(...args) {
  * GA4 has sent the hit, or after maxWait if it is blocked or slow, so the
  * caller can wait before leaving the page.
  */
-export function trackSignUp({ maxWait = 1200 } = {}) {
-  dataLayerPush({ event: "sign_up", method: "email" });
+export function trackSignUp({ maxWait = 1200, method = "email" } = {}) {
+  dataLayerPush({ event: "sign_up", method });
   pixel("track", "CompleteRegistration");
   if (typeof window === "undefined" || typeof window.gtag !== "function") {
     return Promise.resolve();
@@ -99,7 +99,7 @@ export function trackSignUp({ maxWait = 1200 } = {}) {
   return new Promise((resolve) => {
     const timer = window.setTimeout(resolve, maxWait);
     window.gtag("event", "sign_up", {
-      method: "email",
+      method,
       transport_type: "beacon",
       event_callback: () => {
         window.clearTimeout(timer);
