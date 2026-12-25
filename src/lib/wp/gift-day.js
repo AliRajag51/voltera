@@ -1,8 +1,10 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
-import { adminAccess } from "./admin";
+import { isAdministrator } from "./admin";
 import { allowed, ladderTestOn } from "./gift-ladder-test";
-import { bridgeApi } from "./store-api";
+import { isSessionUser, readAuth } from "./session";
+import { bridgeApi, bridgeReadApi } from "./store-api";
 
 /*
  * December 25: 10% off everything and the gift ladder, beside that day's Daily
@@ -13,6 +15,10 @@ import { bridgeApi } from "./store-api";
 
 const CHECK_EVERY_SECONDS = 60;
 const PATIENCE_MS = 2500;
+// Someone signed in, while the offer is for administrators only: WordPress takes
+// a few seconds to say who they are, so there is more time and the answer is kept.
+const ADMIN_PATIENCE_MS = 12_000;
+const ADMIN_KEPT_SECONDS = 300;
 
 const cachedAnswer = unstable_cache(
   async () => {
@@ -28,26 +34,42 @@ const cachedAnswer = unstable_cache(
   { revalidate: CHECK_EVERY_SECONDS },
 );
 
-async function hasOffer() {
-  const audience = await cachedAnswer();
-  if (audience === "admins") return (await adminAccess()) === "admin";
-  return audience === "all";
+/** For showing the offer only: WordPress checks again before it prices anything. */
+async function isAdmin() {
+  const auth = await readAuth();
+  if (!auth) return false;
+  const visitor = createHash("sha256").update(auth).digest("hex");
+  return unstable_cache(
+    async () => {
+      const { user } = await bridgeReadApi("/me", { auth }); // a failure is not kept
+      return isSessionUser(user) && (await isAdministrator(user.id));
+    },
+    ["gift-admin-v1", visitor],
+    { revalidate: ADMIN_KEPT_SECONDS },
+  )();
 }
 
-/** Whether this visitor has the offer at this moment. Any doubt means no. */
-export async function isGiftDay() {
-  if (ladderTestOn) return allowed(); // on this computer only
+/** The answer, or no when it fails or takes too long. */
+async function within(ms, answer) {
   let timer;
   const tooSlow = new Promise((resolve) => {
-    timer = setTimeout(() => resolve(false), PATIENCE_MS);
+    timer = setTimeout(() => resolve(false), ms);
   });
-  const answer = await Promise.race([
-    hasOffer().catch((error) => {
+  const result = await Promise.race([
+    answer.catch((error) => {
       console.error("The gift offer could not be read:", error?.message);
       return false;
     }),
     tooSlow,
   ]);
   clearTimeout(timer);
-  return answer;
+  return result;
+}
+
+/** Whether this visitor has the offer at this moment. Any doubt means no. */
+export async function isGiftDay() {
+  if (ladderTestOn) return allowed(); // on this computer only
+  const audience = await within(PATIENCE_MS, cachedAnswer());
+  if (audience === "admins") return within(ADMIN_PATIENCE_MS, isAdmin());
+  return audience === "all";
 }

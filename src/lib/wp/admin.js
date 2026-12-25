@@ -15,6 +15,15 @@ import { resolveSession } from "./session";
 // Short, so someone who stops being an administrator loses access quickly.
 const ADMIN_CACHE_SECONDS = 60;
 
+/** Is this account among the administrators WordPress lists? Throws if it cannot say. */
+export async function isAdministrator(id) {
+  const { data } = await wcRest("/customers?role=administrator&per_page=100&_fields=id", {
+    revalidate: ADMIN_CACHE_SECONDS,
+  });
+  if (!Array.isArray(data)) throw new Error("WordPress did not list the administrators.");
+  return data.some((user) => Number(user?.id) === id);
+}
+
 export async function adminAccess() {
   const session = await resolveSession();
   if (session.status === "guest") return "guest";
@@ -22,10 +31,7 @@ export async function adminAccess() {
   if (session.status !== "member" || !Number.isInteger(id) || id <= 0) return "denied";
 
   try {
-    const { data } = await wcRest("/customers?role=administrator&per_page=100&_fields=id", {
-      revalidate: ADMIN_CACHE_SECONDS,
-    });
-    return Array.isArray(data) && data.some((user) => Number(user?.id) === id) ? "admin" : "denied";
+    return (await isAdministrator(id)) ? "admin" : "denied";
   } catch {
     return "denied";
   }
