@@ -39,6 +39,7 @@ const ART = {
   903: CUTOUTS["vls-3rt"],
   1734: "/pngs/vials/semax-10mg.png",
   1738: "/pngs/vials/selank-10mg.png",
+  1182: CUTOUTS["vls-2trz"],
 };
 
 const cachedSchedule = unstable_cache(
