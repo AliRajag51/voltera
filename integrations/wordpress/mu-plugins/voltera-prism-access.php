@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Voltera PRISM Access
  * Description: Lets the headless storefront work with PRISM Research Access (Gate).
- * Version: 1.0.1
+ * Version: 1.1.0
  *
  * PRISM Gate closes every WordPress page and API to visitors it has not
  * admitted. The storefront on www is a separate server, so:
@@ -16,6 +16,9 @@
  * 4. New product photos stay in uploads, where the storefront reads them.
  * 5. PRISM's off switch also releases checkout. Gate 0.2.5 keeps refusing orders
  *    from visitors it has not admitted even when PRA_KILL_SWITCH is on.
+ * 6. PRISM Checkout stays out of shoppers' pages until VOLTERA_PRISM_CHECKOUT is
+ *    'live' in wp-config.php. Connected but not in direct mode, it hides the whole
+ *    checkout form behind its own panel, whichever payment method is wanted.
  *
  * Does nothing to visitors while PRISM Gate is off or not installed.
  */
@@ -52,7 +55,13 @@ final class Voltera_Prism_Access {
 
 	private const ANSWER_SECONDS = 120;
 
+	private const CHECKOUT_PLUGIN = 'prism-simple-checkout/prism-simple-checkout.php';
+	/** The private test browser; only the cookie's hash is kept. */
+	private const TEST_COOKIE = 'wordpress_vs_prism_test';
+	private const TEST_HASH   = '7aad71425e2c3febf3360153f04562c5ed986b1aef7855314a7b97c8e01672f9';
+
 	public static function boot(): void {
+		add_filter( 'option_active_plugins', array( self::class, 'hold_back_checkout' ) );
 		add_filter( 'cs_authenticated_request', array( self::class, 'allow' ), 20, 3 );
 		add_filter( 'cs_public_rest_routes', array( self::class, 'service_routes' ) );
 		add_filter( 'cs_public_page_ids', array( self::class, 'partner_pages' ) );
@@ -125,6 +134,29 @@ final class Voltera_Prism_Access {
 		remove_filter( 'wp_update_attachment_metadata', array( 'PRA_Files', 'queue_reseal' ), 10 );
 		remove_action( 'save_post_product', array( 'PRA_Files', 'classify_product' ), 99 );
 		remove_action( 'woocommerce_update_product', array( 'PRA_Files', 'classify_product' ), 99 );
+	}
+
+	/**
+	 * Leaves PRISM Checkout out of a shopper's page load. Admin, cron, WP-CLI and
+	 * REST (PRISM's signed payment callback) always see the real plugin list, so
+	 * nothing saves a shortened one.
+	 */
+	public static function hold_back_checkout( $plugins ) {
+		if ( ! is_array( $plugins ) || ! in_array( self::CHECKOUT_PLUGIN, $plugins, true ) ) return $plugins;
+		if ( defined( 'VOLTERA_PRISM_CHECKOUT' ) && 'live' === VOLTERA_PRISM_CHECKOUT ) return $plugins;
+		if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) || self::is_rest() || self::is_test_browser() ) return $plugins;
+		return array_values( array_diff( $plugins, array( self::CHECKOUT_PLUGIN ) ) );
+	}
+
+	/** REST_REQUEST is not set yet when plugins load. */
+	private static function is_rest(): bool {
+		$path = (string) parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.WP.AlternativeFunctions -- only compared.
+		return 0 === strpos( $path, '/wp-json/' ) || isset( $_GET['rest_route'] ); // phpcs:ignore WordPress.Security.NonceVerification
+	}
+
+	private static function is_test_browser(): bool {
+		$given = $_COOKIE[ self::TEST_COOKIE ] ?? ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- only compared.
+		return is_string( $given ) && '' !== $given && hash_equals( self::TEST_HASH, hash( 'sha256', $given ) );
 	}
 
 	/** With Gate off nobody holds PRISM's admission, so its checkout check would refuse every order. */

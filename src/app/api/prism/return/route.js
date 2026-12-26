@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { safePath } from "@/lib/wp/safe-path";
-import { PASS_COOKIE, PASS_SECONDS, STATE_COOKIE, newPass, validAnswer } from "@/lib/prism-pass";
+import { CONFIRMED_COOKIE, PASS_COOKIE, PASS_SECONDS, STATE_COOKIE, newPass, validAnswer } from "@/lib/prism-pass";
 
 /* A visitor PRISM admitted comes back from WordPress. See src/lib/prism-pass.js. */
 export const dynamic = "force-dynamic";
@@ -18,6 +18,13 @@ export async function GET(request) {
   if (admitted) {
     response.cookies.set(PASS_COOKIE, await newPass(secret), {
       httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: PASS_SECONDS,
+    });
+    // Read by the script in app/layout.jsx.
+    response.cookies.set(CONFIRMED_COOKIE, "1", {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       path: "/",

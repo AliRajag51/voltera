@@ -139,11 +139,12 @@ export default async function RootLayout({ children }) {
         {/* Browser translation rewrites product names (MOTS-c became WORDS-c). */}
         <meta name="google" content="notranslate" />
         {/* Runs before first paint: a visitor who already passed the
-            researcher gate never sees it flash. */}
+            researcher gate never sees it flash. PRISM's entrance asks the same
+            questions, so passing it counts, and analytics start the same way. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(localStorage.getItem('spectrum-researcher-verified-v1')==='accepted')document.documentElement.setAttribute('data-researcher','ok')}catch(e){}",
+              "try{if(/(?:^|; )prism_confirmed=1(?:;|$)/.test(document.cookie))localStorage.setItem('spectrum-researcher-verified-v1','accepted');if(localStorage.getItem('spectrum-researcher-verified-v1')==='accepted')document.documentElement.setAttribute('data-researcher','ok')}catch(e){}",
           }}
         />
       </head>

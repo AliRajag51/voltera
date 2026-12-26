@@ -14,6 +14,8 @@
 
 export const PASS_COOKIE = "prism_pass";
 export const STATE_COOKIE = "prism_state";
+/** Not a pass: tells the page PRISM has already asked, so the 21+ pop-up need not. */
+export const CONFIRMED_COOKIE = "prism_confirmed";
 /** After this the visitor goes through WordPress again (unseen while PRISM still admits them). */
 export const PASS_SECONDS = 30 * 60;
 export const STATE_SECONDS = 60 * 60;
