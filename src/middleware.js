@@ -6,6 +6,7 @@ import {
   attributionCookieDomain,
   attributionUpdate,
 } from "@/lib/attribution";
+import { PASS_COOKIE, prismGateOn, validPass } from "@/lib/prism-pass";
 
 /*
  * Request-level rules, mirroring what volterasciences.com does today.
@@ -20,6 +21,9 @@ import {
  *    is sent to "/?catalog=locked&return_to=<page>", where the members popup
  *    asks them to sign in or register. This checks only that a session cookie
  *    exists; WordPress validates the session itself on every account action.
+ *
+ * 2b. PRISM (src/lib/prism-pass.js), when PRISM_GATE is on: a signed-in visitor
+ *    to those same pages also needs PRISM's admission, given on WordPress.
  *
  * 3. Campaign attribution (src/lib/attribution.js). A page load that arrives
  *    with campaign tags, a click ID or an outside referrer updates one
@@ -41,7 +45,7 @@ function isProtected(pathname) {
   return PROTECTED.some((pattern) => pattern.test(pathname));
 }
 
-export function middleware(request) {
+export async function middleware(request) {
   const { pathname, search, searchParams } = request.nextUrl;
   const signedIn = Boolean(request.cookies.get("wp_auth")?.value);
 
@@ -68,6 +72,15 @@ export function middleware(request) {
       }
     }
     response = NextResponse.redirect(gate, 302);
+  } else if (isProtected(pathname) && (await needsPrism(request))) {
+    // A page load goes to PRISM. A background load by the router cannot follow a
+    // redirect to WordPress, so it is refused and the router loads the page itself.
+    const dest = request.headers.get("sec-fetch-dest");
+    if (dest && dest !== "document") return new NextResponse(null, { status: 403, headers: { "Cache-Control": "no-store" } });
+    const start = new URL("/api/prism/start", request.url);
+    start.searchParams.set("to", pathname + search);
+    response = NextResponse.redirect(start, 302);
+    response.headers.set("Cache-Control", "private, no-store");
   } else {
     response = NextResponse.next();
   }
@@ -91,6 +104,11 @@ export function middleware(request) {
   rememberSource(request, response);
 
   return response;
+}
+
+async function needsPrism(request) {
+  if (!prismGateOn()) return false;
+  return !(await validPass(process.env.NVM_BRIDGE_KEY, request.cookies.get(PASS_COOKIE)?.value));
 }
 
 /* Never lets attribution get in the way of the page. */
