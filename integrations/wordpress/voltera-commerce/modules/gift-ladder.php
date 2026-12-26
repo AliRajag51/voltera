@@ -39,7 +39,7 @@ final class Voltera_Gift_Ladder {
 
 	/** Spend => product or variation IDs. The storefront's copy is src/data/gift-tiers.js. */
 	public const TIERS = array(
-		100 => array( 844, 866, 4581, 3620, 1738, 4583 ), // 4581: PDRN syringe (client, 2026-12-25).
+		100 => array( 844, 866, 4581, 3620, 1738, 4583, 4580 ), // 4581: PDRN syringe (client, 2026-12-25). 4580: lip balm (client, 2026-12-26).
 		200 => array( 3645, 3624, 865, 874, 836, 1734 ),
 		300 => array( 838, 905, 4579, 1124, 2133, 881 ),
 		500 => array( 2736, 2134, 907, 876, 4579, 1204 ), // 2736 is the PT-141 spray.
