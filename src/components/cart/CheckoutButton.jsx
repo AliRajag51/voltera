@@ -67,6 +67,11 @@ export default function CheckoutButton({ className = "", children }) {
 
   const goToCheckout = () => {
     setChoosing(false);
+    // The gifts just chosen are still being saved: the loader waits for them.
+    if (busy) {
+      setPhase("saving");
+      return;
+    }
     setPhase("opening");
     window.location.assign("/checkout");
   };

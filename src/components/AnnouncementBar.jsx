@@ -127,19 +127,19 @@ export default function AnnouncementBar({ christmas = false }) {
 
           <div
             className={`flex shrink-0 items-center ${
-              christmas ? "flex-col gap-2" : "gap-5 md:flex-col md:gap-0"
+              christmas || giftDay ? "flex-col gap-2" : "gap-5 md:flex-col md:gap-0"
             }`}
           >
-            {christmas && (
+            {(christmas || giftDay) && (
               <p className="inline-flex items-center gap-1.5 text-[13px] font-bold whitespace-nowrap text-[#f5d694]">
                 <Gift size={15} aria-hidden="true" />
-                {giftDay ? "BOGO + free gifts" : "9 Days. 9 Mystery Offers."}
+                {giftDay ? "Free gifts from $100" : "9 Days. 9 Mystery Offers."}
               </p>
             )}
             <Link
               href={christmas ? links.sales : "/sales"}
               className={`sale-bar-cta inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold whitespace-nowrap text-[var(--navy)] md:flex-none ${
-                christmas ? "snow-cap w-full md:w-auto" : "flex-1"
+                christmas ? "snow-cap w-full md:w-auto" : giftDay ? "w-full md:w-auto" : "flex-1"
               }`}
             >
               Shop the sale
