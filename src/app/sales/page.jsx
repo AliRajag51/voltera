@@ -1,4 +1,6 @@
+import GiftOffer from "@/app/christmas/GiftOffer";
 import ChristmasBanner from "@/app/christmas/sales/ChristmasBanner";
+import BogoBanner from "@/components/sales/BogoBanner";
 import ShopClient from "@/components/shop/ShopClient";
 import { getBogoOffer } from "@/lib/wp/bogo";
 import { getCatalog } from "@/lib/wp/catalog";
@@ -29,9 +31,18 @@ export default async function SalesPage({ searchParams }) {
       mode="sale"
       bogoLive={Boolean(bogoOffer)}
       bogoOffer={bogoOffer}
-      {...(campaign.on && {
-        banner: <ChristmasBanner now={campaign.now} drops={campaign.drops} />,
-      })}
+      banner={
+        campaign.on ? (
+          <ChristmasBanner now={campaign.now} drops={campaign.drops} />
+        ) : (
+          <>
+            <BogoBanner />
+            <div className="px-2.5 sm:px-6 lg:px-10">
+              <GiftOffer serverNow={campaign.now} className="mx-auto mt-6 max-w-7xl" />
+            </div>
+          </>
+        )
+      }
     />
   );
 

@@ -2,19 +2,19 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Gift, TreePine } from "lucide-react";
+import { ArrowUpRight, Gift } from "lucide-react";
 import { Countdown } from "@/app/home-preview/Christmas";
-import { DAYS, opensAt } from "@/app/home-preview/gifts";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { GIFT_TIERS, giftName } from "@/data/gift-tiers";
+import { BOGO_ENDS_AT, BOGO_ENDS_TEXT } from "@/lib/bogo-end";
 import { useGiftClock } from "./useGiftClock";
 
 /*
- * December 25: 10% off everything and a free gift at each spend level, in a
- * section of its own on the home and sales pages. Shown only while the offer is
- * open to this visitor (giftDay). The gifts are chosen in the cart
- * (components/cart/GiftLadder.jsx).
+ * A free gift at each spend level, in a section of its own on the home and sales
+ * pages. The gifts outlast the Christmas campaign and end with the BOGO (client,
+ * 2026-12-26). Shown only while WordPress has the offer open to this visitor
+ * (giftDay). The gifts are chosen in the cart (components/cart/GiftLadder.jsx).
  */
 
 /** To the gifts when there is something in the cart, else to the shop. */
@@ -39,9 +39,9 @@ function OfferButton() {
 }
 
 export default function GiftOffer({ serverNow, previewDay = null, className = "" }) {
-  const { giftDay, products } = useCatalog();
-  const { now, day } = useGiftClock(serverNow, previewDay);
-  if (!giftDay || day !== DAYS) return null;
+  const { giftDay, bogoEnded, products } = useCatalog();
+  const { now } = useGiftClock(serverNow, previewDay);
+  if (!giftDay || bogoEnded || !products.length) return null;
 
   const byId = new Map(
     products.flatMap((product) =>
@@ -53,23 +53,23 @@ export default function GiftOffer({ serverNow, previewDay = null, className = ""
     <section
       aria-labelledby="gift-offer-heading"
       style={{ "--accent": "#ffe1a0", "--ink": "#fff", "--soft": "rgb(255 255 255 / 0.88)" }}
-      className={`rounded-[26px] bg-[linear-gradient(125deg,#06231a_0%,#0f4431_60%,#1c6045_100%)] p-5 text-white shadow-[0_0_0_3px_var(--gold-light),0_20px_44px_-18px_rgb(6_35_26/0.6)] sm:p-7 ${className}`}
+      className={`rounded-[26px] bg-[linear-gradient(125deg,#061538_0%,#163a7f_60%,#2f62b8_100%)] p-5 text-white shadow-[0_0_0_3px_var(--gold-light),0_20px_44px_-18px_rgb(6_21_56/0.6)] sm:p-7 ${className}`}
     >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <p className="m-0 inline-flex items-center gap-2 font-sans text-[15px] font-bold text-[#ffe1a0]">
-            <TreePine size={17} strokeWidth={2.2} aria-hidden="true" />
-            Christmas Day only
+            <Gift size={17} strokeWidth={2.2} aria-hidden="true" />
+            On top of Buy 1, Get 1 Free
           </p>
           <h2
             id="gift-offer-heading"
             className="font-heading mt-1.5 mb-0 text-[26px] leading-[1.12] font-semibold tracking-[-0.035em] text-balance text-white sm:text-[34px]"
           >
-            BOGO + 10% OFF + FREE Gifts
+            Spend more, choose more free gifts
           </h2>
         </div>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-          <Countdown now={now} to={opensAt(DAYS + 1)} label="Ends in" />
+          <Countdown now={now} to={BOGO_ENDS_AT} label="Ends in" />
           <OfferButton />
         </div>
       </div>
@@ -116,12 +116,9 @@ export default function GiftOffer({ serverNow, previewDay = null, className = ""
       </ol>
 
       <p className="mt-4 mb-0 font-sans text-[13px] leading-relaxed text-white/85">
-        <strong className="font-bold text-white">
-          10% off all products is applied automatically at checkout, in addition to BOGO. No code needed.
-        </strong>{" "}
         Each level unlocks 1 free gift from its own list, for a total of {GIFT_TIERS.length} free
         gifts at ${GIFT_TIERS.at(-1)[0]}. Choose your gifts in the cart. Levels count your products
-        after all discounts. Ends midnight Central.{" "}
+        after all discounts. {BOGO_ENDS_TEXT}.{" "}
         <span className="font-semibold text-[#ffe1a0]">For laboratory research use only.</span>
       </p>
     </section>
