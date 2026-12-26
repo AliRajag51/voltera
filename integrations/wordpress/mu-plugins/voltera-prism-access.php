@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Voltera PRISM Access
  * Description: Lets the headless storefront work with PRISM Research Access (Gate).
- * Version: 1.1.0
+ * Version: 1.2.0
  *
  * PRISM Gate closes every WordPress page and API to visitors it has not
  * admitted. The storefront on www is a separate server, so:
@@ -19,6 +19,11 @@
  * 6. PRISM Checkout stays out of shoppers' pages until VOLTERA_PRISM_CHECKOUT is
  *    'live' in wp-config.php. Connected but not in direct mode, it hides the whole
  *    checkout form behind its own panel, whichever payment method is wanted.
+ * 7. Payments under way. An emailed payment link needs PRISM first, then returns
+ *    to that order. A card payment coming back signed by the payment site, or the
+ *    Zelle "I have paid" step of a recent order, is recorded even if the visitor's
+ *    PRISM session has ended. The card plugin's own start-checkout request runs
+ *    before Gate looks, so it is checked here.
  *
  * Does nothing to visitors while PRISM Gate is off or not installed.
  */
@@ -55,6 +60,12 @@ final class Voltera_Prism_Access {
 
 	private const ANSWER_SECONDS = 120;
 
+	/** Remembers which payment page to go back to; "wordpress_" keeps page caches away. */
+	private const PAY_COOKIE  = 'wordpress_vs_pay_';
+	private const PAY_SECONDS = 3600;
+	/** How long after ordering "I have paid" is accepted without a PRISM session. */
+	private const CONFIRM_SECONDS = 7200;
+
 	private const CHECKOUT_PLUGIN = 'prism-simple-checkout/prism-simple-checkout.php';
 	/** The private test browser; only the cookie's hash is kept. */
 	private const TEST_COOKIE = 'wordpress_vs_prism_test';
@@ -72,11 +83,23 @@ final class Voltera_Prism_Access {
 		add_action( 'init', array( self::class, 'release_checkout_when_off' ), 0 );
 		// PRISM decides at -1000 and shows its entrance to anyone not admitted.
 		add_action( 'wp', array( self::class, 'answer' ), -900 );
+		add_action( 'wp_loaded', array( self::class, 'guard_card_start' ), 0 );
+		add_action( 'wp', array( self::class, 'let_card_return_through' ), -1200 );
+		add_action( 'wp', array( self::class, 'verify_before_paying' ), -998 );
+		add_action( 'wp', array( self::class, 'resume_paying' ), -900 );
 	}
 
 	private static function sign( string $message ): string {
 		$secret = class_exists( 'NVM_Headless_Bridge' ) ? (string) NVM_Headless_Bridge::secret() : '';
 		return strlen( $secret ) < 32 ? '' : hash_hmac( 'sha256', $message, $secret );
+	}
+
+	private static function gate_on(): bool {
+		return class_exists( 'PRA_Gate', false ) && ! PRA_Gate::instance()->is_inert();
+	}
+
+	private static function admitted(): bool {
+		return function_exists( 'pra_can_view_catalog' ) && pra_can_view_catalog();
 	}
 
 	/** The request comes from the storefront's server. */
@@ -93,6 +116,10 @@ final class Voltera_Prism_Access {
 			return 1 === preg_match( self::SERVER_ROUTES, $request->get_route() ) && self::from_storefront() ? true : $allowed;
 		}
 		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- only matched against fixed lists.
+		// WooCommerce calls its own requests ajax too. Never admin-ajax.php, which would run another action.
+		if ( in_array( $context, array( 'ajax', 'wc-ajax' ), true ) && ! is_admin() && 'wc_zelle_confirm_order' === ( $_GET['wc-ajax'] ?? '' ) ) {
+			return self::is_recent_zelle_order( $_POST['order_id'] ?? '', $_POST['order_key'] ?? '' ) ? true : $allowed;
+		}
 		if ( 'ajax' === $context ) {
 			$action = $_REQUEST['action'] ?? '';
 			return is_string( $action ) && in_array( $action, self::SERVER_AJAX, true ) && self::from_storefront() ? true : $allowed;
@@ -104,6 +131,14 @@ final class Voltera_Prism_Access {
 		}
 		// phpcs:enable
 		return $allowed;
+	}
+
+	/** The order was placed (and checked by PRISM) a short while ago, and the browser holds its key. */
+	private static function is_recent_zelle_order( $id, $key ): bool {
+		if ( ! is_string( $id ) || ! ctype_digit( $id ) || ! is_string( $key ) || '' === $key || ! function_exists( 'wc_get_order' ) ) return false;
+		$order = wc_get_order( (int) $id );
+		return $order instanceof WC_Order && $order->key_is_valid( wp_unslash( $key ) ) && 'zelle' === $order->get_payment_method()
+			&& $order->get_date_created() && time() - $order->get_date_created()->getTimestamp() < self::CONFIRM_SECONDS;
 	}
 
 	public static function service_routes( $routes ) {
@@ -172,8 +207,7 @@ final class Voltera_Prism_Access {
 		$state = $_GET['voltera_prism'] ?? ''; // phpcs:ignore WordPress.Security -- checked against an exact pattern.
 		if ( ! is_string( $state ) || 1 !== preg_match( '/^[0-9a-f]{64}$/D', $state ) ) return;
 
-		$gate_on = class_exists( 'PRA_Gate', false ) && ! PRA_Gate::instance()->is_inert();
-		if ( $gate_on && ! ( function_exists( 'pra_can_view_catalog' ) && pra_can_view_catalog() ) ) return;
+		if ( self::gate_on() && ! self::admitted() ) return;
 
 		$origin  = untrailingslashit( (string) get_option( 'nvm_bridge_frontend_url', '' ) );
 		$expires = time() + self::ANSWER_SECONDS;
@@ -185,6 +219,103 @@ final class Voltera_Prism_Access {
 		header( 'Referrer-Policy: no-referrer' );
 		wp_redirect( $origin . '/api/prism/return?answer=' . $expires . '.' . $sig, 302, 'Voltera PRISM Access' );
 		exit;
+	}
+
+	/* Payments under way (7). */
+
+	/**
+	 * The card plugin starts a payment from any page that posts maef_start_checkout,
+	 * at wp_loaded, before Gate decides. Hold it to PRISM's own purchase check.
+	 */
+	public static function guard_card_start(): void {
+		if ( empty( $_POST['maef_start_checkout'] ) || ! self::gate_on() ) return; // phpcs:ignore WordPress.Security.NonceVerification
+		if ( class_exists( 'PRA_Purchase', false ) && null === PRA_Purchase::refusal( 'US' ) ) return;
+		nocache_headers();
+		wp_safe_redirect( wc_get_checkout_url(), 303, 'Voltera PRISM Access' ); // Shows PRISM's entrance.
+		exit;
+	}
+
+	/**
+	 * The customer comes back from the card payment site with a signed result, valid
+	 * for 15 minutes; the card plugin records the order from it and always redirects.
+	 * PRISM's entrance in between could lose a paid order, so Gate stands aside for
+	 * this one request, and only when the signature is genuine.
+	 */
+	public static function let_card_return_through(): void {
+		if ( ! self::gate_on() || ! self::is_signed_card_return() ) return;
+		$gate = PRA_Gate::instance();
+		remove_action( 'wp', array( 'PRA_Edge_Content', 'maybe_emit_route_status' ), -1150 );
+		remove_action( 'wp', array( $gate, 'enforce' ), -1000 );
+	}
+
+	private static function is_signed_card_return(): bool {
+		// phpcs:disable WordPress.Security -- the signature is the check, as in the card plugin.
+		$data = $_GET['maef_complete'] ?? '';
+		$sig  = $_GET['sig'] ?? '';
+		// phpcs:enable
+		if ( ! is_string( $data ) || ! is_string( $sig ) || '' === $data || 1 !== preg_match( '/^[0-9a-f]{64}$/D', $sig ) ) return false;
+		$plugin = $GLOBALS['maef_child_instance'] ?? null;
+		if ( ! is_object( $plugin ) || false === has_action( 'template_redirect', array( $plugin, 'maybe_handle_parent_return' ) ) ) return false;
+
+		$json     = (string) base64_decode( urldecode( $data ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- read as the card plugin reads it.
+		$settings = (array) get_option( 'maef_child_settings', array() );
+		$secrets  = array( (string) ( $settings['parent_secret'] ?? '' ) );
+		foreach ( explode( "\n", (string) ( $settings['parent_urls'] ?? $settings['parent_url'] ?? '' ) ) as $line ) {
+			$secrets[] = explode( '|', trim( $line ), 2 )[1] ?? '';
+		}
+		foreach ( $secrets as $secret ) {
+			$secret = (string) preg_replace( '/\s+/', '', $secret );
+			if ( '' !== $secret && hash_equals( hash_hmac( 'sha256', $json, $secret ), $sig ) ) return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Gate opens an order's payment page to anyone with its key, then refuses the
+	 * payment. Ask for PRISM first instead. The order key stays in this browser's
+	 * cookie, so it is never part of the address PRISM is given.
+	 */
+	public static function verify_before_paying(): void {
+		$id = absint( get_query_var( 'order-pay' ) );
+		if ( ! $id || ! self::gate_on() || self::admitted() ) return;
+		$query = self::payment_query( $id, (string) wp_unslash( $_SERVER['QUERY_STRING'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- the key in it is checked.
+		if ( '' === $query ) return;
+		self::pay_cookie( $id, $query, time() + self::PAY_SECONDS );
+		nocache_headers();
+		wp_safe_redirect( home_url( '/?voltera_pay=' . $id ), 303, 'Voltera PRISM Access' );
+		exit;
+	}
+
+	/** /?voltera_pay=<order>: reached only after PRISM let the visitor through. */
+	public static function resume_paying(): void {
+		$id = $_GET['voltera_pay'] ?? ''; // phpcs:ignore WordPress.Security -- digits only.
+		if ( ! is_string( $id ) || 1 !== preg_match( '/^[1-9][0-9]{0,17}$/D', $id ) ) return;
+		if ( self::gate_on() && ! self::admitted() ) return;
+		$id    = (int) $id;
+		$held  = $_COOKIE[ self::PAY_COOKIE . $id ] ?? ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- the key in it is checked.
+		$query = self::payment_query( $id, is_string( $held ) ? wp_unslash( $held ) : '' );
+		self::pay_cookie( $id, '', time() - 3600 );
+		nocache_headers();
+		if ( '' !== $query ) {
+			wp_safe_redirect( wc_get_endpoint_url( 'order-pay', $id, wc_get_checkout_url() ) . '?' . $query, 303, 'Voltera PRISM Access' );
+			exit;
+		}
+		$origin = untrailingslashit( (string) get_option( 'nvm_bridge_frontend_url', '' ) );
+		wp_redirect( 0 === strpos( $origin, 'https://' ) ? $origin . '/account/orders' : home_url( '/' ), 302, 'Voltera PRISM Access' );
+		exit;
+	}
+
+	/** The query string, if it holds the key of an order still to be paid; otherwise ''. */
+	private static function payment_query( int $id, string $query ): string {
+		parse_str( $query, $args );
+		$key   = $args['key'] ?? '';
+		$order = is_string( $key ) && '' !== $key && function_exists( 'wc_get_order' ) ? wc_get_order( $id ) : null;
+		if ( ! $order instanceof WC_Order || ! $order->key_is_valid( $key ) || ! $order->needs_payment() ) return '';
+		return strlen( $query ) <= 1500 ? $query : 'pay_for_order=true&key=' . rawurlencode( $key );
+	}
+
+	private static function pay_cookie( int $id, string $value, int $expires ): void {
+		setcookie( self::PAY_COOKIE . $id, $value, array( 'expires' => $expires, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax' ) );
 	}
 }
 
