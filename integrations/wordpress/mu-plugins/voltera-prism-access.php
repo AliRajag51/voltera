@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Voltera PRISM Access
  * Description: Lets the headless storefront work with PRISM Research Access (Gate).
- * Version: 1.0.0
+ * Version: 1.0.1
  *
  * PRISM Gate closes every WordPress page and API to visitors it has not
  * admitted. The storefront on www is a separate server, so:
@@ -14,6 +14,8 @@
  * 3. Services that prove themselves with their own key or signature (payments,
  *    shipping, CRM, cart recovery) still reach their own endpoint.
  * 4. New product photos stay in uploads, where the storefront reads them.
+ * 5. PRISM's off switch also releases checkout. Gate 0.2.5 keeps refusing orders
+ *    from visitors it has not admitted even when PRA_KILL_SWITCH is on.
  *
  * Does nothing to visitors while PRISM Gate is off or not installed.
  */
@@ -58,6 +60,7 @@ final class Voltera_Prism_Access {
 			add_filter( $hook, array( self::class, 'allow_registration' ), 30 );
 		}
 		add_action( 'init', array( self::class, 'keep_photos_public' ), 0 );
+		add_action( 'init', array( self::class, 'release_checkout_when_off' ), 0 );
 		// PRISM decides at -1000 and shows its entrance to anyone not admitted.
 		add_action( 'wp', array( self::class, 'answer' ), -900 );
 	}
@@ -122,6 +125,14 @@ final class Voltera_Prism_Access {
 		remove_filter( 'wp_update_attachment_metadata', array( 'PRA_Files', 'queue_reseal' ), 10 );
 		remove_action( 'save_post_product', array( 'PRA_Files', 'classify_product' ), 99 );
 		remove_action( 'woocommerce_update_product', array( 'PRA_Files', 'classify_product' ), 99 );
+	}
+
+	/** With Gate off nobody holds PRISM's admission, so its checkout check would refuse every order. */
+	public static function release_checkout_when_off(): void {
+		if ( ! class_exists( 'PRA_Purchase', false ) || ! class_exists( 'PRA_Gate', false ) || ! PRA_Gate::instance()->is_inert() ) return;
+		remove_action( 'woocommerce_after_checkout_validation', array( 'PRA_Purchase', 'classic' ), 999 );
+		remove_action( 'woocommerce_checkout_validate_order_before_payment', array( 'PRA_Purchase', 'store_api' ), 999 );
+		remove_action( 'woocommerce_before_pay_action', array( 'PRA_Purchase', 'pay_order' ), 999 );
 	}
 
 	/** /?voltera_prism=<state>: reached only after PRISM let the visitor through. */
