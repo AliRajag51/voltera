@@ -54,6 +54,9 @@ export async function validPass(secret, value, at = now()) {
   return same(match[2], await sign(secret, `voltera-prism|pass|v1|${match[1]}`));
 }
 
+/** May this visitor see products? Everyone may while PRISM is off. */
+export const passesPrism = async (value) => !prismGateOn() || validPass(process.env.NVM_BRIDGE_KEY, value);
+
 /** WordPress's answer: "<expires>.<signature>" over this browser's own state. */
 export async function validAnswer(secret, state, value, at = now()) {
   const match = /^(\d{10})\.([0-9a-f]{64})$/.exec(value || "");

@@ -6,6 +6,7 @@ import { bogoEnded } from "@/lib/bogo-end";
 import { getCampaign } from "@/lib/wp/daily-drops";
 import { isGiftDay } from "@/lib/wp/gift-day";
 import { getVisibleCatalog } from "@/lib/wp/catalog";
+import { PASS_COOKIE, passesPrism, prismGateOn } from "@/lib/prism-pass";
 import MembersCatalogPopup from "@/components/MembersCatalogPopup";
 import SiteScripts from "@/components/SiteScripts";
 import { GTM_ID, STAPE_GTM_ID, STAPE_URL } from "@/lib/tracking";
@@ -121,8 +122,11 @@ export default async function RootLayout({ children }) {
   // Every product is listed for everyone, as on WordPress. A signed-out visitor
   // is gated when opening a product page (middleware) or adding a members-only
   // product to the cart (CartContext).
-  const signedIn = Boolean((await cookies()).get("wp_auth")?.value);
-  const products = await getVisibleCatalog().catch(() => []);
+  const jar = await cookies();
+  const signedIn = Boolean(jar.get("wp_auth")?.value);
+  // The policy and contact pages stay open with PRISM on, without the products.
+  const mayBrowse = await passesPrism(jar.get(PASS_COOKIE)?.value);
+  const products = mayBrowse ? await getVisibleCatalog().catch(() => []) : [];
   const bogoLive = await isBogoKnownLive();
   // Only whether it is on and when prices change next; never what is in a box.
   const { on, now, changesAt } = await getCampaign([]);
@@ -168,7 +172,8 @@ export default async function RootLayout({ children }) {
         <SiteScripts />
         <CatalogProvider products={products} signedIn={signedIn} bogoLive={bogoLive} bogoEnded={bogoEnded()} campaign={{ on, now, changesAt, giftDay }}>
         <CartShell>
-          <ResearcherGate />
+          {/* PRISM is the one gate when it is on. */}
+          {!prismGateOn() && <ResearcherGate />}
           {!signedIn && <MembersCatalogPopup />}
           {signedIn && <WelcomePopup />}
           {/* <NewsletterPopup /> */}
