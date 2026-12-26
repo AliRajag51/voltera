@@ -13,7 +13,7 @@ import styles from "./checkout-loader.module.css";
  * From the press until checkout replaces this page, a loader says what is going
  * on.
  *
- * While a Christmas gift that was earned has not been chosen, the press opens
+ * While a free gift that was earned has not been chosen, the press opens
  * the gifts first, and checkout follows from there (client, 2026-12-25).
  */
 

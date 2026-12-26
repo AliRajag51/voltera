@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { Check, ChevronRight, Gift, LoaderCircle, Lock, TreePine, X } from "lucide-react";
+import { Check, ChevronRight, Gift, LoaderCircle, Lock, X } from "lucide-react";
 import { formatCartMoney, useCart } from "@/context/CartContext";
 import { useProducts } from "@/context/CatalogContext";
 import { giftName } from "@/data/gift-tiers";
+import { BOGO_ENDS_TEXT } from "@/lib/bogo-end";
 
 /*
- * The Christmas gift ladder, December 25 only: choose one free gift at each
+ * The free gift ladder, until the BOGO ends (Dec 31): choose one free gift at each
  * spend level reached. WordPress says who sees it and when, what counts and
  * which gifts there are (cart.giftLadder); without that nothing here is drawn.
  *
@@ -25,8 +26,9 @@ const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 const short = (value) => formatCartMoney(value).replace(/\.00$/, "");
 
 // The offer's own dates are in WordPress (gift-ladder.php); this only says them.
-const OFFER_DAY = "December 25 only";
-const OFFER_ENDS = "Ends 11:59 PM Central";
+// Client, 2026-12-26: the gifts stay after Christmas, until the BOGO ends.
+const OFFER_DAY = "Free gifts";
+const OFFER_ENDS = BOGO_ENDS_TEXT;
 
 export function useLadder() {
   const { giftLadder } = useCart();
@@ -75,13 +77,13 @@ export default function GiftLadder({ className = "" }) {
       >
         <span className="flex items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(150deg,#1c6045_0%,#0b3325_100%)] text-[#E8C77B]">
-            <TreePine size={20} strokeWidth={1.9} aria-hidden="true" />
+            <Gift size={20} strokeWidth={1.9} aria-hidden="true" />
           </span>
           {/* "Choose" sits beside the label, so the lines below have the full width. */}
           <span className="min-w-0 flex-1 font-sans">
             <span className="flex items-center justify-between gap-2">
               <span className="text-[10.5px] leading-snug font-bold tracking-[0.04em] whitespace-nowrap text-[#A81E33] uppercase">
-                Christmas gifts · Dec 25 only
+                Free gifts · Ends Dec 31
               </span>
               <span className="inline-flex shrink-0 items-center text-[13px] leading-none font-bold text-[var(--gold-deep)]">
                 {toChoose > 0 ? "Choose" : "View"}
@@ -216,7 +218,7 @@ export function LadderDialog({ ladder, onClose, onCheckout = null }) {
           />
           <div className="flex items-start gap-3.5">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-[#E8C77B]/40 bg-[#C9953D]/20 text-[#E8C77B]">
-              <TreePine size={24} strokeWidth={1.7} aria-hidden="true" />
+              <Gift size={24} strokeWidth={1.7} aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-[11px] font-bold">
@@ -229,7 +231,7 @@ export function LadderDialog({ ladder, onClose, onCheckout = null }) {
                 id="gift-ladder-title"
                 className="font-heading text-[21px] leading-tight font-semibold tracking-tight text-white sm:text-[25px]"
               >
-                {onCheckout ? `Choose your free gift${ladder.unlocked === 1 ? "" : "s"}` : "Your Christmas gifts"}
+                {onCheckout ? `Choose your free gift${ladder.unlocked === 1 ? "" : "s"}` : "Your free gifts"}
               </h2>
               <p className="mt-1 font-sans text-[13.5px] leading-snug text-white/75" aria-live="polite">
                 {onCheckout ? (

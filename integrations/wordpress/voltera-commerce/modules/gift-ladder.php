@@ -3,8 +3,8 @@
  * Gift ladder: spend $100, $200, $300 and $500 and choose one free gift at each
  * level (client, 2026-12-25). Levels add up: a $500 cart chooses four gifts.
  *
- * The same day, everything is 10% off: a discount line on what the goods cost
- * after every other offer and coupon.
+ * On December 25 only, everything was also 10% off: a discount line on what the
+ * goods cost after every other offer and coupon.
  *
  * What counts is what the shopper pays for goods after every discount and
  * coupon. The discount for a payment method is left out, so a gift does not
@@ -12,9 +12,8 @@
  * line at $0 that carries its level; it leaves the cart when the spend drops
  * below that level. Gifts never count towards, or get matched by, the BOGO.
  *
- * Customers have it on December 25, 2026 only, Central time, the same day as the
- * Daily Drop it is shown beside on the storefront. Administrators can preview it
- * on any day.
+ * Customers have the gifts from December 25, 2026 (Central) until the BOGO ends,
+ * December 31, 11:59 PM Pacific. Administrators can preview them on any day.
  *
  * Option "voltera_gift_ladder_audience": "off" (default), "admins" or "all".
  * Anyone outside it is never affected by anything in this file.
@@ -28,9 +27,15 @@ final class Voltera_Gift_Ladder {
 	private const NS      = 'voltera-gift-ladder';
 	private const FLAG    = 'vgl_gift'; // The level the gift belongs to, in dollars.
 
-	/** December 25, 2026 in Central time: from the start of the day to 11:59 PM. */
+	/**
+	 * Gifts: December 25, 2026 Central to December 31, 11:59 PM Pacific, the same
+	 * end as the BOGO (client, 2026-12-26: keep the gift tiers, drop the 10%).
+	 */
 	private const STARTS = '2026-12-25T00:00:00-06:00';
-	private const ENDS   = '2026-12-26T00:00:00-06:00';
+	private const ENDS   = '2027-01-01T01:59:00-06:00';
+
+	/** The 10% was December 25 only, for everyone, administrators included. */
+	private const PERCENT_ENDS = '2026-12-26T00:00:00-06:00';
 
 	/** Spend => product or variation IDs. The storefront's copy is src/data/gift-tiers.js. */
 	public const TIERS = array(
@@ -116,6 +121,9 @@ final class Voltera_Gift_Ladder {
 
 	/** 10% off what the goods cost after every other offer and coupon. */
 	public static function ten_percent( $cart ): void {
+		if ( time() >= strtotime( self::PERCENT_ENDS ) ) {
+			return;
+		}
 		if ( ! is_object( $cart ) || ( is_admin() && ! wp_doing_ajax() ) || ! self::allowed() ) {
 			return;
 		}
