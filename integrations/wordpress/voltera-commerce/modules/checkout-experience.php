@@ -36,6 +36,27 @@ final class Voltera_Checkout_Experience {
 		// The client, 2026-12-26: Zelle, Cash App and other payment discounts are an
 		// extra on top and never count against free shipping or gift thresholds.
 		add_filter( 'vtgr_merchandise_discount_fee_amount', array( self::class, 'skip_payment_discount' ), 10, 2 );
+		// "Total savings" (a Fluent snippet) leaves out promotion fees such as
+		// Christmas 10%: print it here instead, with them counted.
+		add_action( 'woocommerce_review_order_before_order_total', array( self::class, 'total_savings_row' ), 19 );
+	}
+
+	/** The snippet's Total savings row, with promotion fees (negative, not payment discounts) added. */
+	public static function total_savings_row(): void {
+		if ( ! function_exists( 'voltera_bf_display_total_savings_row' ) || ! function_exists( 'voltera_bf_savings_card_data' ) || ! WC()->cart ) return;
+		try {
+			$summary = voltera_bf_savings_card_data();
+			$total   = (float) ( $summary['total_savings'] ?? 0 );
+			foreach ( (array) WC()->cart->get_fees() as $fee ) {
+				$amount = (float) ( $fee->total ?? $fee->amount ?? 0 );
+				if ( $amount < 0 && ! self::is_payment_discount( $fee ) ) $total += abs( $amount );
+			}
+		} catch ( \Throwable $error ) {
+			return; // The snippet's own row stays.
+		}
+		remove_action( 'woocommerce_review_order_before_order_total', 'voltera_bf_display_total_savings_row', 20 );
+		if ( $total <= 0.005 ) return;
+		echo '<tr class="voltera-bf-total-savings"><th>Total savings</th><td data-title="Total savings">&minus;' . wp_kses_post( wc_price( $total ) ) . '</td></tr>';
 	}
 
 	/** A payment method's discount ("Discount for Using Zelle (5%)"), not a promotion. */
