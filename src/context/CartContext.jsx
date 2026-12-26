@@ -170,12 +170,16 @@ function reflects(cart, body) {
   if (body.action === "kit" && body.op === "remove") {
     return !cart.items.some((item) => item.kit === body.kit);
   }
+  if (body.action === "gift") {
+    const tier = cart.giftLadder?.tiers.find((entry) => entry.min === body.tier);
+    return Boolean(tier) && (tier.chosen || 0) === body.id;
+  }
   return false;
 }
 
-// Asking twice to take a line out, or to set it to 3, is harmless. Asking twice
-// to add one is not, so an add is never sent again.
-const canRepeat = (body) => body.action === "remove" || body.action === "update";
+// Asking twice to take a line out, to set it to 3 or to choose a level's one gift
+// is harmless. Asking twice to add one is not, so an add is never sent again.
+const canRepeat = (body) => ["remove", "update", "gift"].includes(body.action);
 
 /**
  * Make one change. When the store does not answer, the change may still have
@@ -214,6 +218,9 @@ export function CartProvider({ children }) {
   // Changes shown before WooCommerce has answered.
   const [adds, setAdds] = useState([]);
   const [edits, setEdits] = useState({});
+  // Gift ladder level => the gift just chosen there (0: taken out).
+  const [picks, setPicks] = useState({});
+  const latestPick = useRef({});
   const nextAdd = useRef(0);
   const timers = useRef({});
   // Lets a slow read notice that a write happened meanwhile, and be ignored.
@@ -225,12 +232,16 @@ export function CartProvider({ children }) {
   const queue = useRef(Promise.resolve());
 
   // `settle` drops the change's mark in the same update as the answer, so the
-  // two are never both counted.
-  const run = useCallback((body, settle) => {
+  // two are never both counted. A change that `isStale` by its turn is not sent.
+  const run = useCallback((body, settle, isStale) => {
     activity.current += 1;
     writing.current += 1;
     setError("");
     const task = queue.current.then(async () => {
+      if (isStale?.()) {
+        writing.current -= 1;
+        return null;
+      }
       setPending((count) => count + 1);
       try {
         const next = await inTurn(() => change(body));
@@ -240,6 +251,7 @@ export function CartProvider({ children }) {
       } catch (failure) {
         if (failure.cart) setCart(failure.cart);
         settle?.();
+        if (isStale?.()) return null; // a newer choice replaces the one refused
         setError(failure.message);
         throw failure;
       } finally {
@@ -480,8 +492,32 @@ export function CartProvider({ children }) {
   const applyCoupon = useCallback((code) => run({ action: "apply-coupon", code }), [run]);
   const removeCoupon = useCallback((code) => run({ action: "remove-coupon", code }), [run]);
 
-  /** Choose or change a gift ladder level's free gift; without an `id`, take it out. */
-  const chooseGift = useCallback((tier, id = 0) => run({ action: "gift", tier, id }), [run]);
+  /**
+   * Choose or change a gift ladder level's free gift; without an `id`, take it
+   * out. It shows at once and is saved behind it (client, 2026-12-27); a refused
+   * choice goes back. Of several quick choices at a level only the last is sent.
+   */
+  const chooseGift = useCallback(
+    (tier, id = 0) => {
+      const pick = {};
+      latestPick.current[tier] = pick;
+      const isStale = () => latestPick.current[tier] !== pick;
+      setPicks((current) => ({ ...current, [tier]: id }));
+      return run(
+        { action: "gift", tier, id },
+        () => {
+          if (isStale()) return; // a newer choice took over
+          setPicks((current) => {
+            const rest = { ...current };
+            delete rest[tier];
+            return rest;
+          });
+        },
+        isStale,
+      );
+    },
+    [run],
+  );
 
   /** Remove a kit: its items, their free matches and its Bac Water. */
   const removeKit = useCallback(
@@ -505,9 +541,21 @@ export function CartProvider({ children }) {
   const value = useMemo(() => {
     const waiting = adds.length > 0 || Object.keys(edits).length > 0;
     // A Daily Drop has its own price: no kit or bundle discount is shown on it.
-    const items = (waiting ? withPending(cart.items, adds, edits) : cart.items).map((item) =>
-      !item.free && isDailyDrop(item.id) ? { ...item, dailyDrop: true, basePrice: null } : item,
-    );
+    const items = (waiting ? withPending(cart.items, adds, edits) : cart.items).map((item) => {
+      // A gift that was swapped or taken out is on its way out of the cart.
+      if (item.giftTier && item.giftTier in picks && picks[item.giftTier] !== item.id) {
+        return { ...item, pending: true, removing: true };
+      }
+      return !item.free && isDailyDrop(item.id)
+        ? { ...item, dailyDrop: true, basePrice: null }
+        : item;
+    });
+    const giftLadder = cart.giftLadder && {
+      ...cart.giftLadder,
+      tiers: cart.giftLadder.tiers.map((tier) =>
+        tier.min in picks ? { ...tier, chosen: picks[tier.min] || null, saving: true } : tier,
+      ),
+    };
     const kits = (cart.kits || [])
       .map((kit) => {
         const lines = items.filter((item) => item.kit === kit.id);
@@ -548,7 +596,7 @@ export function CartProvider({ children }) {
       // Everything that is not part of a kit.
       looseItems: items.filter((item) => !inKit.has(item.kit)),
       kitOffers,
-      giftLadder: cart.giftLadder || null,
+      giftLadder: giftLadder || null,
       itemCount: cart.itemCount,
       subtotal,
       discount: cart.discount,
@@ -560,7 +608,7 @@ export function CartProvider({ children }) {
 
       isOpen,
       hydrated: hydrated || adds.length > 0,
-      busy: pending > 0 || waiting,
+      busy: pending > 0 || waiting || Object.keys(picks).length > 0,
       error,
 
       addItem,
@@ -586,6 +634,7 @@ export function CartProvider({ children }) {
     cart,
     adds,
     edits,
+    picks,
     isDailyDrop,
     isOpen,
     hydrated,

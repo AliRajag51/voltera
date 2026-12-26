@@ -132,7 +132,8 @@ export default async function RootLayout({ children }) {
   const bogoLive = await isBogoKnownLive();
   // Only whether it is on and when prices change next; never what is in a box.
   const { on, now, changesAt } = await getCampaign([]);
-  const giftDay = on && (await isGiftDay());
+  // The free gifts run past the Christmas campaign, until the BOGO ends.
+  const giftDay = !bogoEnded() && (await isGiftDay());
 
   return (
     <html

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { Check, ChevronRight, Gift, LoaderCircle, Lock, X } from "lucide-react";
+import { Check, ChevronRight, Gift, Lock, X } from "lucide-react";
 import { formatCartMoney, useCart } from "@/context/CartContext";
 import { useProducts } from "@/context/CatalogContext";
 import { giftName } from "@/data/gift-tiers";
@@ -143,7 +143,6 @@ export function LadderDialog({ ladder, onClose, onCheckout = null }) {
   const products = useProducts();
   const dialogRef = useRef(null);
   const listRef = useRef(null);
-  const [choosing, setChoosing] = useState(null); // "level:id" on its way
   const [message, setMessage] = useState("");
 
   const byId = useMemo(
@@ -185,17 +184,10 @@ export function LadderDialog({ ladder, onClose, onCheckout = null }) {
     list.scrollTo({ top, behavior: still ? "auto" : "smooth" });
   }, [guided, nextLevel]);
 
-  async function choose(tier, id) {
-    if (busy || choosing) return;
+  // The choice shows at once and is saved behind it, so nothing waits here.
+  function choose(tier, id) {
     setMessage("");
-    setChoosing(`${tier}:${id}`);
-    try {
-      await chooseGift(tier, id);
-    } catch (error) {
-      setMessage(error.message);
-    } finally {
-      setChoosing(null);
-    }
+    chooseGift(tier, id).catch((error) => setMessage(error.message));
   }
 
   return createPortal(
@@ -281,8 +273,6 @@ export function LadderDialog({ ladder, onClose, onCheckout = null }) {
                 number={index + 1}
                 last={index === levels.length - 1}
                 byId={byId}
-                choosing={choosing}
-                disabled={busy || Boolean(choosing)}
                 onChoose={choose}
               />
             ))}
@@ -299,18 +289,16 @@ export function LadderDialog({ ladder, onClose, onCheckout = null }) {
             <>
               <button
                 type="button"
-                disabled={waiting.length > 0 || busy || Boolean(choosing)}
+                disabled={waiting.length > 0}
                 onClick={onCheckout}
                 className="btn-primary h-12 w-full font-sans text-[15px] font-bold disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {choosing
-                  ? "Adding your gift…"
-                  : waiting.length
-                    ? `Choose ${plural(waiting.length, "free gift")} to continue`
-                    : "Continue to checkout"}
+                {waiting.length
+                  ? `Choose ${plural(waiting.length, "free gift")} to continue`
+                  : "Continue to checkout"}
               </button>
               {/* A gift that could not be added must not stop the order. */}
-              {message && waiting.length > 0 && !choosing && (
+              {message && waiting.length > 0 && !busy && (
                 <button
                   type="button"
                   onClick={onCheckout}
@@ -339,7 +327,7 @@ export function LadderDialog({ ladder, onClose, onCheckout = null }) {
   );
 }
 
-function Level({ tier, number, last, byId, choosing, disabled, onChoose }) {
+function Level({ tier, number, last, byId, onChoose }) {
   const gifts = tier.gifts.map((id) => ({ id, ...byId.get(id) })).filter((gift) => gift.product);
 
   return (
@@ -378,7 +366,7 @@ function Level({ tier, number, last, byId, choosing, disabled, onChoose }) {
                 : "border border-[var(--hairline)] bg-white text-[var(--navy)]/75"
           }`}
         >
-          {tier.chosen ? "Gift added" : tier.unlocked ? "Choose 1" : `${short(tier.toGo)} to go`}
+          {tier.chosen ? (tier.saving ? "Selected" : "Gift added") : tier.unlocked ? "Choose 1" : `${short(tier.toGo)} to go`}
         </span>
       </div>
 
@@ -394,13 +382,12 @@ function Level({ tier, number, last, byId, choosing, disabled, onChoose }) {
       <ul className="m-0 mt-3 grid list-none grid-cols-1 gap-2 p-0 min-[430px]:grid-cols-2">
         {gifts.map(({ id, product, variant }) => {
           const chosen = tier.chosen === id;
-          const working = choosing === `${tier.min}:${id}`;
           return (
             <li key={id}>
               <button
                 type="button"
                 aria-pressed={chosen}
-                disabled={!tier.unlocked || disabled}
+                disabled={!tier.unlocked}
                 onClick={() => !chosen && onChoose(tier.min, id)}
                 className={`relative flex h-full w-full items-center gap-2.5 rounded-2xl border bg-white p-2 pr-3 text-left transition-[border-color,box-shadow] ${
                   chosen
@@ -434,13 +421,7 @@ function Level({ tier, number, last, byId, choosing, disabled, onChoose }) {
                     </strong>
                   </span>
                 </span>
-                {working ? (
-                  <LoaderCircle
-                    size={17}
-                    aria-label="Adding"
-                    className="shrink-0 animate-spin text-[var(--gold-deep)] motion-reduce:animate-none"
-                  />
-                ) : chosen ? (
+                {chosen ? (
                   <Check size={17} strokeWidth={3} aria-hidden="true" className="shrink-0 text-[var(--gold-deep)]" />
                 ) : (
                   !tier.unlocked && (
@@ -456,11 +437,10 @@ function Level({ tier, number, last, byId, choosing, disabled, onChoose }) {
       {tier.chosen && (
         <button
           type="button"
-          disabled={disabled}
           onClick={() => onChoose(tier.min, 0)}
-          className="mt-2.5 font-sans text-[13px] font-semibold text-[#5b6773] underline underline-offset-2 hover:text-red-600 disabled:opacity-50"
+          className="mt-2.5 font-sans text-[13px] font-semibold text-[#5b6773] underline underline-offset-2 hover:text-red-600"
         >
-          {choosing === `${tier.min}:0` ? "Removing…" : "Remove this gift"}
+          Remove this gift
         </button>
       )}
     </li>
@@ -470,7 +450,7 @@ function Level({ tier, number, last, byId, choosing, disabled, onChoose }) {
 /* ------------------------------------------------------- on the cart line */
 
 export function GiftLineControls({ item }) {
-  const { busy, chooseGift } = useCart();
+  const { chooseGift } = useCart();
   return (
     <div className="flex flex-wrap items-center gap-3">
       <span className="text-ng-data inline-flex h-9 items-center gap-1.5 rounded-full bg-[#FFF3D6] px-3.5 font-semibold text-[#8A6418]">
@@ -478,7 +458,6 @@ export function GiftLineControls({ item }) {
       </span>
       <button
         type="button"
-        disabled={busy}
         onClick={() => chooseGift(item.giftTier, 0).catch(() => {})}
         className="text-ng-data font-sans text-[#5b6773] underline-offset-2 hover:text-red-600 hover:underline disabled:opacity-50"
       >

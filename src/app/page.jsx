@@ -1,4 +1,5 @@
 import ChristmasHome from "@/app/christmas/ChristmasHome";
+import GiftOffer from "@/app/christmas/GiftOffer";
 import HomeSections from "@/components/HomeSections";
 import AnimatedIcon from "@/components/AnimatedIcon";
 import HeroVialStage from "@/components/HeroVialStage";
@@ -112,6 +113,10 @@ export default async function HomePage() {
           <HeroVialStage />
         </div>
       </section>
+
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <GiftOffer serverNow={now} className="my-6" />
+      </div>
 
       <HomeSections />
     </main>

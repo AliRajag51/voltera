@@ -6,8 +6,8 @@ import { readAuth } from "./session";
 import { bridgeApi, bridgeReadApi } from "./store-api";
 
 /*
- * December 25: 10% off everything and the gift ladder, beside that day's Daily
- * Drop (client, 2026-12-25). WordPress
+ * The gift ladder: from December 25 until the BOGO ends (client, 2026-12-26).
+ * WordPress
  * (voltera-commerce/modules/gift-ladder.php) says who has the offer, everyone or
  * administrators only, and does all of the pricing.
  */
