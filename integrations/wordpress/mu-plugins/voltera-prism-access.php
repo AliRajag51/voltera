@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Voltera PRISM Access
  * Description: Lets the headless storefront work with PRISM Research Access (Gate).
- * Version: 1.2.0
+ * Version: 1.3.0
  *
  * PRISM Gate closes every WordPress page and API to visitors it has not
  * admitted. The storefront on www is a separate server, so:
@@ -24,6 +24,10 @@
  *    Zelle "I have paid" step of a recent order, is recorded even if the visitor's
  *    PRISM session has ended. The card plugin's own start-checkout request runs
  *    before Gate looks, so it is checked here.
+ * 8. PRISM outages. Calls to PRISM get short timeouts and at most one retry; after
+ *    two failures in a row they fail at once for a few seconds, then one visitor's
+ *    request tries again. Nobody is let in and no order is accepted meanwhile:
+ *    shoppers are told it is temporary. Recovery needs no one.
  *
  * Does nothing to visitors while PRISM Gate is off or not installed.
  */
@@ -66,6 +70,18 @@ final class Voltera_Prism_Access {
 	/** How long after ordering "I have paid" is accepted without a PRISM session. */
 	private const CONFIRM_SECONDS = 7200;
 
+	/** Outages (8). Seconds. */
+	private const DOWN_KEY       = 'voltera_prism_down';
+	private const DOWN_PAUSE     = 15;
+	private const FAILURES       = 2;
+	private const QUICK_TIMEOUT  = 3; // Yes/no checks; PRISM normally answers in 1.5 s or less.
+	private const FORM_TIMEOUT   = 6; // The entrance form and the purchase approval.
+	private const DOWN_MESSAGE   = 'Checkout is temporarily unavailable because we can’t confirm your research access right now. You have not been charged. Please try again in a minute.';
+
+	/** This request could not reach PRISM: at all / for a purchase approval. */
+	private static $prism_down    = false;
+	private static $purchase_down = false;
+
 	private const CHECKOUT_PLUGIN = 'prism-simple-checkout/prism-simple-checkout.php';
 	/** The private test browser; only the cookie's hash is kept. */
 	private const TEST_COOKIE = 'wordpress_vs_prism_test';
@@ -87,6 +103,11 @@ final class Voltera_Prism_Access {
 		add_action( 'wp', array( self::class, 'let_card_return_through' ), -1200 );
 		add_action( 'wp', array( self::class, 'verify_before_paying' ), -998 );
 		add_action( 'wp', array( self::class, 'resume_paying' ), -900 );
+		add_filter( 'pre_http_request', array( self::class, 'call_prism' ), 5, 3 );
+		add_action( 'init', array( self::class, 'explain_checkout_outage' ), 98 ); // Gate refuses at 99.
+		add_action( 'woocommerce_after_checkout_validation', array( self::class, 'explain_refused_order' ), 1000, 2 );
+		add_action( 'woocommerce_checkout_validate_order_before_payment', array( self::class, 'explain_refused_order' ), 1000, 2 );
+		add_action( 'woocommerce_before_pay_action', array( self::class, 'explain_refused_payment' ), 1000 );
 	}
 
 	private static function sign( string $message ): string {
@@ -207,11 +228,14 @@ final class Voltera_Prism_Access {
 		$state = $_GET['voltera_prism'] ?? ''; // phpcs:ignore WordPress.Security -- checked against an exact pattern.
 		if ( ! is_string( $state ) || 1 !== preg_match( '/^[0-9a-f]{64}$/D', $state ) ) return;
 
-		if ( self::gate_on() && ! self::admitted() ) return;
+		$gate_on = self::gate_on();
+		if ( $gate_on && ! self::admitted() ) return;
 
 		$origin  = untrailingslashit( (string) get_option( 'nvm_bridge_frontend_url', '' ) );
 		$expires = time() + self::ANSWER_SECONDS;
-		$sig     = self::sign( "voltera-prism|answer|v1|$expires|$state" );
+		// With PRISM switched off nobody was verified: say so, and www asks its own 21+ question.
+		$kind = $gate_on ? 'answer' : 'answer-off';
+		$sig  = self::sign( "voltera-prism|$kind|v1|$expires|$state" );
 		if ( 0 !== strpos( $origin, 'https://' ) || '' === $sig ) return;
 
 		defined( 'DONOTCACHEPAGE' ) || define( 'DONOTCACHEPAGE', true );
@@ -316,6 +340,92 @@ final class Voltera_Prism_Access {
 
 	private static function pay_cookie( int $id, string $value, int $expires ): void {
 		setcookie( self::PAY_COOKIE . $id, $value, array( 'expires' => $expires, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax' ) );
+	}
+
+	/* PRISM outages (8). */
+
+	/** Makes Gate's visitor-facing calls to PRISM itself, so that an outage cannot tie up the server. */
+	public static function call_prism( $done, $args, $url ) {
+		static $calling = false;
+		if ( $calling || false !== $done || ! self::gate_on() ) return $done;
+		if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) return $done;
+		$base = rtrim( (string) get_option( 'pra_service_url' ), '/' );
+		if ( '' === $base || 0 !== strpos( (string) $url, $base . '/research-access/v1/' ) ) return $done;
+		$call  = substr( (string) $url, strlen( $base . '/research-access/v1/' ) );
+		$quick = in_array( $call, array( 'decision', 'status', 'site/route-check', 'site/edge-content' ), true );
+		if ( ! $quick && ! in_array( $call, array( 'purchase', 'browser', 'exchange', 'resume' ), true ) ) return $done;
+
+		$state = get_transient( self::DOWN_KEY );
+		$state = is_array( $state ) && is_int( $state['failures'] ?? null ) && is_int( $state['until'] ?? null ) ? $state : array( 'failures' => 0, 'until' => 0 );
+		if ( $state['until'] > time() ) return self::prism_failed( $call );
+
+		$args['timeout'] = $quick ? self::QUICK_TIMEOUT : self::FORM_TIMEOUT;
+		// After a pause this request is the one that tries; the others keep failing at once.
+		if ( $state['until'] ) self::remember_outage( $state['failures'], time() + $args['timeout'] + 2 );
+
+		$calling = true;
+		$started = microtime( true );
+		$answer  = wp_remote_request( $url, $args );
+		// One more try, only for a check that is safe to repeat and that failed quickly.
+		if ( self::is_failure( $answer ) && ! $state['until'] && ( $quick || 'purchase' === $call ) && microtime( true ) - $started < 1 ) {
+			usleep( 150000 );
+			$answer = wp_remote_request( $url, $args );
+		}
+		$calling = false;
+
+		if ( ! self::is_failure( $answer ) ) {
+			if ( $state['failures'] ) delete_transient( self::DOWN_KEY );
+			return $answer;
+		}
+		$failures = $state['failures'] + 1;
+		self::remember_outage( $failures, $failures >= self::FAILURES ? time() + self::DOWN_PAUSE : 0 );
+		return self::prism_failed( $call );
+	}
+
+	private static function is_failure( $answer ): bool {
+		return is_wp_error( $answer ) || (int) wp_remote_retrieve_response_code( $answer ) >= 500;
+	}
+
+	private static function remember_outage( int $failures, int $until ): void {
+		set_transient( self::DOWN_KEY, array( 'failures' => $failures, 'until' => $until ), 2 * MINUTE_IN_SECONDS );
+	}
+
+	/** Gate treats this as "no answer", which it never takes for a yes. */
+	private static function prism_failed( string $call ): WP_Error {
+		self::$prism_down = true;
+		if ( 'purchase' === $call ) self::$purchase_down = true;
+		return new WP_Error( 'voltera_prism_down', 'PRISM is not answering.' );
+	}
+
+	/** A shopper already at checkout would otherwise get WooCommerce's bare "error processing your order". */
+	public static function explain_checkout_outage(): void {
+		// phpcs:ignore WordPress.Security -- matched against a fixed list.
+		if ( ! in_array( $_GET['wc-ajax'] ?? '', array( 'checkout', 'update_order_review' ), true ) || ! self::gate_on() ) return;
+		if ( ! class_exists( 'PRA_Session', false ) || null === PRA_Session::token() || self::admitted() || ! self::$prism_down ) return;
+		nocache_headers();
+		wp_send_json( array(
+			'result'   => 'failure',
+			'messages' => '<ul class="woocommerce-error" role="alert"><li>' . esc_html( self::DOWN_MESSAGE ) . '</li></ul>',
+			'refresh'  => false,
+			'reload'   => false,
+		) );
+	}
+
+	/** The order stays refused; only Gate's words about shipping are replaced. */
+	public static function explain_refused_order( $order_or_data, $errors ): void {
+		if ( ! self::$purchase_down || ! $errors instanceof WP_Error || ! in_array( 'pra_purchase_unavailable', $errors->get_error_codes(), true ) ) return;
+		$errors->remove( 'pra_purchase_unavailable' );
+		$errors->add( 'voltera_prism_down', self::DOWN_MESSAGE );
+	}
+
+	/** The same for an existing order's payment page, where Gate has just added its notice. */
+	public static function explain_refused_payment(): void {
+		if ( ! self::$purchase_down ) return;
+		$notices = wc_get_notices();
+		if ( empty( $notices['error'] ) ) return;
+		array_pop( $notices['error'] );
+		wc_set_notices( $notices );
+		wc_add_notice( self::DOWN_MESSAGE, 'error' );
 	}
 }
 

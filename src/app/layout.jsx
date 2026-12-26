@@ -6,7 +6,7 @@ import { bogoEnded } from "@/lib/bogo-end";
 import { getCampaign } from "@/lib/wp/daily-drops";
 import { isGiftDay } from "@/lib/wp/gift-day";
 import { getVisibleCatalog } from "@/lib/wp/catalog";
-import { PASS_COOKIE, passesPrism, prismGateOn } from "@/lib/prism-pass";
+import { PASS_COOKIE, passKind, prismGateOn } from "@/lib/prism-pass";
 import MembersCatalogPopup from "@/components/MembersCatalogPopup";
 import SiteScripts from "@/components/SiteScripts";
 import { GTM_ID, STAPE_GTM_ID, STAPE_URL } from "@/lib/tracking";
@@ -125,7 +125,9 @@ export default async function RootLayout({ children }) {
   const jar = await cookies();
   const signedIn = Boolean(jar.get("wp_auth")?.value);
   // The policy and contact pages stay open with PRISM on, without the products.
-  const mayBrowse = await passesPrism(jar.get(PASS_COOKIE)?.value);
+  const gateOn = prismGateOn();
+  const pass = gateOn ? await passKind(process.env.NVM_BRIDGE_KEY, jar.get(PASS_COOKIE)?.value) : null;
+  const mayBrowse = !gateOn || pass !== null;
   const products = mayBrowse ? await getVisibleCatalog().catch(() => []) : [];
   const bogoLive = await isBogoKnownLive();
   // Only whether it is on and when prices change next; never what is in a box.
@@ -172,8 +174,8 @@ export default async function RootLayout({ children }) {
         <SiteScripts />
         <CatalogProvider products={products} signedIn={signedIn} bogoLive={bogoLive} bogoEnded={bogoEnded()} campaign={{ on, now, changesAt, giftDay }}>
         <CartShell>
-          {/* PRISM is the one gate when it is on. */}
-          {!prismGateOn() && <ResearcherGate />}
+          {/* PRISM is the one gate when it is on; if it is off on WordPress, this asks. */}
+          {(!gateOn || pass === "off") && <ResearcherGate />}
           {!signedIn && <MembersCatalogPopup />}
           {signedIn && <WelcomePopup />}
           {/* <NewsletterPopup /> */}

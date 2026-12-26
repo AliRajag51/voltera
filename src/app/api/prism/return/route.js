@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { safePath } from "@/lib/wp/safe-path";
-import { CONFIRMED_COOKIE, PASS_COOKIE, PASS_SECONDS, STATE_COOKIE, newPass, validAnswer } from "@/lib/prism-pass";
+import { CONFIRMED_COOKIE, OFF_PASS_SECONDS, PASS_COOKIE, PASS_SECONDS, STATE_COOKIE, answerKind, newPass } from "@/lib/prism-pass";
 
 /* A visitor PRISM admitted comes back from WordPress. See src/lib/prism-pass.js. */
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export async function GET(request) {
   const url = new URL(request.url);
   const [state, path = ""] = ((await cookies()).get(STATE_COOKIE)?.value || "").split(".");
   const secret = process.env.NVM_BRIDGE_KEY;
-  const admitted = await validAnswer(secret, state, url.searchParams.get("answer"));
+  const admitted = await answerKind(secret, state, url.searchParams.get("answer"));
 
   // A bad or old answer (usually blocked cookies) stops here: every other page
   // would send the visitor straight back to PRISM, in a loop.
@@ -24,19 +24,19 @@ export async function GET(request) {
     ? NextResponse.redirect(new URL(safePath(Buffer.from(path, "base64url").toString("utf8"), "/"), url.origin), 302)
     : new NextResponse(RETRY_PAGE, { status: 400, headers: { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex" } });
   if (admitted) {
-    response.cookies.set(PASS_COOKIE, await newPass(secret), {
+    response.cookies.set(PASS_COOKIE, await newPass(secret, admitted), {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       path: "/",
-      maxAge: PASS_SECONDS,
+      maxAge: admitted === "prism" ? PASS_SECONDS : OFF_PASS_SECONDS,
     });
-    // Read by the script in app/layout.jsx.
-    response.cookies.set(CONFIRMED_COOKIE, "1", {
+    // Read by the script in app/layout.jsx. Not when PRISM was off: the 21+ pop-up asks instead.
+    response.cookies.set(CONFIRMED_COOKIE, admitted === "prism" ? "1" : "", {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       path: "/",
-      maxAge: PASS_SECONDS,
+      maxAge: admitted === "prism" ? PASS_SECONDS : 0,
     });
   }
   response.cookies.set(STATE_COOKIE, "", { path: "/api/prism/return", maxAge: 0 });
