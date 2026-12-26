@@ -33,6 +33,33 @@ final class Voltera_Checkout_Experience {
 		add_action( 'admin_menu', array( self::class, 'menu' ), 60 );
 		add_action( 'admin_post_' . self::OPTION, array( self::class, 'save' ) );
 		add_action( 'woocommerce_checkout_before_customer_details', array( self::class, 'card_down_notice' ), 5 );
+		// The client, 2026-12-26: Zelle, Cash App and other payment discounts are an
+		// extra on top and never count against free shipping or gift thresholds.
+		add_filter( 'vtgr_merchandise_discount_fee_amount', array( self::class, 'skip_payment_discount' ), 10, 2 );
+	}
+
+	/** A payment method's discount ("Discount for Using Zelle (5%)"), not a promotion. */
+	public static function is_payment_discount( $fee ): bool {
+		return (bool) preg_match( '/discount for using|payment/i', (string) ( $fee->name ?? '' ) );
+	}
+
+	/** The Bac Water / free shipping offer subtracts each negative fee: not payment discounts. */
+	public static function skip_payment_discount( $amount, $fee = null ) {
+		return $fee && self::is_payment_discount( $fee ) ? 0 : $amount;
+	}
+
+	/**
+	 * What counts toward free shipping, as the offer counts it: goods after
+	 * coupons and store credit, less promotion fees (Christmas 10%), never less
+	 * payment discounts.
+	 */
+	public static function qualifying_total(): float {
+		$cart  = WC()->cart;
+		$total = (float) $cart->get_subtotal() - (float) $cart->get_discount_total();
+		foreach ( (array) $cart->get_fees() as $fee ) {
+			if ( (float) $fee->amount < 0 && ! self::is_payment_discount( $fee ) ) $total += (float) $fee->amount;
+		}
+		return max( 0.0, round( $total, wc_get_price_decimals() ) );
 	}
 
 	/**
@@ -255,7 +282,7 @@ final class Voltera_Checkout_Experience {
 
 	public static function render_free_shipping(): void {
 		$min   = self::free_shipping_min();
-		$total = max( 0, (float) WC()->cart->get_subtotal() - (float) WC()->cart->get_discount_total() );
+		$total = self::qualifying_total();
 		if ( $min <= 0 ) {
 			echo '<div id="vco-free-ship" class="vco-freeship" hidden></div>';
 			return;
