@@ -3,6 +3,7 @@ import { bridgeApi, WP_URL } from "@/lib/wp/store-api";
 import { AUTH_COOKIE } from "@/lib/wp/session";
 import { sameOrigin, forbidden } from "@/lib/wp/same-origin";
 import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
+import { serverHeader } from "@/lib/wp/server-header";
 
 /*
  * Waitlist for sold-out products ("notify me when it's back").
@@ -62,6 +63,7 @@ export async function POST(request) {
       headers: {
         "Content-Type": "application/json",
         "X-NVM-Bridge-Key": process.env.NVM_BRIDGE_KEY || "",
+        ...serverHeader(),
         "User-Agent": "VolteraStorefront/1.0 (+https://volterasciences.com)",
       },
       body: JSON.stringify({ product_id: productId, email, auth }),

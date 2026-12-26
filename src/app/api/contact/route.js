@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { plainText } from "@/lib/wp/catalog";
 import { sameOrigin, forbidden } from "@/lib/wp/same-origin";
 import { rateLimit, clientKey, tooManyRequests } from "@/lib/wp/rate-limit";
+import { serverHeader } from "@/lib/wp/server-header";
 
 /*
  * The contact form, sent to the same Fluent Forms form as WordPress's own
@@ -72,7 +73,7 @@ export async function POST(request) {
     const base = process.env.WOOCOMMERCE_URL.replace(/\/$/, "");
     res = await fetch(`${base}/wp-admin/admin-ajax.php`, {
       method: "POST",
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", ...serverHeader() },
       body: new URLSearchParams({
         action: "fluentform_submit",
         form_id: FORM_ID,

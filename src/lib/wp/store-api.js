@@ -1,4 +1,5 @@
 import "server-only";
+import { serverHeader } from "./server-header";
 
 /*
  * Server-side transport to the WooCommerce backend (volterasciences.com).
@@ -46,7 +47,7 @@ async function send(url, options, timeoutMs) {
   try {
     return await fetch(url, {
       ...options,
-      headers: { "User-Agent": USER_AGENT, ...(options.headers || {}) },
+      headers: { "User-Agent": USER_AGENT, ...serverHeader(), ...(options.headers || {}) },
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {

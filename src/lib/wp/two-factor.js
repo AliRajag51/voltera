@@ -1,5 +1,6 @@
 import "server-only";
 import { wcRest, WP_URL } from "./store-api";
+import { serverHeader } from "./server-header";
 
 /*
  * Does this failed sign-in only need a two-factor code?
@@ -40,6 +41,7 @@ export async function needsTwoFactorCode(login, password) {
     if (!(await isStaff(login))) return false;
     const res = await fetch(`${WP_URL}/wp-admin/admin-ajax.php`, {
       method: "POST",
+      headers: serverHeader(),
       body: new URLSearchParams({
         action: "wordfence_ls_authenticate",
         log: login,

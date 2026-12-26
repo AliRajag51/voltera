@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { WP_URL } from "./store-api";
+import { serverHeader } from "./server-header";
 import { decodeText } from "./catalog";
 import { SAMPLE_POSTS } from "@/data/blog-samples";
 
@@ -35,7 +36,7 @@ async function readPage(page) {
   const fields = "id,slug,date,modified,date_gmt,modified_gmt,title,excerpt,content,_links,_embedded";
   const url = `${WP_URL}/wp-json/wp/v2/posts?per_page=${PER_PAGE}&page=${page}&status=publish&_embed=wp:featuredmedia,wp:term,author&_fields=${fields}`;
   const response = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": "VolteraStorefront/1.0 (+https://volterasciences.com)" },
+    headers: { Accept: "application/json", "User-Agent": "VolteraStorefront/1.0 (+https://volterasciences.com)", ...serverHeader() },
     signal: AbortSignal.timeout(15_000),
     next: { revalidate: REVALIDATE, tags: [BLOG_TAG] },
   });
