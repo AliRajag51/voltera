@@ -10,14 +10,14 @@ const TIERS = [
   {
     spend: "$150",
     gift: "3ml",
-    vial: "/pngs/vials/bac-water-3ml.png",
+    vial: "/pngs/vials/reconstitution-water-3ml.png",
     shipping: "Free ground shipping",
     icon: Truck,
   },
   {
     spend: "$250",
     gift: "10ml",
-    vial: "/pngs/vials/bac-water-10ml.png",
+    vial: "/pngs/vials/reconstitution-water-10ml.png",
     shipping: "Free two-day priority shipping",
     icon: Zap,
     best: true,

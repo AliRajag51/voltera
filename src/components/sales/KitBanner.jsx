@@ -112,7 +112,7 @@ export default function KitBanner({ bogoOffer = null }) {
             <div className="flex items-center gap-4 pr-4 pl-5 sm:gap-6 sm:pr-8 sm:pl-8">
               <div aria-hidden="true" className="w-[48px] shrink-0 py-3 sm:w-[54px]">
                 <Image
-                  src="/pngs/vials/bac-water-10ml.png"
+                  src="/pngs/vials/reconstitution-water-10ml.png"
                   alt=""
                   width={444}
                   height={916}
