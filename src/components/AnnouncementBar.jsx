@@ -116,7 +116,7 @@ export default function AnnouncementBar({ christmas = false }) {
                   <dd className="mt-0.5 text-[11px] leading-tight text-white/80 xl:text-xs">
                     {description}
                     {gift && (
-                      <span className="sale-bar-gift mt-0.5 block font-bold xl:whitespace-nowrap">
+                      <span className="sale-bar-gift mt-0.5 block font-bold">
                         {gift}
                       </span>
                     )}
