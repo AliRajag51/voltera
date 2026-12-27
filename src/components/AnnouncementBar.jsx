@@ -27,17 +27,6 @@ const benefits = [
   },
 ];
 
-// Falling snowflakes. Fixed positions so server and client render the same.
-const snowflakes = Array.from({ length: 46 }, (_, i) => ({
-  left: `${(i * 37.7) % 100}%`,
-  top: `${(i * 23.3) % 100}%`,
-  size: `${8 + ((i * 5) % 4) * 2.5}px`,
-  fade: [0.9, 0.35, 0.65, 0.2, 0.5][i % 5],
-  duration: `${8 + (i % 6)}s`,
-  delay: `${-(i * 1.7)}s`,
-  drift: `${(i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 6)}px`,
-}));
-
 /** `christmas` is the same bar in Christmas colours. */
 export default function AnnouncementBar({ christmas = false }) {
   const links = useCampaignLinks();
@@ -52,25 +41,6 @@ export default function AnnouncementBar({ christmas = false }) {
         christmas ? "sale-bar--christmas" : ""
       }`}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        {snowflakes.map((p, index) => (
-          <span
-            key={index}
-            className="sale-snowflake"
-            style={{
-              left: p.left,
-              top: p.top,
-              width: p.size,
-              height: p.size,
-              animationDuration: p.duration,
-              animationDelay: p.delay,
-              "--drift": p.drift,
-              "--fade": p.fade,
-            }}
-          />
-        ))}
-      </div>
-
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-3.5 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8">
         {!bogoEnded && (
         <div className="min-w-0 lg:max-w-[25rem]">
