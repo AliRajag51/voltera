@@ -16,13 +16,13 @@ const benefits = [
   {
     title: "$150+",
     description: "Free ground shipping",
-    gift: "+ 3ml Bac Water",
+    gift: "+ 3ml Reconstitution Water",
     icon: Truck,
   },
   {
     title: "$250+",
     description: "Free two-day shipping",
-    gift: "+ 10ml Bac Water",
+    gift: "+ 10ml Reconstitution Water",
     icon: Zap,
   },
 ];

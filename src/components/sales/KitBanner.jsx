@@ -123,7 +123,7 @@ export default function KitBanner({ bogoOffer = null }) {
 
               <p className="m-0 min-w-0 flex-1 py-4">
                 <span className="font-heading text-primary block text-[19px] leading-tight font-semibold tracking-[-0.025em] sm:text-[24px]">
-                  10ml Bac Water, on us
+                  10ml Reconstitution Water, on us
                 </span>
                 <span className="text-muted mt-1 block font-sans text-[13.5px] leading-snug sm:text-[15px]">
                   Comes free with every kit you build.

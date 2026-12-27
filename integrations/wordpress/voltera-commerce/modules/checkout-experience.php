@@ -43,6 +43,7 @@ final class Voltera_Checkout_Experience {
 		// tab). On checkout pages, say the rate ELEX actually gives (client,
 		// 2026-12-27: 10% until the store moves to Prism).
 		add_action( 'template_redirect', array( self::class, 'rate_text_start' ), 0 );
+		add_filter( 'woocommerce_update_order_review_fragments', array( self::class, 'rate_text_fragments' ), PHP_INT_MAX );
 	}
 
 	/** The Zelle / Cash App / Venmo discount ELEX gives now, in percent (5 if unset). */
@@ -58,19 +59,33 @@ final class Voltera_Checkout_Experience {
 
 	public static function rate_text_start(): void {
 		if ( is_admin() || wp_doing_ajax() || ! function_exists( 'is_checkout' ) || ! is_checkout() ) return;
-		if ( abs( self::payment_rate() - 5.0 ) < 0.001 ) return;
 		ob_start( array( self::class, 'rate_text' ) );
 	}
 
-	/** Swaps only the snippets' own "5%" phrases, nothing else on the page. */
+	/**
+	 * Swaps only the snippets' own fixed phrases, nothing else on the page: the
+	 * "5%" payment wording, and "Bac Water", renamed Reconstitution Water
+	 * (client, 2026-12-27).
+	 */
 	public static function rate_text( $html ) {
 		if ( ! is_string( $html ) || '' === $html ) return $html;
-		$pct = rtrim( rtrim( number_format( self::payment_rate(), 2, '.', '' ), '0' ), '.' ) . '%';
-		return str_replace(
-			array( '(5% Discount)', 'Save another 5%', 'extra 5% payment discount' ),
-			array( '(' . $pct . ' Discount)', 'Save another ' . $pct, 'extra ' . $pct . ' payment discount' ),
-			$html
-		);
+		$from = array( 'Bac Water', 'Bac water', 'BAC WATER', 'bac water' );
+		$to   = array( 'Reconstitution Water', 'Reconstitution water', 'RECONSTITUTION WATER', 'reconstitution water' );
+		if ( abs( self::payment_rate() - 5.0 ) >= 0.001 ) {
+			$pct  = rtrim( rtrim( number_format( self::payment_rate(), 2, '.', '' ), '0' ), '.' ) . '%';
+			$from = array_merge( $from, array( '(5% Discount)', 'Save another 5%', 'extra 5% payment discount' ) );
+			$to   = array_merge( $to, array( '(' . $pct . ' Discount)', 'Save another ' . $pct, 'extra ' . $pct . ' payment discount' ) );
+		}
+		return str_replace( $from, $to, $html );
+	}
+
+	/** The same swap for the parts checkout refreshes after each change. */
+	public static function rate_text_fragments( $fragments ) {
+		if ( ! is_array( $fragments ) ) return $fragments;
+		foreach ( $fragments as $key => $html ) {
+			if ( is_string( $html ) ) $fragments[ $key ] = self::rate_text( $html );
+		}
+		return $fragments;
 	}
 
 	/** The snippet's Total savings row, with promotion fees (negative, not payment discounts) added. */

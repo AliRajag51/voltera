@@ -74,7 +74,7 @@ function Tier({ spend, gift, vial, shipping, icon, best = false }) {
 
         <ul className="m-0 mt-5 grid list-none gap-3 p-0">
           <Reward icon={Check} best={best}>
-            Free {gift} Bac Water
+            Free {gift} Reconstitution Water
           </Reward>
           <Reward icon={icon} best={best}>
             {shipping}
@@ -119,7 +119,7 @@ export default function RewardTiers() {
             <span className="hero-gradient-text inline-block">More rewards.</span>
           </h2>
           <p className="text-muted m-0 mx-auto mt-3 max-w-[46ch] font-sans text-[15px] leading-[1.6] sm:text-[17px]">
-            Bac Water and shipping are on us when your order reaches either
+            Reconstitution Water and shipping are on us when your order reaches either
             mark. Both are added automatically.
           </p>
         </div>
@@ -131,7 +131,7 @@ export default function RewardTiers() {
         </ul>
 
         <p className="text-muted m-0 mt-4 px-2 text-center font-sans text-[13px] leading-[1.6]">
-          Order totals are counted after discounts. One Bac Water reward per
+          Order totals are counted after discounts. One Reconstitution Water reward per
           order. Research use only.
         </p>
       </div>

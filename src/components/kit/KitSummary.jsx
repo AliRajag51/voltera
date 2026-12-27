@@ -207,7 +207,7 @@ export default function KitSummary({
               (bogoOffer === "match"
                 ? `+${selectedKit.size} free with BOGO`
                 : `${Math.floor(selectedKit.size / 2)} of ${selectedKit.size} items free with BOGO`),
-            kitOffers && "Free 10ml bac water included",
+            kitOffers && "Free 10ml reconstitution water included",
           ]
             .filter(Boolean)
             .map((perk) => (
