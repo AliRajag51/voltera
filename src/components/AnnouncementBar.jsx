@@ -8,7 +8,8 @@ import BogoEnds, { BOGO_ENDS_TEXT } from "@/components/sales/BogoEnds";
 
 const benefits = [
   {
-    title: "Extra 5%",
+    // 10% until the store moves to Prism (client, 2026-12-27); WordPress: ELEX discount per payment method.
+    title: "Extra 10%",
     description: "With Venmo, Cash App or Zelle",
     icon: Wallet,
   },

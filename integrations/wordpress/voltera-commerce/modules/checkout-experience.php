@@ -39,6 +39,38 @@ final class Voltera_Checkout_Experience {
 		// "Total savings" (a Fluent snippet) leaves out promotion fees such as
 		// Christmas 10%: print it here instead, with them counted.
 		add_action( 'woocommerce_review_order_before_order_total', array( self::class, 'total_savings_row' ), 19 );
+		// Two Fluent snippets say "5%" in fixed text (the Zelle label, the side sales
+		// tab). On checkout pages, say the rate ELEX actually gives (client,
+		// 2026-12-27: 10% until the store moves to Prism).
+		add_action( 'template_redirect', array( self::class, 'rate_text_start' ), 0 );
+	}
+
+	/** The Zelle / Cash App / Venmo discount ELEX gives now, in percent (5 if unset). */
+	public static function payment_rate(): float {
+		$rate = 0.0;
+		foreach ( (array) get_option( 'elex_discount_per_payment_method_options', array() ) as $rule ) {
+			if ( 'yes' === ( $rule['checkbox_value'] ?? '' ) && 'percentage' === ( $rule['discount_type'] ?? '' ) ) {
+				$rate = max( $rate, (float) ( $rule['value'] ?? 0 ) );
+			}
+		}
+		return $rate > 0 ? $rate : 5.0;
+	}
+
+	public static function rate_text_start(): void {
+		if ( is_admin() || wp_doing_ajax() || ! function_exists( 'is_checkout' ) || ! is_checkout() ) return;
+		if ( abs( self::payment_rate() - 5.0 ) < 0.001 ) return;
+		ob_start( array( self::class, 'rate_text' ) );
+	}
+
+	/** Swaps only the snippets' own "5%" phrases, nothing else on the page. */
+	public static function rate_text( $html ) {
+		if ( ! is_string( $html ) || '' === $html ) return $html;
+		$pct = rtrim( rtrim( number_format( self::payment_rate(), 2, '.', '' ), '0' ), '.' ) . '%';
+		return str_replace(
+			array( '(5% Discount)', 'Save another 5%', 'extra 5% payment discount' ),
+			array( '(' . $pct . ' Discount)', 'Save another ' . $pct, 'extra ' . $pct . ' payment discount' ),
+			$html
+		);
 	}
 
 	/** The snippet's Total savings row, with promotion fees (negative, not payment discounts) added. */
@@ -59,7 +91,7 @@ final class Voltera_Checkout_Experience {
 		echo '<tr class="voltera-bf-total-savings"><th>Total savings</th><td data-title="Total savings">&minus;' . wp_kses_post( wc_price( $total ) ) . '</td></tr>';
 	}
 
-	/** A payment method's discount ("Discount for Using Zelle (5%)"), not a promotion. */
+	/** A payment method's discount ("Discount for Using Zelle"), not a promotion. */
 	public static function is_payment_discount( $fee ): bool {
 		return (bool) preg_match( '/discount for using|payment/i', (string) ( $fee->name ?? '' ) );
 	}

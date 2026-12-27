@@ -1,7 +1,7 @@
 import { CreditCard } from "lucide-react";
 
 // Turn off (false) once card payments are back. Also set Zelle, Cash App and
-// Venmo back to 5% in WordPress (ELEX discount per payment method).
+// Venmo to the rate the client wants in WordPress (ELEX discount per payment method).
 export const CARD_PAYMENTS_DOWN = false;
 
 /** Notice above the sale bar while card processing is down. */
