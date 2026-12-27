@@ -12,6 +12,7 @@ import DailyDropBadge from "@/components/DailyDropBadge";
 import LimitedSupplyBadge from "@/components/LimitedSupplyBadge";
 import { isLimitedSupply } from "@/lib/limited-supply";
 import BogoPrice from "@/components/BogoPrice";
+import CoaBadge from "@/components/CoaBadge";
 
 import { isVariantOnSale, getDiscountPercentage } from "@/lib/sales";
 
@@ -138,6 +139,12 @@ export default function ProductCard({
               </div>
             )}
           </Link>
+
+          <CoaBadge
+            product={product}
+            variant={variant}
+            className="absolute bottom-2 left-2 z-20 sm:bottom-3 sm:left-3"
+          />
 
           {/* QUICK VIEW */}
 
