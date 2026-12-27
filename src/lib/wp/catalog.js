@@ -1,6 +1,7 @@
 import "server-only";
 import { getActiveDrops, withDrops } from "./daily-drops";
 import { storeApi, wcRest } from "./store-api";
+import { nameCertificates } from "@/lib/coa-page";
 
 /*
  * The catalogue, read from WooCommerce and shaped the way Voltera's components
@@ -339,7 +340,7 @@ export async function getCatalog() {
     else byParent.set(variation.parent_id, [variation]);
   }
 
-  return products
+  const catalog = products
     .filter((product) => ["simple", "variable"].includes(product.type))
     .map((product) => ({
       ...mapProduct(product, byParent.get(product.id) || []),
@@ -347,6 +348,7 @@ export async function getCatalog() {
     }))
     .filter((product) => product.variants.length > 0)
     .sort((a, b) => a.menuOrder - b.menuOrder || a.name.localeCompare(b.name));
+  return nameCertificates(catalog);
 }
 
 /**
