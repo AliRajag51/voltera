@@ -13,7 +13,6 @@ import FloatingCart from "@/components/FloatingCart";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 // import NewsletterPopup from "@/components/NewsletterPopup";
-import Snowfall from "@/components/Snowfall";
 import ResearcherGate from "@/components/ResearcherGate";
 import WelcomePopup from "@/components/WelcomePopup";
 
@@ -172,7 +171,6 @@ export default async function RootLayout({ children }) {
           {!signedIn && <MembersCatalogPopup />}
           {signedIn && <WelcomePopup />}
           {/* <NewsletterPopup /> */}
-          <Snowfall />
           <FloatingCart />
 
           <Header />
