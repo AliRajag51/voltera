@@ -11,14 +11,17 @@
  * 2. The old theme's 21+ popup (Elementor template 393) is not shown: the
  *    storefront has its own gate.
  *
- * 3. Store credit (Advanced Coupons) can only be used when the products in
- *    the cart come to $100 or more. Below that the credit is not applied, and
- *    checkout tells the customer how much more to add.
+ * 3. Store credit (Advanced Coupons) is one balance made of two kinds:
+ *    - promo credit, given by a campaign (4 and 5): only on orders of $100 or
+ *      more in products, and only until the campaign ends;
+ *    - credit we owe the customer, which is everything else (added by staff, a
+ *      refund as credit, ...): no minimum and no end date.
+ *    An order of $100 or more spends promo credit first; a smaller order only
+ *    spends owed credit.
  *
  * 4. Credit campaigns: credit given in a campaign (e.g. $25, Dec 2026) ends
- *    at a set moment. A scheduled job then takes off what is left of the
- *    campaign amount (campaign credit counts as spent first), and from that
- *    moment checkout no longer accepts it. Other credit is not touched.
+ *    at a set moment. A scheduled job then takes off what is left of it, and
+ *    from that moment checkout no longer accepts it. Owed credit is not touched.
  *
  * 5. Welcome credit: every new customer account gets $25 store credit, in its
  *    own campaign that ends 31 days after registration (same expiry job as
@@ -32,7 +35,7 @@ final class Voltera_Storefront_Fixes {
 
 	private const AGE_POPUP = 393;
 
-	/** Products subtotal, before coupons, shipping and tax, needed to use store credit. */
+	/** Products subtotal, before coupons, shipping and tax, needed to use promo credit. */
 	private const CREDIT_MIN_SUBTOTAL = 100;
 
 	/** Option: campaign key => [ amount, loaded_at, expires_at (Unix, UTC), label ]. */
@@ -52,6 +55,13 @@ final class Voltera_Storefront_Fixes {
 	/** Campaign keys of welcome credit start with this; one campaign per customer. */
 	private const SIGNUP_PREFIX = 'signup-';
 
+	/** User meta: ledger entry ID => promo part, for orders that could not spend promo credit first. */
+	private const SPLIT_META = '_voltera_credit_split';
+	/** User meta, set when a campaign ends: order ID => promo credit spent on it, so a later cancel does not revive it. */
+	private const ENDED_META = '_voltera_credit_ended';
+	/** Order meta: products subtotal at checkout, by the same count as the $100 rule. */
+	private const ORDER_SUBTOTAL = '_voltera_products_subtotal';
+
 	/** Unpaid card orders are cancelled after this long; Zelle, Cash App and Venmo keep WooCommerce's hold time. */
 	private const CARD_GATEWAY        = 'maef_child_gateway';
 	private const CARD_CANCEL_MINUTES = 60;
@@ -68,8 +78,13 @@ final class Voltera_Storefront_Fixes {
 		add_action( 'admin_init', array( self::class, 'admin_sign_in' ), 1 );
 		// The storefront's My Account shows the customer's store credit.
 		add_filter( 'rest_post_dispatch', array( self::class, 'add_store_credit' ), 10, 3 );
-		// Store credit only on a products subtotal of $100 or more.
+		// Promo credit only on a products subtotal of $100 or more; owed credit always.
 		add_filter( 'acfw_is_valid_store_credits_redeem_amount', array( self::class, 'credit_minimum' ), 10, 3 );
+		add_filter( 'acfw_store_credits_redeem_amount', array( self::class, 'cap_redeem_amount' ), 20, 1 );
+		add_action( 'woocommerce_checkout_create_order', array( self::class, 'save_products_subtotal' ), 20, 1 );
+		add_action( 'acfw_create_store_credit_entry', array( self::class, 'on_ledger_entry' ), 10, 1 );
+		// Before Advanced Coupons applies credit on the payment page of an unpaid order (10).
+		add_action( 'wp_ajax_acfwp_apply_store_credits_order_pay', array( self::class, 'cap_order_pay' ), 1 );
 		add_action( 'woocommerce_after_calculate_totals', array( self::class, 'drop_credit_below_minimum' ), 999 );
 		add_action( 'woocommerce_review_order_before_payment', array( self::class, 'credit_minimum_notice' ) );
 		// After Advanced Coupons (10) rebuilds the balance line on each checkout refresh.
@@ -220,10 +235,150 @@ final class Voltera_Storefront_Fixes {
 	}
 
 	/**
-	 * Ends a campaign: for each of its customers, takes off what is left of the
-	 * campaign amount, never more than their balance. Campaign credit counts as
-	 * spent first; credit returned for a cancelled or refunded order counts as
-	 * unspent again. Runs in rounds of 100 until every customer is done.
+	 * The customer's promo credit, read from the credit ledger: what is left, and
+	 * how much of it each order holds. Null without an active campaign.
+	 *
+	 * Orders spend promo credit first, except where on_ledger_entry() recorded
+	 * otherwise. Credit back from a cancelled order, or a refund of the credit
+	 * used on it, goes back to the kind it came from. Money refunded as store
+	 * credit is owed, not promo.
+	 *
+	 * @return array{left: float, held: array<int, float>}|null
+	 */
+	private static function promo_for( int $user_id, int $skip_entry = 0 ): ?array {
+		$campaign = self::campaign_for( $user_id );
+		if ( null === $campaign ) return null;
+		global $wpdb;
+		$rows  = $wpdb->get_results( $wpdb->prepare(
+			"SELECT entry_id, entry_type, entry_action, entry_amount, object_id FROM {$wpdb->prefix}acfw_store_credits WHERE user_id = %d AND entry_date >= %s ORDER BY entry_id", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name only
+			$user_id,
+			gmdate( 'Y-m-d H:i:s', (int) $campaign['loaded_at'] )
+		) );
+		$split = get_user_meta( $user_id, self::SPLIT_META, true );
+		$split = is_array( $split ) ? $split : array();
+		$left  = (float) $campaign['amount'];
+		$held  = array();
+		foreach ( (array) $rows as $row ) {
+			$id     = (int) $row->entry_id;
+			$amount = (float) $row->entry_amount;
+			$order  = (int) $row->object_id;
+			if ( $id === $skip_entry ) continue;
+			if ( 'decrease' === $row->entry_type ) {
+				if ( 'revoked_cashback' === $row->entry_action ) continue;
+				$promo = min( $left, $amount, isset( $split[ $id ] ) ? (float) $split[ $id ] : $amount );
+				$left -= $promo;
+				if ( 'discount' === $row->entry_action ) $held[ $order ] = ( $held[ $order ] ?? 0 ) + $promo;
+			} elseif ( ! empty( $held[ $order ] ) && ( 'cancelled_order' === $row->entry_action || ( 'refund' === $row->entry_action && self::returns_used_credit( $order, $id ) ) ) ) {
+				$promo           = min( $held[ $order ], $amount );
+				$left           += $promo;
+				$held[ $order ] -= $promo;
+			}
+		}
+		return array( 'left' => round( $left, 2 ), 'held' => $held );
+	}
+
+	/** True when a refund entry gives back the store credit used on an order, not money the customer paid. */
+	private static function returns_used_credit( int $order_id, int $entry_id ): bool {
+		$order = wc_get_order( $order_id );
+		if ( ! $order instanceof WC_Order ) return false;
+		foreach ( $order->get_meta( 'acfw_refund_store_credit_discount_entry_id', false ) as $meta ) {
+			if ( (int) $meta->value === $entry_id ) return true;
+		}
+		return false;
+	}
+
+	/**
+	 * The balance as its two kinds.
+	 *
+	 * @return array{promo: float, owed: float}
+	 */
+	private static function credit_kinds( int $user_id ): array {
+		$balance = max( 0, (float) ACFWF()->Store_Credits_Calculate->get_customer_balance( $user_id ) );
+		$promo   = self::promo_for( $user_id );
+		$promo   = null === $promo ? 0.0 : min( $promo['left'], $balance );
+		return array( 'promo' => round( $promo, 2 ), 'owed' => round( $balance - $promo, 2 ) );
+	}
+
+	/** What the customer may spend on an order with this products subtotal. */
+	private static function usable_credit( int $user_id, float $subtotal ): float {
+		$kinds = self::credit_kinds( $user_id );
+		$promo = $subtotal >= self::CREDIT_MIN_SUBTOTAL && ! self::campaign_ended_for( $user_id ) ? $kinds['promo'] : 0.0;
+		return round( $kinds['owed'] + $promo, 2 );
+	}
+
+	/** Whose cart this is: the signed-in customer, or the account behind a storefront cart. */
+	private static function cart_user(): int {
+		$user_id = get_current_user_id();
+		if ( $user_id || ! function_exists( 'WC' ) || ! WC()->session ) return $user_id;
+		$owner = (string) WC()->session->get_customer_id();
+		return ctype_digit( $owner ) && get_userdata( (int) $owner ) ? (int) $owner : 0;
+	}
+
+	/** Keeps the products subtotal on the order; free lines cannot be told apart there later. */
+	public static function save_products_subtotal( $order ): void {
+		if ( $order instanceof WC_Order ) $order->update_meta_data( self::ORDER_SUBTOTAL, (string) self::products_subtotal() );
+	}
+
+	private static function order_products_subtotal( WC_Order $order ): float {
+		$saved = $order->get_meta( self::ORDER_SUBTOTAL, true );
+		return is_numeric( $saved ) ? (float) $saved : (float) $order->get_subtotal();
+	}
+
+	/**
+	 * After each new ledger entry. Credit spent on an order that may not use
+	 * promo credit is recorded as owed credit. Credit that comes back from a
+	 * cancelled order after the campaign ended is taken off again, as far as it
+	 * was promo.
+	 */
+	public static function on_ledger_entry( $entry ): void {
+		try {
+			$user_id  = (int) ( $entry['user_id'] ?? 0 );
+			$order_id = (int) ( $entry['object_id'] ?? 0 );
+			$amount   = (float) ( $entry['amount'] ?? 0 );
+			if ( ! $user_id || ! $order_id ) return;
+
+			if ( 'discount' === $entry['action'] ) {
+				$promo = self::promo_for( $user_id, (int) $entry['id'] );
+				$order = wc_get_order( $order_id );
+				if ( null === $promo || ! $order instanceof WC_Order ) return;
+				if ( self::order_products_subtotal( $order ) >= self::CREDIT_MIN_SUBTOTAL && ! self::campaign_ended_for( $user_id ) ) return;
+				global $wpdb;
+				$before = (float) $wpdb->get_var( $wpdb->prepare(
+					"SELECT COALESCE(SUM(CASE WHEN entry_type = 'increase' THEN entry_amount ELSE -entry_amount END), 0) FROM {$wpdb->prefix}acfw_store_credits WHERE user_id = %d AND entry_id <> %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name only
+					$user_id,
+					(int) $entry['id']
+				) );
+				$split                       = get_user_meta( $user_id, self::SPLIT_META, true );
+				$split                       = is_array( $split ) ? $split : array();
+				$split[ (int) $entry['id'] ] = round( max( 0, $amount - max( 0, $before - $promo['left'] ) ), 2 );
+				update_user_meta( $user_id, self::SPLIT_META, $split );
+			} elseif ( 'cancelled_order' === $entry['action'] ) {
+				$ended = get_user_meta( $user_id, self::ENDED_META, true );
+				if ( ! is_array( $ended ) || empty( $ended['held'][ $order_id ] ) ) return;
+				$remove = round( min( (float) $ended['held'][ $order_id ], $amount ), 2 );
+				if ( $remove <= 0 || is_wp_error( self::take_off( $user_id, $remove, $ended['label'] . ' expired' ) ) ) return;
+				$ended['held'][ $order_id ] -= $remove;
+				update_user_meta( $user_id, self::ENDED_META, $ended );
+			}
+		} catch ( \Throwable $error ) {
+			error_log( 'Voltera credit entry: ' . $error->getMessage() );
+		}
+	}
+
+	/** @return int|bool|WP_Error */
+	private static function take_off( int $user_id, float $amount, string $note ) {
+		$entry = new \ACFWF\Models\Objects\Store_Credit_Entry();
+		$entry->set_prop( 'user_id', $user_id );
+		$entry->set_prop( 'type', 'decrease' );
+		$entry->set_prop( 'action', 'admin_decrease' );
+		$entry->set_prop( 'amount', $amount );
+		$entry->set_prop( 'note', $note );
+		return $entry->save( true );
+	}
+
+	/**
+	 * Ends a campaign: takes off the promo credit each of its customers has
+	 * left. Owed credit stays. Runs in rounds of 100 until every customer is done.
 	 */
 	public static function expire_campaign( $key ): void {
 		$key       = (string) $key;
@@ -242,32 +397,18 @@ final class Voltera_Storefront_Fixes {
 				array( 'key' => self::CAMPAIGN_STATUS, 'value' => 'active' ),
 			),
 		) );
-		global $wpdb;
-		$table  = $wpdb->prefix . 'acfw_store_credits';
-		$since  = gmdate( 'Y-m-d H:i:s', (int) $campaign['loaded_at'] );
-		$amount = (float) $campaign['amount'];
 		foreach ( $users as $user_id ) {
 			$user_id = (int) $user_id;
 			try {
-				$balance = (float) ACFWF()->Store_Credits_Calculate->get_customer_balance( $user_id );
-				$spent   = (float) $wpdb->get_var( $wpdb->prepare(
-					"SELECT COALESCE(SUM(CASE WHEN entry_type = 'decrease' THEN entry_amount WHEN entry_action IN ('cancelled_order','refund') THEN -entry_amount ELSE 0 END), 0) FROM {$table} WHERE user_id = %d AND entry_date >= %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name only
-					$user_id,
-					$since
-				) );
-				$remove = round( min( max( 0, $amount - max( 0, $spent ) ), $balance ), 2 );
-				if ( $remove > 0 ) {
-					$entry = new \ACFWF\Models\Objects\Store_Credit_Entry();
-					$entry->set_prop( 'user_id', $user_id );
-					$entry->set_prop( 'type', 'decrease' );
-					$entry->set_prop( 'action', 'admin_decrease' );
-					$entry->set_prop( 'amount', $remove );
-					$entry->set_prop( 'note', $campaign['label'] . ' expired' );
-					if ( is_wp_error( $entry->save( true ) ) ) {
-						update_user_meta( $user_id, self::CAMPAIGN_STATUS, 'error' );
-						continue;
-					}
+				$promo  = self::promo_for( $user_id );
+				$remove = self::credit_kinds( $user_id )['promo'];
+				if ( $remove > 0 && is_wp_error( self::take_off( $user_id, $remove, $campaign['label'] . ' expired' ) ) ) {
+					update_user_meta( $user_id, self::CAMPAIGN_STATUS, 'error' );
+					continue;
 				}
+				$held = array_filter( $promo['held'] ?? array() );
+				if ( $held ) update_user_meta( $user_id, self::ENDED_META, array( 'label' => $campaign['label'], 'held' => $held ) );
+				delete_user_meta( $user_id, self::SPLIT_META );
 				update_user_meta( $user_id, self::CAMPAIGN_STATUS, 'expired' );
 			} catch ( \Throwable $error ) {
 				update_user_meta( $user_id, self::CAMPAIGN_STATUS, 'error' );
@@ -339,13 +480,12 @@ final class Voltera_Storefront_Fixes {
 	public static function credit_minimum_in_box( $fragments ) {
 		try {
 			$selector = '.acfw-store-credit-user-balance';
-			if ( ! is_array( $fragments ) || empty( $fragments[ $selector ] ) || ! is_user_logged_in() || self::campaign_ended_for( get_current_user_id() ) ) return $fragments;
-			$subtotal = self::products_subtotal();
-			if ( $subtotal <= 0 || $subtotal >= self::CREDIT_MIN_SUBTOTAL ) return $fragments;
+			if ( ! is_array( $fragments ) || empty( $fragments[ $selector ] ) || ! is_user_logged_in() ) return $fragments;
+			$text = self::minimum_text();
+			if ( '' === $text ) return $fragments;
 			$note = sprintf(
-				'<span class="voltera-credit-minimum-inline" style="display:block;margin-top:8px;padding:9px 11px;border:1px solid #D8B46A;border-radius:10px;background:#FFF6E3;color:#5b4718;font-size:13px;line-height:1.45">Store credit can be used on orders of %1$s or more in products. Add <strong>%2$s</strong> more to use it.</span>',
-				esc_html( self::money( self::CREDIT_MIN_SUBTOTAL ) ),
-				esc_html( self::money( self::CREDIT_MIN_SUBTOTAL - $subtotal ) )
+				'<span class="voltera-credit-minimum-inline" style="display:block;margin-top:8px;padding:9px 11px;border:1px solid #D8B46A;border-radius:10px;background:#FFF6E3;color:#5b4718;font-size:13px;line-height:1.45">%s</span>',
+				$text
 			);
 			$html = (string) $fragments[ $selector ];
 			$at   = strrpos( $html, '</p>' );
@@ -377,43 +517,75 @@ final class Voltera_Storefront_Fixes {
 		return round( $subtotal, 2 );
 	}
 
+	/** For a cart below the minimum: what the customer's promo credit still needs. Safe HTML, or '' when there is nothing to say. */
+	private static function minimum_text(): string {
+		$user_id  = get_current_user_id();
+		$subtotal = self::products_subtotal();
+		if ( $subtotal <= 0 || $subtotal >= self::CREDIT_MIN_SUBTOTAL || self::campaign_ended_for( $user_id ) ) return '';
+		$kinds = self::credit_kinds( $user_id );
+		if ( $kinds['promo'] <= 0 ) return '';
+		$text = sprintf(
+			'Your <strong>%1$s</strong> promo credit can be used on orders of %2$s or more in products. Add <strong>%3$s</strong> more to use it.',
+			esc_html( self::money( $kinds['promo'] ) ),
+			esc_html( self::money( self::CREDIT_MIN_SUBTOTAL ) ),
+			esc_html( self::money( self::CREDIT_MIN_SUBTOTAL - $subtotal ) )
+		);
+		if ( $kinds['owed'] > 0 ) $text .= sprintf( ' Your other <strong>%s</strong> has no minimum.', esc_html( self::money( $kinds['owed'] ) ) );
+		return $text;
+	}
+
 	private static function money( float $amount ): string {
 		return '$' . number_format( $amount, 2 );
 	}
 
-	/** Refuses to apply store credit, by hand or automatically, below the minimum. */
+	/** Refuses store credit when none of it can be used on this cart. */
 	public static function credit_minimum( $is_valid, $amount = 0, $cart_total = 0 ) {
-		if ( true !== $is_valid ) return $is_valid;
-		if ( self::campaign_ended_for( get_current_user_id() ) ) {
+		// An amount of 0 takes the credit off, which is always allowed.
+		if ( true !== $is_valid || (float) $amount <= 0 ) return $is_valid;
+		$user_id  = self::cart_user();
+		$subtotal = self::products_subtotal();
+		if ( self::usable_credit( $user_id, $subtotal ) > 0 ) return $is_valid;
+		if ( self::campaign_ended_for( $user_id ) ) {
 			return new WP_Error( 'voltera_store_credit_campaign_ended', 'This store credit offer has ended.', array( 'status' => 400 ) );
 		}
-		$subtotal = self::products_subtotal();
-		if ( $subtotal >= self::CREDIT_MIN_SUBTOTAL ) return $is_valid;
 		return new WP_Error(
 			'voltera_store_credit_minimum',
 			sprintf(
-				'Store credit can be used on orders of %1$s or more in products. Add %2$s more to use it.',
+				'Promo credit can be used on orders of %1$s or more in products. Add %2$s more to use it.',
 				self::money( self::CREDIT_MIN_SUBTOTAL ),
-				self::money( self::CREDIT_MIN_SUBTOTAL - $subtotal )
+				self::money( max( 0, self::CREDIT_MIN_SUBTOTAL - $subtotal ) )
 			),
 			array( 'status' => 400 )
 		);
 	}
 
-	/** Takes applied store credit off again when the cart drops below the minimum. */
+	/** Below the minimum only the owed part of the balance is applied. */
+	public static function cap_redeem_amount( $amount ) {
+		return (float) $amount > 0 ? min( (float) $amount, self::usable_credit( self::cart_user(), self::products_subtotal() ) ) : $amount;
+	}
+
+	/** Lowers applied store credit, or takes it off, when the cart no longer allows all of it. */
 	public static function drop_credit_below_minimum( $cart ): void {
 		static $running = false;
-		if ( $running || ! $cart instanceof WC_Cart || ! function_exists( 'ACFWF' ) ) return;
+		if ( $running || ! $cart instanceof WC_Cart || ! function_exists( 'ACFWF' ) || ! WC()->session ) return;
 		try {
 			$checkout = ACFWF()->Store_Credits_Checkout;
 			$code     = $checkout->get_store_credit_coupon_code();
 			if ( ! $code || ! $cart->has_discount( $code ) ) return;
-			if ( self::products_subtotal() >= self::CREDIT_MIN_SUBTOTAL && ! self::campaign_ended_for( get_current_user_id() ) ) return;
+			$name    = $checkout->get_store_credit_session_name();
+			$applied = WC()->session->get( $name, null );
+			$usable  = self::usable_credit( self::cart_user(), self::products_subtotal() );
+			if ( is_array( $applied ) && (float) ( $applied['amount'] ?? 0 ) <= $usable ) return;
 			$running = true;
-			$cart->remove_coupon( $code );
-			$checkout->clear_store_credit_session();
-			// Not a choice the customer made: auto-apply may add it back once the cart reaches the minimum.
-			if ( WC()->session ) WC()->session->set( 'acfw_store_credits_manually_removed', null );
+			if ( is_array( $applied ) && $usable > 0 ) {
+				$applied['amount'] = $usable;
+				WC()->session->set( $name, $applied );
+			} else {
+				$cart->remove_coupon( $code );
+				$checkout->clear_store_credit_session();
+				// Not a choice the customer made: auto-apply may add it back once the cart reaches the minimum.
+				WC()->session->set( 'acfw_store_credits_manually_removed', null );
+			}
 			$cart->calculate_totals();
 		} catch ( \Throwable $error ) {
 			// Checkout carries on; the credit stays as it was.
@@ -422,19 +594,41 @@ final class Voltera_Storefront_Fixes {
 		}
 	}
 
-	/** At checkout, a customer with credit and a cart below the minimum is told how much to add. */
+	/**
+	 * The payment page of an unpaid order: the same limit as checkout. Advanced
+	 * Coupons first gives back what the order already holds, so that counts too.
+	 */
+	public static function cap_order_pay(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- only lowers the amount; Advanced Coupons checks the nonce next
+		$user_id = get_current_user_id();
+		$order   = wc_get_order( absint( $_POST['order_id'] ?? 0 ) );
+		$amount  = (float) wp_unslash( $_POST['amount'] ?? 0 );
+		if ( $amount <= 0 || ! $order instanceof WC_Order || ! $user_id || (int) $order->get_customer_id() !== $user_id ) return;
+		$promo = self::promo_for( $user_id );
+		if ( null === $promo ) return;
+		$subtotal = self::order_products_subtotal( $order );
+		if ( $subtotal >= self::CREDIT_MIN_SUBTOTAL && ! self::campaign_ended_for( $user_id ) ) return;
+		$held   = (float) ACFWF()->Store_Credits_Calculate->get_net_store_credits_discount_for_order( $order );
+		$usable = self::credit_kinds( $user_id )['owed'] + max( 0, $held - ( $promo['held'][ $order->get_id() ] ?? 0 ) );
+		if ( $usable <= 0 ) {
+			wp_send_json( array(
+				'status'    => 'fail',
+				'error_msg' => sprintf( 'Promo credit can be used on orders of %s or more in products.', self::money( self::CREDIT_MIN_SUBTOTAL ) ),
+			) );
+		}
+		$_POST['amount'] = (string) min( $amount, $usable );
+		// phpcs:enable
+	}
+
+	/** At checkout, a customer with promo credit and a cart below the minimum is told how much to add. */
 	public static function credit_minimum_notice(): void {
 		try {
-			if ( ! is_user_logged_in() || ! function_exists( 'ACFWF' ) || self::campaign_ended_for( get_current_user_id() ) ) return;
-			$subtotal = self::products_subtotal();
-			if ( $subtotal <= 0 || $subtotal >= self::CREDIT_MIN_SUBTOTAL ) return;
-			$balance = (float) ACFWF()->Store_Credits_Calculate->get_customer_balance( get_current_user_id() );
-			if ( $balance <= 0 ) return;
+			if ( ! is_user_logged_in() || ! function_exists( 'ACFWF' ) ) return;
+			$text = self::minimum_text();
+			if ( '' === $text ) return;
 			printf(
-				'<div class="voltera-credit-minimum" style="margin:0 0 16px;padding:12px 14px;border:1px solid #D8B46A;border-radius:12px;background:#FFF6E3;color:#5b4718;font-size:14px;line-height:1.45">You have <strong>%1$s</strong> in store credit. It can be used on orders of %2$s or more in products. Add <strong>%3$s</strong> more to your cart to use it.</div>',
-				esc_html( self::money( $balance ) ),
-				esc_html( self::money( self::CREDIT_MIN_SUBTOTAL ) ),
-				esc_html( self::money( self::CREDIT_MIN_SUBTOTAL - $subtotal ) )
+				'<div class="voltera-credit-minimum" style="margin:0 0 16px;padding:12px 14px;border:1px solid #D8B46A;border-radius:12px;background:#FFF6E3;color:#5b4718;font-size:14px;line-height:1.45">%s</div>',
+				$text // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in minimum_text()
 			);
 		} catch ( \Throwable $error ) {
 			// No note; checkout is unaffected.
@@ -442,7 +636,8 @@ final class Voltera_Storefront_Fixes {
 	}
 
 	/**
-	 * Adds `store_credit` (Advanced Coupons balance, in dollars) to the account
+	 * Adds `store_credit` (Advanced Coupons balance, in dollars), and the part of
+	 * it that is promo credit with its end date (Unix), to the account
 	 * the bridge's /me route returns. That route has already checked who the
 	 * customer is; nothing else is read or changed.
 	 */
@@ -461,6 +656,11 @@ final class Voltera_Storefront_Fixes {
 				$id
 			) );
 			$data['user']['store_credit'] = round( max( 0, $balance ), 2 );
+			if ( function_exists( 'ACFWF' ) ) {
+				$campaign = self::campaign_for( $id );
+				$data['user']['store_credit_promo']         = self::credit_kinds( $id )['promo'];
+				$data['user']['store_credit_promo_expires'] = null === $campaign ? null : (int) $campaign['expires_at'];
+			}
 			$response->set_data( $data );
 		} catch ( \Throwable $error ) {
 			// The account still loads without the balance.

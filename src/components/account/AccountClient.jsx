@@ -868,9 +868,20 @@ function takeGoogleSignUp() {
 
 /* The Advanced Coupons balance WordPress sends with the account. Hidden until
    it does, and while it is zero. */
-function StoreCredit({ amount }) {
+function StoreCredit({ amount, promo, promoExpires }) {
   const balance = Number(amount);
   if (!Number.isFinite(balance) || balance <= 0) return null;
+  // Promo credit has a $100 minimum and an end date; the rest has neither.
+  // Until WordPress sends the split, all of it is described as promo credit.
+  const promoLeft = Math.min(Number(promo ?? balance), balance);
+  const ends = promoExpires
+    ? ` by ${new Date(promoExpires * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}`
+    : "";
+  const promoRule = `on orders of $100 or more in products${ends}`;
+  let note = "Applied automatically at checkout. No minimum order.";
+  if (promoLeft >= balance) note = `Applied automatically at checkout ${promoRule}.`;
+  else if (promoLeft > 0)
+    note = `$${(balance - promoLeft).toFixed(2)} has no minimum order. $${promoLeft.toFixed(2)} is promo credit, for use ${promoRule}. Applied automatically at checkout.`;
   return (
     <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#E9CB8C] bg-[linear-gradient(100deg,#FFF6E0_0%,#FFFBF1_50%,#EDF5FD_100%)] p-5 sm:p-6">
       <span
@@ -887,7 +898,7 @@ function StoreCredit({ amount }) {
           ${balance.toFixed(2)}
         </p>
         <p className="text-muted m-0 mt-2 text-ng-data">
-          Applied automatically at checkout on orders of $100 or more in products.
+          {note}
         </p>
       </div>
       <Link
@@ -1103,7 +1114,11 @@ export default function AccountClient({ section = "dashboard", googleLogin = fal
                       Your research account and documentation in one place.
                     </p>
                   </div>
-                  <StoreCredit amount={user.store_credit} />
+                  <StoreCredit
+                    amount={user.store_credit}
+                    promo={user.store_credit_promo}
+                    promoExpires={user.store_credit_promo_expires}
+                  />
                   <Orders orders={orders.slice(0, 3)} />
                   <Panel title="Quick Access">
                     <div className="grid gap-3 sm:grid-cols-2">
