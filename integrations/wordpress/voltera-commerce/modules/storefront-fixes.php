@@ -27,6 +27,8 @@
  *    own campaign that ends 31 days after registration (same expiry job as
  *    above). Not given to an email that already has a paid order. Switched
  *    off by setting the option voltera_signup_credit to anything but 'on'.
+ *
+ * 6. Staff see and change the two kinds as separate fields (credit-admin.php).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -38,7 +40,7 @@ final class Voltera_Storefront_Fixes {
 	/** Products subtotal, before coupons, shipping and tax, needed to use promo credit. */
 	private const CREDIT_MIN_SUBTOTAL = 100;
 
-	/** Option: campaign key => [ amount, loaded_at, expires_at (Unix, UTC), label ]. */
+	/** Option: campaign key => [ amount, loaded_at, expires_at (Unix, UTC), label, adds (ledger entry ID => promo credit staff added) ]. */
 	public const CAMPAIGNS = 'voltera_credit_campaigns';
 	/** User meta: the campaign the customer's credit came from, and active|expired|error. */
 	public const CAMPAIGN_META   = '_voltera_credit_campaign';
@@ -54,6 +56,9 @@ final class Voltera_Storefront_Fixes {
 	private const SIGNUP_META   = '_voltera_signup_credit';
 	/** Campaign keys of welcome credit start with this; one campaign per customer. */
 	private const SIGNUP_PREFIX = 'signup-';
+
+	/** Campaign keys of promo credit given by staff start with this; one per customer. */
+	private const STAFF_PREFIX = 'staff-';
 
 	/** User meta: ledger entry ID => promo part, for orders that could not spend promo credit first. */
 	private const SPLIT_META = '_voltera_credit_split';
@@ -268,6 +273,8 @@ final class Voltera_Storefront_Fixes {
 				$promo = min( $left, $amount, isset( $split[ $id ] ) ? (float) $split[ $id ] : $amount );
 				$left -= $promo;
 				if ( 'discount' === $row->entry_action ) $held[ $order ] = ( $held[ $order ] ?? 0 ) + $promo;
+			} elseif ( isset( $campaign['adds'][ $id ] ) ) {
+				$left += min( $amount, (float) $campaign['adds'][ $id ] );
 			} elseif ( ! empty( $held[ $order ] ) && ( 'cancelled_order' === $row->entry_action || ( 'refund' === $row->entry_action && self::returns_used_credit( $order, $id ) ) ) ) {
 				$promo           = min( $held[ $order ], $amount );
 				$left           += $promo;
@@ -348,21 +355,103 @@ final class Voltera_Storefront_Fixes {
 					$user_id,
 					(int) $entry['id']
 				) );
-				$split                       = get_user_meta( $user_id, self::SPLIT_META, true );
-				$split                       = is_array( $split ) ? $split : array();
-				$split[ (int) $entry['id'] ] = round( max( 0, $amount - max( 0, $before - $promo['left'] ) ), 2 );
-				update_user_meta( $user_id, self::SPLIT_META, $split );
+				self::set_promo_part( $user_id, (int) $entry['id'], round( max( 0, $amount - max( 0, $before - $promo['left'] ) ), 2 ) );
 			} elseif ( 'cancelled_order' === $entry['action'] ) {
 				$ended = get_user_meta( $user_id, self::ENDED_META, true );
 				if ( ! is_array( $ended ) || empty( $ended['held'][ $order_id ] ) ) return;
 				$remove = round( min( (float) $ended['held'][ $order_id ], $amount ), 2 );
-				if ( $remove <= 0 || is_wp_error( self::take_off( $user_id, $remove, $ended['label'] . ' expired' ) ) ) return;
+				if ( $remove <= 0 ) return;
+				$taken = self::take_off( $user_id, $remove, $ended['label'] . ' expired' );
+				if ( is_wp_error( $taken ) ) return;
+				// Newer promo credit the customer may have by now is not what ended.
+				self::set_promo_part( $user_id, (int) $taken, 0 );
 				$ended['held'][ $order_id ] -= $remove;
 				update_user_meta( $user_id, self::ENDED_META, $ended );
 			}
 		} catch ( \Throwable $error ) {
 			error_log( 'Voltera credit entry: ' . $error->getMessage() );
 		}
+	}
+
+	/** Records how much of a ledger entry that takes credit off was promo. */
+	private static function set_promo_part( int $user_id, int $entry_id, float $promo ): void {
+		$split              = get_user_meta( $user_id, self::SPLIT_META, true );
+		$split              = is_array( $split ) ? $split : array();
+		$split[ $entry_id ] = $promo;
+		update_user_meta( $user_id, self::SPLIT_META, $split );
+	}
+
+	/**
+	 * For staff: a customer's two kinds of credit.
+	 *
+	 * @return array{promo: float, owed: float, expires: int|null}
+	 */
+	public static function credit_fields( int $user_id ): array {
+		$campaign = self::campaign_for( $user_id );
+		return self::credit_kinds( $user_id ) + array( 'expires' => null === $campaign ? null : (int) $campaign['expires_at'] );
+	}
+
+	/**
+	 * For staff: adds credit of one kind. All promo credit a customer has shares
+	 * one end date, so adding promo credit sets that date for the rest as well.
+	 *
+	 * @param string $kind    'promo' or 'owed'.
+	 * @param int    $expires Unix time promo credit ends; not used for owed credit.
+	 * @return \ACFWF\Models\Objects\Store_Credit_Entry|WP_Error The ledger entry.
+	 */
+	public static function add_credit( int $user_id, string $kind, float $amount, int $expires = 0, string $note = '' ) {
+		$amount = round( $amount, 2 );
+		if ( $amount <= 0 || ! in_array( $kind, array( 'promo', 'owed' ), true ) || ! get_userdata( $user_id ) ) return new WP_Error( 'voltera_credit', 'Enter an amount above $0.' );
+		$promo = 'promo' === $kind;
+		if ( $promo && $expires <= time() ) return new WP_Error( 'voltera_credit', 'Choose an end date in the future for promo credit.' );
+		if ( $promo && self::campaign_ended_for( $user_id ) ) return new WP_Error( 'voltera_credit', 'This customer\'s earlier promo credit has just ended and is being removed. Try again in a few minutes.' );
+		if ( $promo && ! function_exists( 'as_schedule_single_action' ) ) return new WP_Error( 'voltera_credit', 'Promo credit cannot be given right now.' );
+
+		$now   = time();
+		$entry = new \ACFWF\Models\Objects\Store_Credit_Entry();
+		$entry->set_prop( 'user_id', $user_id );
+		$entry->set_prop( 'type', 'increase' );
+		$entry->set_prop( 'action', 'admin_increase' );
+		$entry->set_prop( 'object_id', get_current_user_id() );
+		$entry->set_prop( 'amount', $amount );
+		$entry->set_prop( 'note', trim( ( $promo ? 'Promo credit, ends ' . wp_date( 'M j, Y', $expires ) : 'Owed credit' ) . ( '' === $note ? '' : ': ' . $note ) ) );
+		$saved = $entry->save( true );
+		if ( is_wp_error( $saved ) ) return $saved;
+		ACFWF()->Store_Credits_Calculate->get_customer_balance( $user_id, true );
+		if ( ! $promo ) return $entry;
+
+		$campaign = self::campaign_for( $user_id ) ?? array( 'amount' => 0.0, 'loaded_at' => $now, 'key' => '' );
+		$key      = 0 === strpos( $campaign['key'], self::SIGNUP_PREFIX ) ? $campaign['key'] : self::STAFF_PREFIX . $user_id;
+		unset( $campaign['key'] );
+		$campaign['label']                    = 'Promo credit';
+		$campaign['expires_at']               = $expires;
+		$campaign['adds'][ $entry->get_id() ] = $amount;
+		$campaigns                            = get_option( self::CAMPAIGNS, array() );
+		$campaigns                            = is_array( $campaigns ) ? $campaigns : array();
+		$campaigns[ $key ]                    = $campaign;
+		update_option( self::CAMPAIGNS, $campaigns, false );
+		update_user_meta( $user_id, self::CAMPAIGN_META, $key );
+		update_user_meta( $user_id, self::CAMPAIGN_STATUS, 'active' );
+		as_schedule_single_action( $expires, self::EXPIRE_HOOK, array( $key ), 'voltera' );
+		return $entry;
+	}
+
+	/**
+	 * For staff: takes credit of one kind off, never more than there is of it.
+	 *
+	 * @return true|WP_Error
+	 */
+	public static function remove_credit( int $user_id, string $kind, float $amount, string $note = '' ) {
+		$amount = round( $amount, 2 );
+		ACFWF()->Store_Credits_Calculate->get_customer_balance( $user_id, true );
+		$have   = self::credit_kinds( $user_id )[ $kind ] ?? 0.0;
+		if ( $amount <= 0 ) return new WP_Error( 'voltera_credit', 'Enter an amount above $0.' );
+		if ( $amount > $have ) return new WP_Error( 'voltera_credit', sprintf( 'This customer has only %1$s in %2$s credit.', self::money( $have ), $kind ) );
+		$taken = self::take_off( $user_id, $amount, ( 'promo' === $kind ? 'Promo' : 'Owed' ) . ' credit removed' . ( '' === $note ? '' : ': ' . $note ) );
+		if ( is_wp_error( $taken ) ) return $taken;
+		ACFWF()->Store_Credits_Calculate->get_customer_balance( $user_id, true );
+		self::set_promo_part( $user_id, (int) $taken, 'promo' === $kind ? $amount : 0.0 );
+		return true;
 	}
 
 	/** @return int|bool|WP_Error */
@@ -407,7 +496,10 @@ final class Voltera_Storefront_Fixes {
 					continue;
 				}
 				$held = array_filter( $promo['held'] ?? array() );
-				if ( $held ) update_user_meta( $user_id, self::ENDED_META, array( 'label' => $campaign['label'], 'held' => $held ) );
+				if ( $held ) {
+					$ended = get_user_meta( $user_id, self::ENDED_META, true );
+					update_user_meta( $user_id, self::ENDED_META, array( 'label' => $campaign['label'], 'held' => $held + ( is_array( $ended ) ? (array) ( $ended['held'] ?? array() ) : array() ) ) );
+				}
 				delete_user_meta( $user_id, self::SPLIT_META );
 				update_user_meta( $user_id, self::CAMPAIGN_STATUS, 'expired' );
 			} catch ( \Throwable $error ) {
@@ -416,8 +508,8 @@ final class Voltera_Storefront_Fixes {
 		}
 		if ( 100 === count( $users ) ) {
 			as_schedule_single_action( time() + 30, self::EXPIRE_HOOK, array( $key ), 'voltera' );
-		} elseif ( 0 === strpos( $key, self::SIGNUP_PREFIX ) ) {
-			// A customer's own welcome campaign is finished: drop it so the option stays small.
+		} elseif ( 0 === strpos( $key, self::SIGNUP_PREFIX ) || 0 === strpos( $key, self::STAFF_PREFIX ) ) {
+			// A customer's own campaign is finished: drop it so the option stays small.
 			$campaigns = get_option( self::CAMPAIGNS, array() );
 			unset( $campaigns[ $key ] );
 			update_option( self::CAMPAIGNS, $campaigns, false );
@@ -708,3 +800,6 @@ final class Voltera_Storefront_Fixes {
 }
 
 Voltera_Storefront_Fixes::boot();
+
+// The staff screen for the two kinds of credit.
+if ( is_admin() && is_readable( __DIR__ . '/credit-admin.php' ) ) require_once __DIR__ . '/credit-admin.php';
