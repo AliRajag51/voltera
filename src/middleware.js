@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isOurTag, rememberReferral } from "@/lib/bpp-referral";
+import { filledCartTarget } from "@/lib/filled-cart";
 import {
   ATTRIBUTION_COOKIE,
   ATTRIBUTION_MAX_AGE,
@@ -37,6 +38,7 @@ import { PASS_COOKIE, prismGateOn, validPass } from "@/lib/prism-pass";
  *    ?ref=bestpeptidesprices&pp_click=<id>. They have a cookie of their own,
  *    read by its WordPress plugin at checkout, and never touch the AffiliateWP
  *    cookie: that would keep a later partner of the store from being credited.
+ *    A link that brings a whole order goes on to /api/filled-cart.
  */
 
 export const AFFILIATE_COOKIE = "affwp_ref";
@@ -66,8 +68,12 @@ export async function middleware(request) {
   }
 
   let response;
+  const filledCart = filledCartTarget(request.nextUrl);
 
-  if (!signedIn && isProtected(pathname)) {
+  if (filledCart) {
+    response = NextResponse.redirect(filledCart, 302);
+    response.headers.set("Cache-Control", "private, no-store");
+  } else if (!signedIn && isProtected(pathname)) {
     const gate = new URL("/", request.url);
     gate.searchParams.set("catalog", "locked");
     gate.searchParams.set("return_to", pathname + search);
