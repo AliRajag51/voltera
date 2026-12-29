@@ -13,7 +13,9 @@
  *
  * 3. Store credit (Advanced Coupons) is one balance made of two kinds:
  *    - promo credit, given by a campaign (4 and 5): only on orders of $100 or
- *      more in products, and only until the campaign ends;
+ *      more in products after coupons (store credit and the Zelle, Cash App or
+ *      Venmo payment discount are not taken off), and only until the campaign
+ *      ends;
  *    - credit we owe the customer, which is everything else (added by staff, a
  *      refund as credit, ...): no minimum and no end date.
  *    An order of $100 or more spends promo credit first; a smaller order only
@@ -37,7 +39,7 @@ final class Voltera_Storefront_Fixes {
 
 	private const AGE_POPUP = 393;
 
-	/** Products subtotal, before coupons, shipping and tax, needed to use promo credit. */
+	/** Products subtotal after coupons (credit_subtotal()), needed to use promo credit. */
 	private const CREDIT_MIN_SUBTOTAL = 100;
 
 	/** Option: campaign key => [ amount, loaded_at, expires_at (Unix, UTC), label, adds (ledger entry ID => promo credit staff added) ]. */
@@ -323,7 +325,7 @@ final class Voltera_Storefront_Fixes {
 
 	/** Keeps the products subtotal on the order; free lines cannot be told apart there later. */
 	public static function save_products_subtotal( $order ): void {
-		if ( $order instanceof WC_Order ) $order->update_meta_data( self::ORDER_SUBTOTAL, (string) self::products_subtotal() );
+		if ( $order instanceof WC_Order ) $order->update_meta_data( self::ORDER_SUBTOTAL, (string) self::credit_subtotal() );
 	}
 
 	private static function order_products_subtotal( WC_Order $order ): float {
@@ -609,15 +611,50 @@ final class Voltera_Storefront_Fixes {
 		return round( $subtotal, 2 );
 	}
 
+	/**
+	 * What the $100 promo credit rule counts: products_subtotal() less coupons
+	 * (VOLTERA15, cart discount rules) and promotion fees such as Christmas
+	 * 10%. Not taken off: store credit, which pays like a gift card, and the
+	 * Zelle / Cash App / Venmo payment discount, an extra on top (client,
+	 * 2026-12-29). Shipping and tax never count. If anything here fails, the
+	 * subtotal before coupons is used, as before.
+	 */
+	private static function credit_subtotal(): float {
+		$products = self::products_subtotal();
+		if ( $products <= 0 ) return $products;
+		try {
+			$cart     = WC()->cart;
+			$with_tax = wc_prices_include_tax();
+			$credit   = function_exists( 'ACFWF' ) ? wc_format_coupon_code( (string) ACFWF()->Store_Credits_Checkout->get_store_credit_coupon_code() ) : '';
+			$taxes    = (array) $cart->get_coupon_discount_tax_totals();
+			$subtotal = $products;
+			foreach ( (array) $cart->get_coupon_discount_totals() as $code => $amount ) {
+				if ( '' !== $credit && wc_format_coupon_code( (string) $code ) === $credit ) continue;
+				$subtotal -= (float) $amount + ( $with_tax ? (float) ( $taxes[ $code ] ?? 0 ) : 0 );
+			}
+			foreach ( (array) $cart->get_fees() as $fee ) {
+				$amount = (float) ( $fee->amount ?? 0 );
+				if ( $amount >= 0 ) continue;
+				$payment = class_exists( 'Voltera_Checkout_Experience' )
+					? Voltera_Checkout_Experience::is_payment_discount( $fee )
+					: (bool) preg_match( '/discount for using|payment/i', (string) ( $fee->name ?? '' ) );
+				if ( ! $payment ) $subtotal += $amount;
+			}
+			return round( max( 0, $subtotal ), 2 );
+		} catch ( \Throwable $error ) {
+			return $products;
+		}
+	}
+
 	/** For a cart below the minimum: what the customer's promo credit still needs. Safe HTML, or '' when there is nothing to say. */
 	private static function minimum_text(): string {
 		$user_id  = get_current_user_id();
-		$subtotal = self::products_subtotal();
+		$subtotal = self::credit_subtotal();
 		if ( $subtotal <= 0 || $subtotal >= self::CREDIT_MIN_SUBTOTAL || self::campaign_ended_for( $user_id ) ) return '';
 		$kinds = self::credit_kinds( $user_id );
 		if ( $kinds['promo'] <= 0 ) return '';
 		$text = sprintf(
-			'Your <strong>%1$s</strong> promo credit can be used on orders of %2$s or more in products. Add <strong>%3$s</strong> more to use it.',
+			'Your <strong>%1$s</strong> promo credit can be used on orders of %2$s or more in products after coupons. Add <strong>%3$s</strong> more to use it.',
 			esc_html( self::money( $kinds['promo'] ) ),
 			esc_html( self::money( self::CREDIT_MIN_SUBTOTAL ) ),
 			esc_html( self::money( self::CREDIT_MIN_SUBTOTAL - $subtotal ) )
@@ -635,7 +672,7 @@ final class Voltera_Storefront_Fixes {
 		// An amount of 0 takes the credit off, which is always allowed.
 		if ( true !== $is_valid || (float) $amount <= 0 ) return $is_valid;
 		$user_id  = self::cart_user();
-		$subtotal = self::products_subtotal();
+		$subtotal = self::credit_subtotal();
 		if ( self::usable_credit( $user_id, $subtotal ) > 0 ) return $is_valid;
 		if ( self::campaign_ended_for( $user_id ) ) {
 			return new WP_Error( 'voltera_store_credit_campaign_ended', 'This store credit offer has ended.', array( 'status' => 400 ) );
@@ -643,7 +680,7 @@ final class Voltera_Storefront_Fixes {
 		return new WP_Error(
 			'voltera_store_credit_minimum',
 			sprintf(
-				'Promo credit can be used on orders of %1$s or more in products. Add %2$s more to use it.',
+				'Promo credit can be used on orders of %1$s or more in products after coupons. Add %2$s more to use it.',
 				self::money( self::CREDIT_MIN_SUBTOTAL ),
 				self::money( max( 0, self::CREDIT_MIN_SUBTOTAL - $subtotal ) )
 			),
@@ -653,7 +690,7 @@ final class Voltera_Storefront_Fixes {
 
 	/** Below the minimum only the owed part of the balance is applied. */
 	public static function cap_redeem_amount( $amount ) {
-		return (float) $amount > 0 ? min( (float) $amount, self::usable_credit( self::cart_user(), self::products_subtotal() ) ) : $amount;
+		return (float) $amount > 0 ? min( (float) $amount, self::usable_credit( self::cart_user(), self::credit_subtotal() ) ) : $amount;
 	}
 
 	/** Lowers applied store credit, or takes it off, when the cart no longer allows all of it. */
@@ -666,7 +703,7 @@ final class Voltera_Storefront_Fixes {
 			if ( ! $code || ! $cart->has_discount( $code ) ) return;
 			$name    = $checkout->get_store_credit_session_name();
 			$applied = WC()->session->get( $name, null );
-			$usable  = self::usable_credit( self::cart_user(), self::products_subtotal() );
+			$usable  = self::usable_credit( self::cart_user(), self::credit_subtotal() );
 			if ( is_array( $applied ) && (float) ( $applied['amount'] ?? 0 ) <= $usable ) return;
 			$running = true;
 			if ( is_array( $applied ) && $usable > 0 ) {
@@ -705,7 +742,7 @@ final class Voltera_Storefront_Fixes {
 		if ( $usable <= 0 ) {
 			wp_send_json( array(
 				'status'    => 'fail',
-				'error_msg' => sprintf( 'Promo credit can be used on orders of %s or more in products.', self::money( self::CREDIT_MIN_SUBTOTAL ) ),
+				'error_msg' => sprintf( 'Promo credit can be used on orders of %s or more in products after coupons.', self::money( self::CREDIT_MIN_SUBTOTAL ) ),
 			) );
 		}
 		$_POST['amount'] = (string) min( $amount, $usable );

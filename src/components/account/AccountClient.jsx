@@ -877,7 +877,7 @@ function StoreCredit({ amount, promo, promoExpires }) {
   const ends = promoExpires
     ? ` by ${new Date(promoExpires * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}`
     : "";
-  const promoRule = `on orders of $100 or more in products${ends}`;
+  const promoRule = `on orders of $100 or more in products after coupons${ends}`;
   let note = "Applied automatically at checkout. No minimum order.";
   if (promoLeft >= balance) note = `Applied automatically at checkout ${promoRule}.`;
   else if (promoLeft > 0)
