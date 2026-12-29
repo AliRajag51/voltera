@@ -151,5 +151,5 @@ function rememberSource(request, response) {
 
 export const config = {
   // Pages only: skip assets, images and API routes.
-  matcher: ["/((?!api/|_next/|.*\\.[a-zA-Z0-9]+$).*)"],
+  matcher: ["/((?!api/|_next/|\\.well-known/|.*\\.[a-zA-Z0-9]+$).*)"],
 };
