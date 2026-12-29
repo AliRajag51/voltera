@@ -77,6 +77,9 @@ final class Voltera_Storefront_Fixes {
 	private static bool $borrowed = false;
 
 	public static function boot(): void {
+		// The public product list (PRISM verification, 2026-12-30): only the
+		// storefront's server, signed, or a signed-in user may read it.
+		add_filter( 'rest_pre_dispatch', array( self::class, 'close_product_list' ), 5, 3 );
 		// The coupon rules run at 10.
 		add_filter( 'woocommerce_coupon_is_valid', array( self::class, 'use_cart_owner' ), 9 );
 		add_filter( 'woocommerce_coupon_is_valid', array( self::class, 'give_back' ), 11 );
@@ -516,6 +519,25 @@ final class Voltera_Storefront_Fixes {
 			unset( $campaigns[ $key ] );
 			update_option( self::CAMPAIGNS, $campaigns, false );
 		}
+	}
+
+	/**
+	 * /wc/store/v1/products (and ?rest_route=) answers 403 to the public. The
+	 * storefront's server proves itself with X-Voltera-Gate, the same signature
+	 * as mu-plugins/voltera-prism-access.php; signed-in users (admin, checkout)
+	 * still read it. Any doubt about the signature means closed, never an error page.
+	 */
+	public static function close_product_list( $result, $server = null, $request = null ) {
+		if ( null !== $result || ! $request instanceof WP_REST_Request ) return $result;
+		if ( 1 !== preg_match( '#^/wc/store(/v\d+)?/products(/|$)#', (string) $request->get_route() ) ) return $result;
+		if ( is_user_logged_in() ) return $result;
+		$given  = $_SERVER['HTTP_X_VOLTERA_GATE'] ?? ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- only compared.
+		$secret = class_exists( 'NVM_Headless_Bridge' ) ? (string) NVM_Headless_Bridge::secret() : '';
+		if ( is_string( $given ) && 64 === strlen( $given ) && strlen( $secret ) >= 32
+			&& hash_equals( hash_hmac( 'sha256', 'voltera-prism|server|v1', $secret ), $given ) ) {
+			return $result;
+		}
+		return new WP_Error( 'voltera_products_private', 'Sign in to view products.', array( 'status' => 403 ) );
 	}
 
 	/**
