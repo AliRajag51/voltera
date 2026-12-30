@@ -1,10 +1,11 @@
+import { pageSeo } from "@/lib/wp/seo";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata = {
+export const generateMetadata = pageSeo("shipping-policy", "/shipping-policy", {
   title: "Shipping Policy | Voltera Sciences",
   description:
     "Learn about Voltera Sciences shipping policies, order processing, delivery timelines, shipping charges, and order tracking.",
-};
+});
 
 const sections = [
   {

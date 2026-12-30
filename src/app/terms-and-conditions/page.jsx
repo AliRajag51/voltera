@@ -1,10 +1,11 @@
+import { pageSeo } from "@/lib/wp/seo";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata = {
+export const generateMetadata = pageSeo("terms-and-conditions", "/terms-and-conditions", {
   title: "Terms & Conditions | Voltera Sciences",
   description:
     "Review the terms and conditions governing the use of the Voltera Sciences website, product purchases, research use requirements, and customer responsibilities.",
-};
+});
 
 const sections = [
   {

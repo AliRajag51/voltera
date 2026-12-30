@@ -317,13 +317,16 @@ async function getPublicIds() {
   return ids;
 }
 
+/** WooCommerce's own rows for every published product, members-only ones too. */
+export const getProductRows = () => allPages("/products?status=publish&orderby=menu_order&order=asc");
+
 /**
  * Every published product, with variations and certificates.
  * Cached per request URL for CATALOG_REVALIDATE seconds (default 300).
  */
 export async function getCatalog() {
   const [products, variations, publicIds] = await Promise.all([
-    allPages("/products?status=publish&orderby=menu_order&order=asc"),
+    getProductRows(),
     // Every strength of every product in one request. Asking product by product
     // took a dozen requests per refresh and overloaded WordPress. A failure is
     // thrown, never read as "no strengths": that would hide those products.

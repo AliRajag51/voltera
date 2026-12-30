@@ -1,10 +1,11 @@
+import { pageSeo } from "@/lib/wp/seo";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata = {
+export const generateMetadata = pageSeo("refund-returns", "/refund-policy", {
   title: "Refund & Return Policy | Voltera Sciences",
   description:
     "This Refund & Return Policy governs returns, replacements, store credit and refunds for orders placed on volterasciences.com. It operates alongside our Terms & Conditions and, where shipping is involved, our Shipping Policy.",
-};
+});
 
 const sections = [
   {

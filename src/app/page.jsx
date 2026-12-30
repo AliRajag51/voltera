@@ -7,6 +7,7 @@ import TestingBadge from "@/components/TestingBadge";
 import BogoCountdown from "@/components/sales/BogoCountdown";
 import { getCatalog } from "@/lib/wp/catalog";
 import { getCampaign } from "@/lib/wp/daily-drops";
+import { pageSeo } from "@/lib/wp/seo";
 
 import {
   ArrowUpRight,
@@ -18,6 +19,8 @@ const trustPoints = [
   { value: "Same-Day", label: "Shipping", icon: "/icons/truck.json" },
   { value: "US Lab", label: "Tested", icon: "/icons/sterility.json" },
 ];
+
+export const generateMetadata = pageSeo("home", "/");
 
 export default async function HomePage() {
   const { on, now, drops } = await getCampaign(await getCatalog().catch(() => []));
