@@ -1,0 +1,60 @@
+/* Voltera Sciences entrance: navy and gold stage, light form side, as on the storefront */
+:root{--navy:#152e4d;--navy-soft:#2b4c74;--gold:#ca8b30;--gold-light:#eac46e;--body:#3f4b58;--muted:#5b6773;--surface:#f6f9fb;--line:#d9e2e8;--disabled:#e9eff5;--shadow:0 34px 64px -38px rgba(21,46,77,.42),0 2px 6px rgba(21,46,77,.04)}
+body{font-family:Poppins,"Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:radial-gradient(40% 40% at 92% 10%,rgba(196,220,242,.75),transparent 72%),radial-gradient(38% 36% at 58% 98%,rgba(206,227,247,.8),transparent 72%),#f8fbfd}
+.pfd-brand{grid-template-rows:auto 1fr auto auto;align-content:stretch;gap:30px;padding:48px clamp(32px,4.4vw,72px) 36px;border:0;color:#c9d6e4;background:#03102a url(https://volterasciences.com/wp-content/uploads/2026/12/voltera-sciences-entrance-stage.webp) 50% 100%/cover no-repeat}
+.pfd-brand::before{inset:0;width:auto;aspect-ratio:auto;border-radius:0;background:linear-gradient(180deg,rgba(3,14,36,.3) 0,rgba(3,14,36,.12) 50%,rgba(3,14,36,.86) 74%,#030e24 100%)}
+.pfd-brand::after{display:none}
+.pfd-logo img{content:url(https://volterasciences.com/wp-content/uploads/2026/12/voltera-sciences-entrance-logo-white.webp);width:148px;max-width:148px;max-height:none}
+.pfd-hero{align-self:start;padding-top:clamp(8px,3vh,40px)}
+.pfd-hero h2{max-width:15ch;color:#f7fafd;font-size:clamp(28px,3.5vw,50px);font-weight:600;line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
+.pfd-hero h2::after{content:"";display:block;width:48px;height:2px;margin-top:22px;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--gold-light))}
+.pfd-hero p{max-width:50ch;line-height:1.65}
+.pfd-hero a,.pfd-links a{color:#f0d08a;text-decoration-color:rgba(240,208,138,.45)}
+.pfd-hero a:hover,.pfd-links a:hover{color:#fff}
+.pfd-hero a:focus-visible,.pfd-links a:focus-visible{outline-color:#f0d08a}
+.pfd-facts{gap:clamp(16px,2vw,28px)}
+.pfd-fact{padding:14px 0 0;border:0;border-top:1px solid rgba(234,196,110,.6);border-radius:0;background:none}
+.pfd-fact b{margin-bottom:4px;color:#f7fafd;font-size:14px}
+.pfd-fact span{display:block;color:#b9c8d9;font-size:12.5px;line-height:1.5}
+.pfd-foot{padding-top:18px;border-top:1px solid rgba(255,255,255,.12);color:#b9c8d9}
+.pfd-co{color:#f7fafd;font-weight:600}
+.pra-card{padding:40px;border:1px solid #dfe8ef;border-radius:20px}
+.pra-name{margin:0 0 14px;color:#98621d;font-size:13px;font-weight:600;letter-spacing:0}
+h1{margin-bottom:8px;color:var(--navy);font-size:32px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.pra-sub{margin-bottom:24px}
+.pra-check{align-items:center;min-height:56px;margin:0 0 10px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#fcfdfe;transition:border-color .15s,background-color .15s}
+.pra-check:hover{border-color:#9db4ca}
+.pra-check:has(input:checked){border-color:var(--navy-soft);background:#edf3f9}
+.pra-check input{width:20px;height:20px;min-width:20px;margin:0;accent-color:var(--navy)}
+.pra-check span{font-size:14px;line-height:1.5}
+.pra-all span{color:var(--navy);font-weight:600}
+.pef-fields{margin:0}
+.pra-terms-link{margin-top:4px;padding:8px}
+.pra-bot{margin:14px 0 0}
+.pra-verify,.pra-enter{min-height:52px;padding:12px 24px;border:1px solid var(--navy-soft);border-radius:999px;background:var(--navy-soft);color:#fff;font-size:15px;font-weight:600;transition:background-color .15s}
+.pra-verify{margin-top:14px}
+.pra-enter{margin-top:10px}
+.pra-verify:not(:disabled):hover,.pra-enter:not(:disabled):hover{background:var(--navy);filter:none}
+.pra-verify:disabled,.pra-enter:disabled,#pra-agree:has(.pef-req:invalid) .pra-enter{border-color:var(--line);background:var(--disabled);color:var(--muted)}
+#pra-agree:has(.pra-enter:not(:disabled)) .pra-verify:disabled{border-color:transparent;background:none;color:#22643f}
+#pra-agree:has(.pra-enter:not(:disabled)) .pra-verify:disabled::before{content:"\2713\00a0\00a0"}
+.pra-note{margin-top:14px}
+.prh-help-link{margin-top:12px;padding:10px}
+.pra-leave{min-height:44px;margin-top:0;padding:8px 16px}
+.prh-box{border-radius:20px}
+.prh-close{min-height:52px;line-height:52px;border-radius:999px;background:var(--navy-soft)}
+@media (min-width:821px) and (max-height:860px){.pfd-shell>.pra-wrap{padding-block:24px}.pra-card{padding:28px 36px}.pfd-brand{gap:22px;padding-block:32px 26px}.pfd-logo img{width:120px}.pfd-hero h2{font-size:clamp(26px,2.9vw,38px)}}
+@media (max-width:1100px) and (min-width:821px){.pfd-shell>.pra-wrap{padding-inline:24px}.pra-card{padding-inline:26px}}
+@media (max-width:820px){
+.pfd-shell>.pra-wrap{padding:20px 16px 32px}
+.pra-card{padding:28px 20px 20px}
+.pra-name{width:200px;height:66px;margin:0 auto 18px;overflow:hidden;color:transparent;background:url(https://volterasciences.com/wp-content/uploads/2026/12/voltera-sciences-entrance-logo-small.webp) 50%/contain no-repeat}
+h1{font-size:28px}
+.pra-sub{margin-bottom:18px}
+.pfd-brand{padding:44px 24px 36px;border:0;background-size:auto 640px;background-position:22% 0}
+.pfd-brand::before{background:linear-gradient(180deg,rgba(3,14,36,.45) 0,rgba(3,14,36,.7) 380px,#030e24 640px)}
+.pfd-hero{padding-top:0}
+.pfd-links a{padding:8px 0}
+}
+@media (max-width:350px){.pra-card{padding-inline:8px}.pra-check{padding-inline:10px}}
+@media (prefers-reduced-motion:reduce){.pra-check,.pra-verify,.pra-enter{transition:none}}
