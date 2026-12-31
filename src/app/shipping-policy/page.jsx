@@ -19,8 +19,8 @@ const sections = [
   {
     title: "02. Order Processing & Same-Day Shipping",
     paragraphs: [
-      "We work to process eligible orders as quickly as possible. Orders submitted Monday through Friday before 3:00 PM CT, or Saturday before 2:00 PM CT, may qualify for same-day processing.",
-      "Orders received after the applicable cutoff, on Sundays, or during holidays may be processed on the next available business day.",
+      "We work to process eligible orders as quickly as possible. Orders submitted Monday through Friday before 3:00 PM CT may qualify for same-day processing.",
+      "Orders are not shipped on weekends. Orders received after the cutoff, on weekends, or during holidays may be processed on the next available business day, so orders submitted after 3:00 PM CT on Friday are processed on Monday.",
     ],
   },
   {
