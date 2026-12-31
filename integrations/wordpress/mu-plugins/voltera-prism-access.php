@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Voltera PRISM Access
  * Description: Lets the headless storefront work with PRISM Research Access (Gate).
- * Version: 1.3.0
+ * Version: 1.4.0
  *
  * PRISM Gate closes every WordPress page and API to visitors it has not
  * admitted. The storefront on www is a separate server, so:
@@ -16,9 +16,10 @@
  * 4. New product photos stay in uploads, where the storefront reads them.
  * 5. PRISM's off switch also releases checkout. Gate 0.2.5 keeps refusing orders
  *    from visitors it has not admitted even when PRA_KILL_SWITCH is on.
- * 6. PRISM Checkout stays out of shoppers' pages until VOLTERA_PRISM_CHECKOUT is
- *    'live' in wp-config.php. Connected but not in direct mode, it hides the whole
- *    checkout form behind its own panel, whichever payment method is wanted.
+ * 6. PRISM Checkout appears to shoppers by itself once PRISM has approved payments
+ *    and direct checkout, and leaves again if PRISM pauses them. Until then it would
+ *    hide the whole checkout form behind its own panel, whichever payment method is
+ *    wanted. VOLTERA_PRISM_CHECKOUT in wp-config.php overrides: 'off' or 'live'.
  * 7. Payments under way. An emailed payment link needs PRISM first, then returns
  *    to that order. A card payment coming back signed by the payment site, or the
  *    Zelle "I have paid" step of a recent order, is recorded even if the visitor's
@@ -37,7 +38,7 @@ defined( 'ABSPATH' ) || exit;
 final class Voltera_Prism_Access {
 
 	/** What the storefront's server may call. */
-	private const SERVER_ROUTES = '#^/(nvm/v1|wc/store/v1|wc/v3)(/|$)|^/wp/v2/posts$#';
+	private const SERVER_ROUTES = '#^/(nvm/v1|wc/store/v1|wc/v3)(/|$)|^/wp/v2/(posts|pages)$#';
 	private const SERVER_AJAX   = array( 'fluentform_submit', 'wordfence_ls_authenticate' );
 
 	/** Exact service endpoints; each one checks its own key or signature, or shows no products. */
@@ -49,6 +50,7 @@ final class Voltera_Prism_Access {
 		'/wc-cashapp/v1/update-cashapp-order'  => array( 'POST' ),
 		'/wc-venmo/v1/update-venmo-order'   => array( 'POST' ),
 		'/metorik/v1/recover-cart'          => array( 'GET' ),
+		'/bpp-connector/v1/refresh'         => array( 'POST' ),
 		'/retainful/v2/handshake'           => array( 'GET', 'POST' ),
 		'/retainful/v2/getStoreData'        => array( 'GET', 'POST' ),
 		'/retainful/v2/checkWooCommerce'    => array( 'GET' ),
@@ -83,12 +85,16 @@ final class Voltera_Prism_Access {
 	private static $purchase_down = false;
 
 	private const CHECKOUT_PLUGIN = 'prism-simple-checkout/prism-simple-checkout.php';
+	private const CHECKOUT_SYNC   = 'voltera_prism_checkout_sync';
 	/** The private test browser; only the cookie's hash is kept. */
 	private const TEST_COOKIE = 'wordpress_vs_prism_test';
 	private const TEST_HASH   = '7aad71425e2c3febf3360153f04562c5ed986b1aef7855314a7b97c8e01672f9';
 
 	public static function boot(): void {
 		add_filter( 'option_active_plugins', array( self::class, 'hold_back_checkout' ) );
+		add_filter( 'cron_schedules', array( self::class, 'five_minutes' ) );
+		add_action( 'init', array( self::class, 'schedule_checkout_sync' ) );
+		add_action( self::CHECKOUT_SYNC, array( self::class, 'sync_checkout' ) );
 		add_filter( 'cs_authenticated_request', array( self::class, 'allow' ), 20, 3 );
 		add_filter( 'cs_public_rest_routes', array( self::class, 'service_routes' ) );
 		add_filter( 'cs_public_page_ids', array( self::class, 'partner_pages' ) );
@@ -134,6 +140,8 @@ final class Voltera_Prism_Access {
 	public static function allow( $allowed, $context = '', $request = null ) {
 		if ( true === $allowed ) return true;
 		if ( 'rest' === $context && $request instanceof WP_REST_Request ) {
+			// A price partner's own WooCommerce API key (role price_reader): read only.
+			if ( 'GET' === $request->get_method() && 1 === preg_match( '#^/wc/v3/(products|coupons)(/|$)#', $request->get_route() ) && current_user_can( 'read_private_products' ) ) return true;
 			return 1 === preg_match( self::SERVER_ROUTES, $request->get_route() ) && self::from_storefront() ? true : $allowed;
 		}
 		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- only matched against fixed lists.
@@ -199,9 +207,38 @@ final class Voltera_Prism_Access {
 	 */
 	public static function hold_back_checkout( $plugins ) {
 		if ( ! is_array( $plugins ) || ! in_array( self::CHECKOUT_PLUGIN, $plugins, true ) ) return $plugins;
-		if ( defined( 'VOLTERA_PRISM_CHECKOUT' ) && 'live' === VOLTERA_PRISM_CHECKOUT ) return $plugins;
+		if ( self::checkout_ready() ) return $plugins;
 		if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) || self::is_rest() || self::is_test_browser() ) return $plugins;
 		return array_values( array_diff( $plugins, array( self::CHECKOUT_PLUGIN ) ) );
+	}
+
+	/**
+	 * PRISM's own last answer: payments approved, in direct mode. Also needs Gate,
+	 * without which PRISM Checkout falls back to the panel that hides the form.
+	 */
+	private static function checkout_ready(): bool {
+		$switch = defined( 'VOLTERA_PRISM_CHECKOUT' ) ? VOLTERA_PRISM_CHECKOUT : '';
+		if ( 'off' === $switch || ( defined( 'PRA_KILL_SWITCH' ) && PRA_KILL_SWITCH ) ) return false;
+		if ( 'live' === $switch ) return true;
+		$status = get_option( 'psc_connection_status' );
+		$mode   = get_option( 'psc_checkout_mode_cache' );
+		return is_array( $status ) && true === ( $status['ok'] ?? null ) && in_array( $status['state'] ?? '', array( 'ready', 'ready_card_only' ), true )
+			&& is_array( $mode ) && 'direct' === ( $mode['mode'] ?? '' );
+	}
+
+	public static function five_minutes( $schedules ) {
+		$schedules['voltera_five_minutes'] = array( 'interval' => 300, 'display' => 'Every five minutes' );
+		return $schedules;
+	}
+
+	public static function schedule_checkout_sync(): void {
+		if ( ! wp_next_scheduled( self::CHECKOUT_SYNC ) ) wp_schedule_event( time() + 60, 'voltera_five_minutes', self::CHECKOUT_SYNC );
+	}
+
+	/** Asks PRISM for its current answer; PRISM Checkout saves it. Shoppers' pages do not load that plugin before approval, so they cannot. */
+	public static function sync_checkout(): void {
+		$direct = 'PrismSimpleCheckout\\Direct_Checkout';
+		if ( class_exists( $direct ) ) $direct::hub_mode();
 	}
 
 	/** REST_REQUEST is not set yet when plugins load. */

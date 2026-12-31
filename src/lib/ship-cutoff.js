@@ -1,19 +1,20 @@
 /*
- * Same-day shipping cutoff, as the Shipping Policy states it and the client
- * confirmed (2026-12-15): orders placed Monday to Friday before 3 PM CT, or
- * Saturday before 2 PM CT, ship the same day. Sundays and the carrier
- * holidays below are not shipping days: an order then ships on the next
- * shipping day. Orders ship from Houston, TX, so the clock is
- * America/Chicago, daylight saving included.
+ * Same-day shipping cutoff: orders placed Monday to Friday before 3 PM CT
+ * ship the same day. Weekends and the carrier holidays below are not
+ * shipping days: an order then ships on the next shipping day, so after
+ * 3 PM CT on Friday that is Monday (client, 2026-12-31: Saturday shipping
+ * ends; until then Saturday shipped with a 2 PM CT cutoff). Orders ship from
+ * Houston, TX, so the clock is America/Chicago, daylight saving included.
  *
  * Pure functions of a Date, so the timer and any copy agree.
  */
 
 export const CUTOFF_HOUR = 15;
+/** Only for a Saturday in OPEN_DAYS. */
 export const SATURDAY_CUTOFF_HOUR = 14;
-export const CUTOFF_NOTE = "Orders placed by 3 PM CT Mon–Fri, or 2 PM CT Saturday, ship the same day.";
+export const CUTOFF_NOTE = "Orders placed by 3 PM CT Mon–Fri ship the same day.";
 
-/** The cutoff hour of a shipping day: 2 PM on Saturday, 3 PM on weekdays. */
+/** The cutoff hour of a shipping day: 2 PM on an open Saturday, 3 PM on weekdays. */
 const cutoffHourOf = (day) => (weekday(day) === 6 ? SATURDAY_CUTOFF_HOUR : CUTOFF_HOUR);
 
 const HOUR = 3600000;
@@ -21,12 +22,20 @@ const HOUR = 3600000;
 /*
  * One-off closures the client announces (2026-12-24: "anything placed today
  * won't ship until Saturday"; 2026-12-26: no cutoff today, "act like its pass the
- * cutt off", so Saturday orders ship Monday). Christmas Day is already a carrier holiday.
- * HOLIDAY_NOTE shows until HOLIDAY_NOTE_UNTIL, midnight CT going into Monday.
+ * cutt off", so Saturday orders ship Monday; 2026-12-30: "all orders made from
+ * this point on will be shipped Saturday", no shipping Thursday Dec 31).
+ * Christmas and New Year's Day are already carrier holidays.
+ * HOLIDAY_NOTE shows until HOLIDAY_NOTE_UNTIL, Saturday Jan 2's 2 PM CT cutoff.
  */
-const CLOSED_DAYS = new Set(["2026-12-24", "2026-12-26"]);
-export const HOLIDAY_NOTE = "Holiday schedule: orders placed Dec 26–27 ship Monday, Dec 28.";
-const HOLIDAY_NOTE_UNTIL = Date.UTC(2026, 11, 28, 6, 0, 0);
+const CLOSED_DAYS = new Set(["2026-12-24", "2026-12-26", "2026-12-31"]);
+/*
+ * One-off weekend shipping days. 2027-01-02: Saturday shipping is honoured
+ * this one week because of the Dec 31 / Jan 1 closure (client, 2026-12-31).
+ */
+const OPEN_DAYS = new Set(["2027-01-02"]);
+export const HOLIDAY_NOTE =
+  "Holiday schedule: no shipping Dec 31 or Jan 1 (New Year's Day). Orders ship Saturday, Jan 2.";
+const HOLIDAY_NOTE_UNTIL = Date.UTC(2027, 0, 2, 20, 0, 0);
 export const holidayNote = (now = new Date()) =>
   now.getTime() < HOLIDAY_NOTE_UNTIL ? HOLIDAY_NOTE : null;
 
@@ -104,11 +113,12 @@ function carrierHolidays(y) {
   );
 }
 
-/** Monday to Saturday, except carrier holidays. Sunday never ships. */
+/** Monday to Friday, except carrier holidays and closed days; weekends only when in OPEN_DAYS. */
 function isShippingDay(day) {
   const dow = weekday(day);
-  if (dow === 0) return false;
   const iso = `${day.y}-${String(day.m).padStart(2, "0")}-${String(day.d).padStart(2, "0")}`;
+  if (OPEN_DAYS.has(iso)) return true;
+  if (dow === 0 || dow === 6) return false;
   if (CLOSED_DAYS.has(iso)) return false;
   return !carrierHolidays(day.y).has(key(day)) && !carrierHolidays(day.y + 1).has(key(day));
 }

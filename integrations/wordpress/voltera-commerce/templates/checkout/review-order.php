@@ -44,7 +44,7 @@ $vco_hook  = static function ( string $hook ): void {
 	?>
 	<?php foreach ( $vco_kits as $vco_kit ) : ?>
 		<?php
-		$vco_parts = array_filter( array( $vco_kit['size'] . ' items', $vco_kit['free'] ? $vco_kit['free'] . ' free' : '', $vco_kit['gift'] ? 'Bac Water' : '' ) );
+		$vco_parts = array_filter( array( $vco_kit['size'] . ' items', $vco_kit['free'] ? $vco_kit['free'] . ' free' : '', $vco_kit['gift'] ? 'Reconstitution Water' : '' ) );
 		?>
 		<section class="vco-kit" aria-label="Your Kit of <?php echo (int) $vco_kit['size']; ?> items">
 			<header class="vco-kit__head">

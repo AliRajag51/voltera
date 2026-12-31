@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { isOurTag, rememberReferral } from "@/lib/bpp-referral";
 import {
   ATTRIBUTION_COOKIE,
   ATTRIBUTION_MAX_AGE,
   CONSENT_COOKIE,
   attributionCookieDomain,
   attributionUpdate,
+  trackingRefused,
 } from "@/lib/attribution";
 import { PASS_COOKIE, passesPrism } from "@/lib/prism-pass";
 
@@ -31,6 +33,11 @@ import { PASS_COOKIE, passesPrism } from "@/lib/prism-pass";
  *    first-party cookie, shared with the WordPress checkout, so orders keep
  *    their real source. Direct and internal visits change nothing; Global
  *    Privacy Control removes it.
+ *
+ * 4. Best Peptides Prices (src/lib/bpp-referral.js). Its links carry
+ *    ?ref=bestpeptidesprices&pp_click=<id>. They have a cookie of their own,
+ *    read by its WordPress plugin at checkout, and never touch the AffiliateWP
+ *    cookie: that would keep a later partner of the store from being credited.
  */
 
 export const AFFILIATE_COOKIE = "affwp_ref";
@@ -98,7 +105,7 @@ export async function middleware(request) {
   }
 
   const ref = searchParams.get("ref")?.trim().slice(0, 60);
-  if (ref && /^[A-Za-z0-9_-]+$/.test(ref) && !request.cookies.get(AFFILIATE_COOKIE)?.value) {
+  if (ref && !isOurTag(ref) && /^[A-Za-z0-9_-]+$/.test(ref) && !request.cookies.get(AFFILIATE_COOKIE)?.value) {
     response.cookies.set(AFFILIATE_COOKIE, ref, {
       httpOnly: true,
       sameSite: "lax",
@@ -109,6 +116,10 @@ export async function middleware(request) {
   }
 
   rememberSource(request, response);
+  rememberReferral(request, response, {
+    domain: attributionCookieDomain(request.nextUrl.hostname),
+    anonymous: trackingRefused(request.headers, request.cookies.get(CONSENT_COOKIE)?.value || ""),
+  });
 
   return response;
 }
@@ -142,5 +153,5 @@ function rememberSource(request, response) {
 
 export const config = {
   // Pages only: skip assets, images and API routes.
-  matcher: ["/((?!api/|_next/|.*\\.[a-zA-Z0-9]+$).*)"],
+  matcher: ["/((?!api/|_next/|\\.well-known/|.*\\.[a-zA-Z0-9]+$).*)"],
 };

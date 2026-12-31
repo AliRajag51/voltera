@@ -1,11 +1,12 @@
+import { pageSeo } from "@/lib/wp/seo";
 import LegalDocument from "@/components/LegalDocument";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata = {
+export const generateMetadata = pageSeo("privacy-policy", "/privacy-policy", {
   title: "Privacy Policy | Voltera Sciences",
   description:
     "Learn how Voltera Sciences collects, uses, protects, and manages your personal information, cookies, and privacy preferences.",
-};
+});
 
 const sections = [
   {

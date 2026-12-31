@@ -1,3 +1,4 @@
+import { pageSeo } from "@/lib/wp/seo";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -16,11 +17,11 @@ import {
 } from "lucide-react";
 import PageHero from "@/components/PageHero";
 
-export const metadata = {
+export const generateMetadata = pageSeo("about", "/about", {
   title: "About Us",
   description:
     "Discover Voltera Sciences and our commitment to research excellence, product quality, laboratory testing, and scientific transparency.",
-};
+});
 
 const principles = [
   {

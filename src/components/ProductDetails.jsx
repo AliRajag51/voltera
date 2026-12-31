@@ -39,6 +39,7 @@ import ProductResearchSection from "./ProductResearchSection";
 import TestingBadge from "./TestingBadge";
 import LimitedSupplyBadge from "./LimitedSupplyBadge";
 import { isSkinCare } from "@/lib/skin-care";
+import { isAccessory } from "@/lib/accessory";
 import { categoryLabel, formOverride } from "@/lib/product-form";
 import { trackViewItem } from "@/lib/tracking";
 import WaitlistButton from "./WaitlistButton";
@@ -134,11 +135,11 @@ function Gallery({ product, variant, variantImage }) {
   );
 }
 
-function Strengths({ variants, index, setIndex, price, was = null, bogoPrice = null, hideOptions = false }) {
+function Strengths({ variants, index, setIndex, price, was = null, bogoPrice = null, hideOptions = false, optionLabel = "Select Strength" }) {
   return (
     <div>
       <span className={`text-ng-data mb-3 block font-semibold text-[#29232D] ${hideOptions ? "hidden" : ""}`}>
-        Select Strength
+        {optionLabel}
       </span>
 
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-4">
@@ -641,6 +642,7 @@ export default function ProductDetails({ product, fromKit = false }) {
   ];
 
   const skinCare = isSkinCare(product);
+  const accessory = isAccessory(product);
 
   const changeVariant = (index) => {
     setVariantIndex(index);
@@ -709,7 +711,7 @@ export default function ProductDetails({ product, fromKit = false }) {
                       "border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200",
                   },
                 ]
-                  .filter(({ label }) => !skinCare || label === "Research use only")
+                  .filter(({ label }) => !(skinCare || accessory) || label === "Research use only")
                   .map(({ icon: Icon, label, style }) => (
                   <span
                     key={label}
@@ -727,7 +729,7 @@ export default function ProductDetails({ product, fromKit = false }) {
                 ))}
               </div>
 
-              {!skinCare && <TestingBadge className="mt-6" />}
+              {!skinCare && !accessory && <TestingBadge className="mt-6" />}
 
               <div className="border-primary/10 mt-6 border-t pt-5">
                 <Strengths
@@ -738,6 +740,7 @@ export default function ProductDetails({ product, fromKit = false }) {
                   was={variant?.dailyDrop ? money(variant.compareAt * quantity) : null}
                   bogoPrice={bogo ? unitPrice : null}
                   hideOptions={skinCare}
+                  optionLabel={accessory ? "Select Color" : "Select Strength"}
                 />
                 {variant?.dailyDrop && (
                   <p className="mt-3 font-sans text-[14px] leading-[1.55] font-semibold text-[#8f1b2c]">

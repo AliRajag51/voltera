@@ -29,7 +29,7 @@ export default function CartKit({ kit, onNavigate }) {
   const contents = [
     `${kit.size} items`,
     freeCount > 0 && `${freeCount} free`,
-    kit.gift && "Bac Water",
+    kit.gift && "Reconstitution Water",
   ].filter(Boolean);
 
   return (

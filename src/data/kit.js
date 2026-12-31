@@ -28,7 +28,7 @@ export const MAX_PER_PRODUCT = 5;
 
 // Add product slugs here to exclude them from the kit builder.
 // WooCommerce slugs excluded from the kit builder (supplies).
-export const EXCLUDED_KIT_PRODUCTS = ["acetic-acid-10ml", "bw", "bw-h-30ml"];
+export const EXCLUDED_KIT_PRODUCTS = ["acetic-acid-10ml", "bw", "bw-h-30ml", "voltera-supply-case"];
 
 export const formatKitPrice = (price) =>
   new Intl.NumberFormat("en-US", {

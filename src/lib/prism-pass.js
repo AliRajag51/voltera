@@ -28,7 +28,15 @@ export const STATE_SECONDS = 60 * 60;
 
 const encoder = new TextEncoder();
 
-export const prismGateOn = () => process.env.PRISM_GATE === "on";
+/**
+ * Developers only: `next dev` with PRISM_LOCAL_PREVIEW=on shows the storefront
+ * without PRISM or the 21+ pop-up. Every built site has NODE_ENV "production"
+ * (fixed at build time), so no deployment, preview included, can use it.
+ */
+export const localPreview = () =>
+  process.env.NODE_ENV === "development" && !process.env.VERCEL && process.env.PRISM_LOCAL_PREVIEW === "on";
+
+export const prismGateOn = () => process.env.PRISM_GATE === "on" && !localPreview();
 
 export async function sign(secret, message) {
   if (!secret) throw new Error("PRISM signing key is unavailable.");

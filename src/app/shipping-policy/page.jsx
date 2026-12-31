@@ -1,10 +1,11 @@
+import { pageSeo } from "@/lib/wp/seo";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata = {
+export const generateMetadata = pageSeo("shipping-policy", "/shipping-policy", {
   title: "Shipping Policy | Voltera Sciences",
   description:
     "Learn about Voltera Sciences shipping policies, order processing, delivery timelines, shipping charges, and order tracking.",
-};
+});
 
 const sections = [
   {
@@ -18,8 +19,8 @@ const sections = [
   {
     title: "02. Order Processing & Same-Day Shipping",
     paragraphs: [
-      "We work to process eligible orders as quickly as possible. Orders submitted Monday through Friday before 3:00 PM CT, or Saturday before 2:00 PM CT, may qualify for same-day processing.",
-      "Orders received after the applicable cutoff, on Sundays, or during holidays may be processed on the next available business day.",
+      "We work to process eligible orders as quickly as possible. Orders submitted Monday through Friday before 3:00 PM CT may qualify for same-day processing.",
+      "Orders are not shipped on weekends. Orders received after the cutoff, on weekends, or during holidays may be processed on the next available business day, so orders submitted after 3:00 PM CT on Friday are processed on Monday.",
     ],
   },
   {
@@ -80,7 +81,7 @@ const sections = [
     paragraphs: [
       "We highly recommend adding shipping protection to your order at checkout. This optional feature can help ensure a smoother resolution if your package is delayed, damaged, or undeliverable.",
       "If your tracking information shows an unexpected delay, delivery exception, or other issue, first review the carrier's current tracking details.",
-      "If additional assistance is required, contact Voltera Sciences support at (email address) and provide the relevant order information so our team can review the situation.",
+      "If additional assistance is required, contact Voltera Sciences support at support@volterasciences.com and provide the relevant order information so our team can review the situation.",
     ],
   },
   {

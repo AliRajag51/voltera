@@ -16,6 +16,7 @@ import { BlogCard, longDate } from "@/components/blog/BlogCard";
 import { ArticleListen, ArticleShare, ArticleToc, ArticleViewTracker, ReadingProgress } from "@/components/blog/ArticleTools";
 import { getBlog, getPost, neighbours, productsForPost, relatedPosts, toCard } from "@/lib/wp/blog";
 import { getVisibleCatalog } from "@/lib/wp/catalog";
+import { seoFor } from "@/lib/wp/seo";
 import "../blog.css";
 
 // Rendered per request like the product pages: the root layout reads the
@@ -30,10 +31,9 @@ export async function generateMetadata({ params }) {
   if (!post) return {};
   const url = `${SITE}/blog/${post.slug}`;
   const image = post.cover ? { url: post.cover.src, alt: post.cover.alt || post.title } : { url: "/brand/og-image-v3.png" };
-  return {
+  return seoFor("posts", post.slug, `/blog/${post.slug}`, {
     title: post.title,
     description: post.excerpt,
-    alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       type: "article",
       url,
@@ -46,7 +46,7 @@ export async function generateMetadata({ params }) {
     },
     twitter: { card: "summary_large_image", title: post.title, description: post.excerpt, images: [image.url] },
     robots: post.sample ? { index: false, follow: false } : undefined,
-  };
+  });
 }
 
 const money = (value) =>

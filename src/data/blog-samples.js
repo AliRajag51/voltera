@@ -111,7 +111,7 @@ export const SAMPLE_POSTS = [
     author: "Voltera Sciences",
     categories: [{ name: "Lab Handling", slug: "lab-handling" }],
     tags: ["BAC Water", "Supplies"],
-    cover: { src: "/pngs/vials/bac-water-10ml.png", alt: "A 10ml vial of bacteriostatic water" },
+    cover: { src: "/pngs/vials/reconstitution-water-10ml.png", alt: "A 10ml vial of bacteriostatic water" },
     html: `
 <p>Bacteriostatic water is sterile water containing 0.9% benzyl alcohol, which inhibits bacterial growth after the vial has been opened. In the laboratory it is used to prepare research solutions.</p>
 <h2>Aseptic handling</h2>

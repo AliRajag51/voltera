@@ -6,7 +6,7 @@ import { bogoEnded } from "@/lib/bogo-end";
 import { getCampaign } from "@/lib/wp/daily-drops";
 import { isGiftDay } from "@/lib/wp/gift-day";
 import { getVisibleCatalog } from "@/lib/wp/catalog";
-import { PASS_COOKIE, passKind, prismGateOn } from "@/lib/prism-pass";
+import { PASS_COOKIE, localPreview, passKind, prismGateOn } from "@/lib/prism-pass";
 import MembersCatalogPopup from "@/components/MembersCatalogPopup";
 import SiteScripts from "@/components/SiteScripts";
 import { GTM_ID, STAPE_GTM_ID, STAPE_URL } from "@/lib/tracking";
@@ -14,7 +14,6 @@ import FloatingCart from "@/components/FloatingCart";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 // import NewsletterPopup from "@/components/NewsletterPopup";
-import Snowfall from "@/components/Snowfall";
 import ResearcherGate from "@/components/ResearcherGate";
 import WelcomePopup from "@/components/WelcomePopup";
 
@@ -155,7 +154,7 @@ export default async function RootLayout({ children }) {
           }}
         />
       </head>
-      <body className="font-sans antialiased">
+      <body style={localPreview() ? { overflow: "auto" } : undefined} className="font-sans antialiased">
         <noscript>
           <iframe
             title="Google Tag Manager"
@@ -176,11 +175,10 @@ export default async function RootLayout({ children }) {
         <CatalogProvider products={products} signedIn={signedIn} bogoLive={bogoLive} bogoEnded={bogoEnded()} campaign={{ on, now, changesAt, giftDay }}>
         <CartShell>
           {/* PRISM is the one gate when it is on; if it is off on WordPress, this asks. */}
-          {(!gateOn || pass === "off") && <ResearcherGate />}
+          {(!gateOn || pass === "off") && !localPreview() && <ResearcherGate />}
           {!signedIn && <MembersCatalogPopup />}
           {signedIn && <WelcomePopup />}
           {/* <NewsletterPopup /> */}
-          <Snowfall />
           <FloatingCart />
 
           <Header />

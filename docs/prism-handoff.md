@@ -1,9 +1,7 @@
 # PRISM handoff
 
-State on 2026-12-27. Work continues on the branch `prism-off-switch-checkout` (PR #5).
+Approved by the owner for production on 2026-12-31.
 
-> **Do not go live yet.** Do not merge PR #5, set `PRISM_GATE=on` or switch PRISM on in
-> WordPress until the owner gives final approval. The owner is waiting for PRISM's answers.
 > A push to `main` deploys to production.
 
 This repository is public. Never commit the PRISM plugin files or ZIPs (they contain setup
@@ -15,7 +13,7 @@ keys), `.env` files, `wp-config.php` values or the test cookie value. Ask the ow
 | --- | --- |
 | PRISM Gate plugin 0.2.5-client (WordPress) | Active and paired, held off for shoppers |
 | PRISM Checkout plugin 0.1.6.9 (WordPress) | Active, not connected, hidden from shopper pages |
-| Our mu-plugin 1.3.0, `integrations/wordpress/mu-plugins/voltera-prism-access.php` | Installed on live WordPress, dormant while PRISM is off |
+| Our mu-plugin 1.4.0, `integrations/wordpress/mu-plugins/voltera-prism-access.php` | Installed on live WordPress, dormant while PRISM is off |
 | Storefront code | On this branch only, off unless `PRISM_GATE=on` |
 
 The mu-plugin is **not** deployed by Vercel. After changing it here, it has to be installed on
@@ -54,7 +52,7 @@ The mu-plugin also covers:
 | --- | --- | --- | --- |
 | `PRA_KILL_SWITCH` | `wp-config.php` | `true` (except for the owner's test browser) | `false` |
 | `PRISM_GATE` | Vercel, production | not `on` | `on` |
-| `VOLTERA_PRISM_CHECKOUT` | `wp-config.php` | not set | `'live'`, later, see step 5 |
+| `VOLTERA_PRISM_CHECKOUT` | `wp-config.php` | not set: automatic | not set (`'off'` hides PRISM Checkout, `'live'` forces it) |
 
 ## What is left
 
@@ -65,9 +63,9 @@ The mu-plugin also covers:
 4. Go live in this order: set `PRA_KILL_SWITCH` to `false`, then set `PRISM_GATE=on` in Vercel
    and merge PR #5, so there is one redeploy. Check the entrance, home, sign-in, cart and
    checkout. The owner places one small real card order and refunds it.
-5. PRISM Checkout pairs only once Gate is live, on a WordPress admin visit. Set
-   `VOLTERA_PRISM_CHECKOUT` to `'live'` only after PRISM approves payments **and** enables
-   "direct checkout". Before that it hides the checkout form for every payment method.
+5. PRISM Checkout pairs only once Gate is live, on a WordPress admin visit. Shoppers see it by
+   itself once PRISM approves payments and enables direct checkout (checked every five minutes).
+   Before that it would hide the checkout form for every payment method.
 
 Owner's decisions to keep: leave the privacy and policy pages as they are, and keep Voltera
 Sciences' own shipping protection policy.
@@ -80,6 +78,12 @@ Sciences' own shipping protection policy.
 
 Never deactivate the PRISM plugins, and never remove the mu-plugin while Gate is active: Gate's
 own off switch does not release checkout, the mu-plugin does.
+
+## Working locally
+
+Put `PRISM_LOCAL_PREVIEW="on"` in `.env.local` and run `npm run dev`: no PRISM and no 21+ pop-up.
+It works in `next dev` only. Built sites ignore it, on Vercel and anywhere else. Checkout itself
+is on the live WordPress, so it always asks for PRISM.
 
 ## Tests
 

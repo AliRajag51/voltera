@@ -8,6 +8,9 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 
 /** @type {import("next").NextConfig} */
 const config = {
+  // Titles and descriptions come from WordPress; send them in <head> to every
+  // visitor and crawler instead of streaming them in at the end of the page.
+  htmlLimitedBots: /.*/,
   // Pages are built from WooCommerce, which can be slow. Fewer pages in
   // parallel lets them share the cached catalogue instead of all asking
   // WordPress at once, and each page gets up to three minutes.

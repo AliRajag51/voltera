@@ -3,10 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Minus, Plus, ArrowUpRight, FlaskConical } from "lucide-react";
+import { Minus, Plus, FlaskConical } from "lucide-react";
 
 import { formatKitPrice } from "@/data/kit";
 import BogoBadge from "../BogoBadge";
+import CoaBadge from "../CoaBadge";
 import { isSkinCare } from "@/lib/skin-care";
 
 export default function KitProductCard({
@@ -96,15 +97,13 @@ export default function KitProductCard({
             <BogoBadge product={product} variant={variant} className="absolute top-2 left-2 z-20 sm:top-3 sm:left-3" />
           </Link>
 
-          {/* VIEW COA */}
+          {/* PURITY AND COA */}
 
-          {/* <Link
-            href={`/coa?q=${encodeURIComponent(product.name)}`}
-            className="text-primary absolute top-2 right-2 z-20 inline-flex items-center gap-1 rounded-full border border-[var(--hairline)] bg-white/95 px-2.5 py-1.5 text-[10px] font-semibold shadow-sm transition-colors hover:border-[#b9c9d6] hover:bg-[#e3f1fc] sm:top-3 sm:right-3 sm:px-3 sm:py-2 sm:text-xs"
-          >
-            View COA
-            <ArrowUpRight size={12} />
-          </Link> */}
+          <CoaBadge
+            product={product}
+            variant={variant}
+            className="absolute bottom-2 left-2 z-20 sm:bottom-3 sm:left-3"
+          />
 
           {/* ADDED BADGE */}
 

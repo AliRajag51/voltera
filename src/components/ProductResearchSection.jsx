@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { categoryLabel } from "@/lib/product-form";
+import { ACCESSORY_DETAILS, isAccessory } from "@/lib/accessory";
 import {
   ArrowUpRight,
+  Check,
   ChevronDown,
   FileCheck2,
   FileText,
@@ -392,6 +394,42 @@ function CertificateArchive({ product }) {
   );
 }
 
+/** Research gear (the supply case): what it holds and its size, no COA or chemistry. */
+function AccessoryDetails({ product }) {
+  const details = ACCESSORY_DETAILS[product.slug];
+  if (!details) return null;
+  return (
+    <section
+      aria-label={`About the ${product.name}`}
+      className="border-primary/10 rounded-[20px] border bg-white p-5 sm:p-7"
+    >
+      <div className="mb-5 flex items-center gap-3">
+        <div className="border-secondary/20 bg-secondary/10 text-secondary-dark flex size-11 shrink-0 items-center justify-center rounded-xl border">
+          <Package size={21} />
+        </div>
+        <h3 className="font-heading text-primary text-[20px]">{details.title}</h3>
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {details.points.map(([title, text]) => (
+          <li key={title} className="flex gap-3 rounded-2xl border border-[var(--hairline)] bg-[#F8FAFC] p-4">
+            <span className="bg-primary mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-white">
+              <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 font-sans">
+              <strong className="text-primary block text-[15px] font-bold">{title}</strong>
+              <span className="text-ng-data mt-0.5 block leading-snug text-[#4a5563]">{text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-ng-data mt-5 flex items-start gap-2 font-semibold text-[#4a5563]">
+        <ShieldCheck size={17} className="text-secondary-dark mt-0.5 shrink-0" aria-hidden="true" />
+        For laboratory research use only. USA shipping only.
+      </p>
+    </section>
+  );
+}
+
 export default function ProductResearchSection({
   product,
   specificationRows = [],
@@ -402,6 +440,8 @@ export default function ProductResearchSection({
   useEffect(() => {
     setActiveTab("record");
   }, [product.slug]);
+
+  if (isAccessory(product)) return <AccessoryDetails product={product} />;
 
   return (
     <section

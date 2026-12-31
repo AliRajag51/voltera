@@ -1,6 +1,7 @@
 import "server-only";
 import { getActiveDrops, withDrops } from "./daily-drops";
 import { storeApi, wcRest } from "./store-api";
+import { nameCertificates } from "@/lib/coa-page";
 
 /*
  * The catalogue, read from WooCommerce and shaped the way Voltera's components
@@ -316,13 +317,16 @@ async function getPublicIds() {
   return ids;
 }
 
+/** WooCommerce's own rows for every published product, members-only ones too. */
+export const getProductRows = () => allPages("/products?status=publish&orderby=menu_order&order=asc");
+
 /**
  * Every published product, with variations and certificates.
  * Cached per request URL for CATALOG_REVALIDATE seconds (default 300).
  */
 export async function getCatalog() {
   const [products, variations, publicIds] = await Promise.all([
-    allPages("/products?status=publish&orderby=menu_order&order=asc"),
+    getProductRows(),
     // Every strength of every product in one request. Asking product by product
     // took a dozen requests per refresh and overloaded WordPress. A failure is
     // thrown, never read as "no strengths": that would hide those products.
@@ -339,7 +343,7 @@ export async function getCatalog() {
     else byParent.set(variation.parent_id, [variation]);
   }
 
-  return products
+  const catalog = products
     .filter((product) => ["simple", "variable"].includes(product.type))
     .map((product) => ({
       ...mapProduct(product, byParent.get(product.id) || []),
@@ -347,6 +351,7 @@ export async function getCatalog() {
     }))
     .filter((product) => product.variants.length > 0)
     .sort((a, b) => a.menuOrder - b.menuOrder || a.name.localeCompare(b.name));
+  return nameCertificates(catalog);
 }
 
 /**

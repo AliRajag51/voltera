@@ -1,3 +1,4 @@
+import { pageSeo } from "@/lib/wp/seo";
 import GiftOffer from "@/app/christmas/GiftOffer";
 import ChristmasBanner from "@/app/christmas/sales/ChristmasBanner";
 import BogoBanner from "@/components/sales/BogoBanner";
@@ -6,11 +7,11 @@ import { getBogoOffer } from "@/lib/wp/bogo";
 import { getCatalog } from "@/lib/wp/catalog";
 import { getCampaign } from "@/lib/wp/daily-drops";
 
-export const metadata = {
+export const generateMetadata = pageSeo("sales", "/sales", {
   title: "Sales & Special Offers | Voltera Sciences",
   description:
     "Explore current promotions and special offers on research compounds at Voltera Sciences.",
-};
+});
 
 export default async function SalesPage({ searchParams }) {
   const [params, bogoOffer, campaign] = await Promise.all([

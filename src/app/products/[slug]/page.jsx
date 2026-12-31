@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import ProductDetails from "@/components/ProductDetails";
 import ProductViewTracker from "@/components/ProductViewTracker";
 import { getCatalogProduct } from "@/lib/wp/catalog";
+import { seoFor } from "@/lib/wp/seo";
 
 // Product pages are regenerated from WooCommerce in the background.
 export const revalidate = 300;
@@ -14,11 +15,11 @@ export async function generateMetadata({ params }) {
     return { title: "Product Not Found | Voltera Sciences" };
   }
 
-  return {
+  return seoFor("product", slug, `/products/${slug}`, {
     title: `${product.name} | Voltera Sciences`,
     description:
       product.description || `${product.name} — For laboratory research use only.`,
-  };
+  });
 }
 
 export default async function ProductPage({ params, searchParams }) {
