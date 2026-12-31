@@ -2,7 +2,7 @@ import { CreditCard } from "lucide-react";
 
 // Turn off (false) once card payments are back. Also set Zelle, Cash App and
 // Venmo to the rate the client wants in WordPress (ELEX discount per payment method).
-export const CARD_PAYMENTS_DOWN = true; // card processor down (2026-12-31): Zelle, Cash App, Venmo at 15%
+export const CARD_PAYMENTS_DOWN = false;
 
 /** Notice above the sale bar while card processing is down. */
 export default function PaymentNotice() {
@@ -23,7 +23,7 @@ export default function PaymentNotice() {
         <p className="text-left text-[14px] leading-snug sm:text-[16px]">
           <strong className="font-bold">Card payments are briefly unavailable.</strong>{" "}
           We&apos;re working with our processor to get them running again. You can still check out with{" "}
-          <strong>Zelle, Cash App or Venmo</strong>, and save an extra <strong>15%</strong> while you do.
+          <strong>Zelle, Cash App or Venmo</strong>, and save <strong>10%</strong> while you do.
         </p>
       </div>
     </div>
