@@ -20,7 +20,7 @@ const descriptions = {
   lyophilized: "Freeze-dried compounds supplied as powder.",
   "complex-elixirs": "Multi-compound blends and liquid formulations.",
   sprays: "Research compounds supplied in spray format.",
-  supplies: "Reconstitution water for research.",
+  supplies: "Reconstitution water and supply cases.",
 };
 
 export const SHOP_CATEGORIES = [
