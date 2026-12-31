@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Voltera PRISM Access
  * Description: Lets the headless storefront work with PRISM Research Access (Gate).
- * Version: 1.4.0
+ * Version: 1.4.1
  *
  * PRISM Gate closes every WordPress page and API to visitors it has not
  * admitted. The storefront on www is a separate server, so:
@@ -105,6 +105,7 @@ final class Voltera_Prism_Access {
 		add_action( 'init', array( self::class, 'release_checkout_when_off' ), 0 );
 		// PRISM decides at -1000 and shows its entrance to anyone not admitted.
 		add_action( 'wp', array( self::class, 'answer' ), -900 );
+		add_action( 'wp', array( self::class, 'let_entrance_lead_to_www' ), -1200 );
 		add_action( 'wp_loaded', array( self::class, 'guard_card_start' ), 0 );
 		add_action( 'wp', array( self::class, 'let_card_return_through' ), -1200 );
 		add_action( 'wp', array( self::class, 'verify_before_paying' ), -998 );
@@ -280,6 +281,24 @@ final class Voltera_Prism_Access {
 		header( 'Referrer-Policy: no-referrer' );
 		wp_redirect( $origin . '/api/prism/return?answer=' . $expires . '.' . $sig, 302, 'Voltera PRISM Access' );
 		exit;
+	}
+
+	/**
+	 * Browsers apply the entrance page's form-action rule to every redirect that
+	 * follows "Enter Now". PRISM lists only its own address there, so an admitted
+	 * visitor was never let through to www. Adds that one address, nothing else.
+	 */
+	public static function let_entrance_lead_to_www(): void {
+		if ( ! self::gate_on() ) return;
+		$origin = untrailingslashit( (string) get_option( 'nvm_bridge_frontend_url', '' ) );
+		if ( 1 !== preg_match( '#^https://[a-z0-9.-]+$#D', $origin ) ) return;
+		header_register_callback( static function () use ( $origin ) {
+			foreach ( headers_list() as $line ) {
+				if ( 0 !== stripos( $line, 'Content-Security-Policy:' ) || false !== strpos( $line, $origin ) ) continue;
+				$fixed = preg_replace( "/form-action 'self'/", "form-action 'self' " . $origin, $line, 1, $count );
+				if ( 1 === $count ) header( $fixed, true );
+			}
+		} );
 	}
 
 	/* Payments under way (7). */
