@@ -21,12 +21,15 @@ const HOUR = 3600000;
 /*
  * One-off closures the client announces (2026-12-24: "anything placed today
  * won't ship until Saturday"; 2026-12-26: no cutoff today, "act like its pass the
- * cutt off", so Saturday orders ship Monday). Christmas Day is already a carrier holiday.
- * HOLIDAY_NOTE shows until HOLIDAY_NOTE_UNTIL, midnight CT going into Monday.
+ * cutt off", so Saturday orders ship Monday; 2026-12-30: "all orders made from
+ * this point on will be shipped Saturday", no shipping Thursday Dec 31).
+ * Christmas and New Year's Day are already carrier holidays.
+ * HOLIDAY_NOTE shows until HOLIDAY_NOTE_UNTIL, Saturday Jan 2's 2 PM CT cutoff.
  */
-const CLOSED_DAYS = new Set(["2026-12-24", "2026-12-26"]);
-export const HOLIDAY_NOTE = "Holiday schedule: orders placed Dec 26–27 ship Monday, Dec 28.";
-const HOLIDAY_NOTE_UNTIL = Date.UTC(2026, 11, 28, 6, 0, 0);
+const CLOSED_DAYS = new Set(["2026-12-24", "2026-12-26", "2026-12-31"]);
+export const HOLIDAY_NOTE =
+  "Holiday schedule: no shipping Dec 31 or Jan 1 (New Year's Day). Orders ship Saturday, Jan 2.";
+const HOLIDAY_NOTE_UNTIL = Date.UTC(2027, 0, 2, 20, 0, 0);
 export const holidayNote = (now = new Date()) =>
   now.getTime() < HOLIDAY_NOTE_UNTIL ? HOLIDAY_NOTE : null;
 
