@@ -63,7 +63,7 @@ export default function ShipTodayTimer({ className = "" }) {
               </>
             )
           ) : (
-            <strong>Same-day shipping, Mon–Sat</strong>
+            <strong>Same-day shipping, Mon–Fri</strong>
           )}
         </p>
         {state?.holiday ? (
