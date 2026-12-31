@@ -81,7 +81,7 @@ const sections = [
     paragraphs: [
       "We highly recommend adding shipping protection to your order at checkout. This optional feature can help ensure a smoother resolution if your package is delayed, damaged, or undeliverable.",
       "If your tracking information shows an unexpected delay, delivery exception, or other issue, first review the carrier's current tracking details.",
-      "If additional assistance is required, contact Voltera Sciences support at (email address) and provide the relevant order information so our team can review the situation.",
+      "If additional assistance is required, contact Voltera Sciences support at support@volterasciences.com and provide the relevant order information so our team can review the situation.",
     ],
   },
   {
