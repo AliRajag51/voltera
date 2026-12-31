@@ -16,6 +16,8 @@ export const env = createEnv({
     CATALOG_REVALIDATE: z.coerce.number().int().positive().optional(),
     // PRISM entrance before the shop, cart and checkout (src/lib/prism-pass.js). Off unless "on".
     PRISM_GATE: z.enum(["on", "off"]).optional(),
+    // Local `next dev` only: no PRISM and no 21+ pop-up. Ignored by every built site.
+    PRISM_LOCAL_PREVIEW: z.enum(["on", "off"]).optional(),
     // "Continue with Google". Off unless "on" and both credentials are set.
     GOOGLE_LOGIN_ENABLED: z.enum(["on", "off"]).optional(),
     GOOGLE_CLIENT_ID: z.string().endsWith(".apps.googleusercontent.com").optional(),
@@ -43,6 +45,7 @@ export const env = createEnv({
     WC_CONSUMER_SECRET: process.env.WC_CONSUMER_SECRET,
     CATALOG_REVALIDATE: process.env.CATALOG_REVALIDATE,
     PRISM_GATE: process.env.PRISM_GATE,
+    PRISM_LOCAL_PREVIEW: process.env.PRISM_LOCAL_PREVIEW,
     GOOGLE_LOGIN_ENABLED: process.env.GOOGLE_LOGIN_ENABLED,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,

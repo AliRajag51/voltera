@@ -8,7 +8,7 @@ import {
   attributionUpdate,
   trackingRefused,
 } from "@/lib/attribution";
-import { PASS_COOKIE, prismGateOn, validPass } from "@/lib/prism-pass";
+import { PASS_COOKIE, passesPrism } from "@/lib/prism-pass";
 
 /*
  * Request-level rules, mirroring what volterasciences.com does today.
@@ -24,8 +24,9 @@ import { PASS_COOKIE, prismGateOn, validPass } from "@/lib/prism-pass";
  *    asks them to sign in or register. This checks only that a session cookie
  *    exists; WordPress validates the session itself on every account action.
  *
- * 2b. PRISM (src/lib/prism-pass.js), when PRISM_GATE is on: a signed-in visitor
- *    to those same pages also needs PRISM's admission, given on WordPress.
+ * 2b. PRISM (src/lib/prism-pass.js), when PRISM_GATE is on: every page except
+ *    PRISM_OPEN needs PRISM's admission, given on WordPress. The home page is
+ *    where rule 2 sends guests, so they meet PRISM first, then sign-in.
  *
  * 3. Campaign attribution (src/lib/attribution.js). A page load that arrives
  *    with campaign tags, a click ID or an outside referrer updates one
@@ -43,6 +44,12 @@ export const AFFILIATE_COOKIE = "affwp_ref";
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
 
 const PROTECTED = [/^\/shop(\/|$)/, /^\/products\//, /^\/cart(\/|$)/, /^\/checkout(\/|$)/, /^\/coa(\/|$)/];
+
+// With PRISM on, it is the one gate at the front of the whole site. These stay
+// open: the policies and contact details a visitor may need before entering,
+// and the account pages, where password-reset emails lead.
+const PRISM_OPEN =
+  /^\/(privacy-policy|refund-policy|shipping-policy|terms-and-conditions|disclaimer|contact|account|track-order)(\/|$)/;
 
 // AffiliateWP "pretty" links: /ref/<affiliate>, or <any page>/ref/<affiliate>,
 // optionally followed by /<campaign>.
@@ -79,7 +86,7 @@ export async function middleware(request) {
       }
     }
     response = NextResponse.redirect(gate, 302);
-  } else if (isProtected(pathname) && (await needsPrism(request))) {
+  } else if (!PRISM_OPEN.test(pathname) && !(await passesPrism(request.cookies.get(PASS_COOKIE)?.value))) {
     // A page load goes to PRISM. A background load by the router cannot follow a
     // redirect to WordPress, so it is refused and the router loads the page itself.
     const dest = request.headers.get("sec-fetch-dest");
@@ -115,11 +122,6 @@ export async function middleware(request) {
   });
 
   return response;
-}
-
-async function needsPrism(request) {
-  if (!prismGateOn()) return false;
-  return !(await validPass(process.env.NVM_BRIDGE_KEY, request.cookies.get(PASS_COOKIE)?.value));
 }
 
 /* Never lets attribution get in the way of the page. */

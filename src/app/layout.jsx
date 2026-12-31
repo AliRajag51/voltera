@@ -6,6 +6,7 @@ import { bogoEnded } from "@/lib/bogo-end";
 import { getCampaign } from "@/lib/wp/daily-drops";
 import { isGiftDay } from "@/lib/wp/gift-day";
 import { getVisibleCatalog } from "@/lib/wp/catalog";
+import { PASS_COOKIE, localPreview, passKind, prismGateOn } from "@/lib/prism-pass";
 import MembersCatalogPopup from "@/components/MembersCatalogPopup";
 import SiteScripts from "@/components/SiteScripts";
 import { GTM_ID, STAPE_GTM_ID, STAPE_URL } from "@/lib/tracking";
@@ -120,8 +121,13 @@ export default async function RootLayout({ children }) {
   // Every product is listed for everyone, as on WordPress. A signed-out visitor
   // is gated when opening a product page (middleware) or adding a members-only
   // product to the cart (CartContext).
-  const signedIn = Boolean((await cookies()).get("wp_auth")?.value);
-  const products = await getVisibleCatalog().catch(() => []);
+  const jar = await cookies();
+  const signedIn = Boolean(jar.get("wp_auth")?.value);
+  // The policy and contact pages stay open with PRISM on, without the products.
+  const gateOn = prismGateOn();
+  const pass = gateOn ? await passKind(process.env.NVM_BRIDGE_KEY, jar.get(PASS_COOKIE)?.value) : null;
+  const mayBrowse = !gateOn || pass !== null;
+  const products = mayBrowse ? await getVisibleCatalog().catch(() => []) : [];
   const bogoLive = await isBogoKnownLive();
   // Only whether it is on and when prices change next; never what is in a box.
   const { on, now, changesAt } = await getCampaign([]);
@@ -139,15 +145,16 @@ export default async function RootLayout({ children }) {
         {/* Browser translation rewrites product names (MOTS-c became WORDS-c). */}
         <meta name="google" content="notranslate" />
         {/* Runs before first paint: a visitor who already passed the
-            researcher gate never sees it flash. */}
+            researcher gate never sees it flash. PRISM's entrance asks the same
+            questions, so passing it counts, and analytics start the same way. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(localStorage.getItem('spectrum-researcher-verified-v1')==='accepted')document.documentElement.setAttribute('data-researcher','ok')}catch(e){}",
+              "try{if(/(?:^|; )prism_confirmed=1(?:;|$)/.test(document.cookie))localStorage.setItem('spectrum-researcher-verified-v1','accepted');if(localStorage.getItem('spectrum-researcher-verified-v1')==='accepted')document.documentElement.setAttribute('data-researcher','ok')}catch(e){}",
           }}
         />
       </head>
-      <body className="font-sans antialiased">
+      <body style={localPreview() ? { overflow: "auto" } : undefined} className="font-sans antialiased">
         <noscript>
           <iframe
             title="Google Tag Manager"
@@ -167,7 +174,8 @@ export default async function RootLayout({ children }) {
         <SiteScripts />
         <CatalogProvider products={products} signedIn={signedIn} bogoLive={bogoLive} bogoEnded={bogoEnded()} campaign={{ on, now, changesAt, giftDay }}>
         <CartShell>
-          <ResearcherGate />
+          {/* PRISM is the one gate when it is on; if it is off on WordPress, this asks. */}
+          {(!gateOn || pass === "off") && !localPreview() && <ResearcherGate />}
           {!signedIn && <MembersCatalogPopup />}
           {signedIn && <WelcomePopup />}
           {/* <NewsletterPopup /> */}
