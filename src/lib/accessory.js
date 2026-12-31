@@ -22,7 +22,7 @@ export const ACCESSORY_DETAILS = {
       ["Two open compartments", "For caps, labels and anything else that travels with them."],
       ["Clip-shut lid", "Stays closed in a bag or a drawer, so nothing rolls around loose."],
       ["7.5 × 4.5 × 2.5 in closed", "19 × 11.4 × 6.4 cm, about the size of a paperback."],
-      ["Limited run", "3D-printed in small batches. When a colour sells out, it returns with the next batch."],
+      ["Limited run", "3D-printed in small batches. When a color sells out, it returns with the next batch."],
     ],
   },
 };
