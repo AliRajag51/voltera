@@ -581,8 +581,14 @@ export function CartProvider({ children }) {
     const subtotal = Number(cart.subtotal) || 0;
     const hasThreshold = Number.isFinite(threshold) && threshold > 0;
     // Free shipping is earned on what is paid for the goods: after coupons and
-    // other discounts (the negative fees), as WooCommerce counts it.
-    const discounts = (cart.fees || []).reduce((sum, fee) => sum + Math.min(0, fee.amount), 0);
+    // other discounts (the negative fees), as WooCommerce counts it. A payment
+    // method's discount (Zelle, Cash App, Venmo) never counts against it (client,
+    // 2026-12-26), the same rule as checkout-experience.php.
+    const isPaymentDiscount = (fee) => /discount for using|payment/i.test(String(fee?.name || ""));
+    const discounts = (cart.fees || []).reduce(
+      (sum, fee) => sum + (isPaymentDiscount(fee) ? 0 : Math.min(0, fee.amount)),
+      0,
+    );
     const spend = Math.max(
       0,
       Math.round((subtotal - (Number(cart.discount) || 0) + discounts) * 100) / 100,
