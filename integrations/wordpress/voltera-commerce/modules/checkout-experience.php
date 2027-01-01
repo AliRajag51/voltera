@@ -47,6 +47,42 @@ final class Voltera_Checkout_Experience {
 		// The side "December Sale" tab (Fluent snippet 48) still sells the BOGO; the
 		// New Year offers replaced it (client, 2027-01-01). Unhooked, the file untouched.
 		add_action( 'wp', array( self::class, 'hide_old_sales_tab' ), 99 );
+		// ELEX (priority 20) takes its percent of each product's full price. The
+		// client, 2027-01-01: payment discounts come after the final price, after
+		// coupons and promotions. Recalculated here, ELEX untouched.
+		// Snippets 44 and 61 correct it again at 99999 and PHP_INT_MAX, on the price
+		// after coupons but before promotion fees: this must be the very last word,
+		// so it joins PHP_INT_MAX once every snippet has registered (wp_loaded).
+		add_action( 'wp_loaded', static function () {
+			add_action( 'woocommerce_cart_calculate_fees', array( self::class, 'payment_discount_after_offers' ), PHP_INT_MAX );
+		} );
+	}
+
+	/**
+	 * The payment discount as a percent of what the goods cost after coupons and
+	 * promotion fees (New Year 35% off). Store credit and shipping protection are
+	 * not part of it. Any doubt leaves ELEX's own amount in place.
+	 */
+	public static function payment_discount_after_offers( $cart ): void {
+		try {
+			if ( ! is_object( $cart ) || ! method_exists( $cart, 'fees_api' ) ) return;
+			$fees = $cart->fees_api()->get_fees();
+			if ( ! $fees ) return;
+			$base = 0.0;
+			foreach ( $cart->cart_contents as $item ) $base += (float) ( $item['line_total'] ?? 0 );
+			foreach ( $fees as $fee ) {
+				$amount = (float) ( $fee->amount ?? 0 );
+				if ( $amount < 0 && ! self::is_payment_discount( $fee ) && ! preg_match( '/store credit/i', (string) ( $fee->name ?? '' ) ) ) $base += $amount;
+			}
+			$base = max( 0.0, $base );
+			foreach ( $fees as $fee ) {
+				if ( ! self::is_payment_discount( $fee ) ) continue;
+				if ( ! preg_match( '/\((\d+(?:\.\d+)?)%\)/', (string) ( $fee->name ?? '' ), $m ) ) continue; // percentage rules only
+				$fee->amount = -round( $base * (float) $m[1] / 100, wc_get_price_decimals() );
+			}
+		} catch ( \Throwable $error ) {
+			return;
+		}
 	}
 
 	public static function hide_old_sales_tab(): void {
