@@ -1,5 +1,6 @@
 import PageHero from "@/components/PageHero";
 import KitBuilder from "@/components/kit/KitBuilder";
+import { PROMO_PERCENT, promoLive } from "@/lib/promo";
 import { getBogoOffer } from "@/lib/wp/bogo";
 
 export const metadata = {
@@ -19,7 +20,11 @@ export default async function BuildYourOwnKitPage({ searchParams }) {
         breadcrumb="Build Your Own Kit"
         title="Build Your"
         highlight="Own Kit."
-        description="Create your own research collection. Select your preferred compounds and add them to your cart together."
+        description={
+          promoLive()
+            ? `Kits take an extra 10% off (5 items) or 15% off (10 items), on top of the New Year ${PROMO_PERCENT}% off. Select your preferred compounds and add them to your cart together.`
+            : "Create your own research collection. Select your preferred compounds and add them to your cart together."
+        }
       />
 
       <KitBuilder key={editKit} bogoOffer={bogoOffer} editKit={editKit} />

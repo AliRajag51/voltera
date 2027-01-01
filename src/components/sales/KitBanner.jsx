@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { getKitOptions } from "@/data/kit";
+import { PROMO_PERCENT, promoLive } from "@/lib/promo";
 
 /*
  * Sales page: introduces Build Your Own Kit under the BOGO panel.
@@ -33,6 +34,8 @@ export default function KitBanner({ bogoOffer = null }) {
 
   // Only once WooCommerce really adds a free match for every item.
   const freeLabel = (size) => (offer === "match" ? `+${size} free` : "");
+  // Client, 2027-01-01: the kit discount comes on top of the sitewide sale.
+  const onTop = kitOffers && promoLive();
 
   return (
     <section
@@ -42,7 +45,7 @@ export default function KitBanner({ bogoOffer = null }) {
       <div className="relative mx-auto grid max-w-7xl items-center gap-x-6 gap-y-5 overflow-hidden rounded-[26px] border border-[#D8A94F] bg-[linear-gradient(105deg,#FBFDFF_0%,#EAF3FC_55%,#F6FAFF_100%)] p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:px-9 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
         <div className="min-w-0">
           <p className="m-0 font-sans text-xs font-bold tracking-wider text-[#80590F] uppercase">
-            Build Your Own Kit
+            Build Your Own Kit{onTop ? ` · on top of ${PROMO_PERCENT}% off` : ""}
           </p>
 
           <h2
@@ -53,8 +56,9 @@ export default function KitBanner({ bogoOffer = null }) {
           </h2>
 
           <p className="text-muted m-0 mt-2.5 max-w-[38ch] font-sans text-[15px] leading-[1.6]">
-            Buying 5 or more? Pick a kit size, then mix and match the products
-            you want.
+            {onTop
+              ? `Buying 5 or more? Kits take an extra 10% or 15% off, on top of the New Year ${PROMO_PERCENT}%. Mix and match the products you want.`
+              : "Buying 5 or more? Pick a kit size, then mix and match the products you want."}
           </p>
         </div>
 
@@ -86,7 +90,7 @@ export default function KitBanner({ bogoOffer = null }) {
               </span>
               {kit.discount > 0 && (
                 <span className="text-primary font-sans text-[14px] font-medium">
-                  Save {kit.discount}%
+                  {onTop ? `Extra ${kit.discount}% off` : `Save ${kit.discount}%`}
                 </span>
               )}
               {freeLabel(kit.size) && (
