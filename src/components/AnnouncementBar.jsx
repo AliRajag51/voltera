@@ -5,6 +5,8 @@ import { useCampaignLinks } from "@/app/christmas/draft";
 import { useCatalog } from "@/context/CatalogContext";
 import { ArrowRight, Clock, Gift, Sparkles, Truck, Wallet, Zap } from "lucide-react";
 import BogoEnds, { BOGO_ENDS_TEXT } from "@/components/sales/BogoEnds";
+import { GIFT_TIERS } from "@/data/gift-tiers";
+import { PROMO_NAME, PROMO_PERCENT, promoLive } from "@/lib/promo";
 
 const benefits = [
   {
@@ -36,12 +38,26 @@ export default function AnnouncementBar({ christmas = false }) {
 
   return (
     <aside
-      aria-label={bogoEnded ? "Current offers" : "Buy one, get one free offer"}
+      aria-label={bogoEnded ? (promoLive() ? `${PROMO_NAME}: ${PROMO_PERCENT}% off` : "Current offers") : "Buy one, get one free offer"}
       className={`sale-bar relative isolate z-40 overflow-hidden text-white ${
         christmas ? "sale-bar--christmas" : ""
       }`}
     >
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-3.5 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8">
+        {bogoEnded && promoLive() && (
+        <div className="min-w-0 lg:max-w-[25rem]">
+          <p className="sale-bar-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold tracking-[0.12em] text-[var(--navy)] uppercase">
+            <Sparkles size={14} aria-hidden="true" />
+            {PROMO_NAME}
+          </p>
+          <p className="font-heading mt-2 text-[26px] leading-[1.15] font-bold tracking-[-0.03em] whitespace-nowrap xl:text-[30px]">
+            {PROMO_PERCENT}% off <span className="sale-bar-free">everything.</span>
+          </p>
+          <p className="mt-1 text-xs leading-snug text-white/80 xl:text-[13px]">
+            Applied automatically at checkout. No code needed.
+          </p>
+        </div>
+        )}
         {!bogoEnded && (
         <div className="min-w-0 lg:max-w-[25rem]">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -104,7 +120,7 @@ export default function AnnouncementBar({ christmas = false }) {
             {(christmas || giftDay) && (
               <p className="inline-flex items-center gap-1.5 text-[13px] font-bold whitespace-nowrap text-[#f5d694]">
                 <Gift size={15} aria-hidden="true" />
-                {giftDay ? "Free gifts from $100" : "9 Days. 9 Mystery Offers."}
+                {giftDay ? `Free gifts from ${GIFT_TIERS[0][0]}` : "9 Days. 9 Mystery Offers."}
               </p>
             )}
             <Link

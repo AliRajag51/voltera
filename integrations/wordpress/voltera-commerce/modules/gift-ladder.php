@@ -1,9 +1,9 @@
 <?php
 /**
- * Gift ladder: spend $100, $200, $300 and $500 and choose one free gift at each
+ * Voltera Gift Rewards: spend $150, $250, $350 and $500 and choose one free gift at each
  * level (client, 2026-12-25). Levels add up: a $500 cart chooses four gifts.
  *
- * On December 25 only, everything was also 10% off: a discount line on what the
+ * Also here: New Year 35% off everything from January 1, 2027 (Pacific), a discount line on what the
  * goods cost after every other offer and coupon.
  *
  * What counts is what the shopper pays for goods after every discount and
@@ -12,11 +12,11 @@
  * line at $0 that carries its level; it leaves the cart when the spend drops
  * below that level. Gifts never count towards, or get matched by, the BOGO.
  *
- * Customers have the gifts from December 25, 2026 (Central) until the BOGO ends,
- * December 31, 11:59 PM Pacific. Administrators can preview them on any day.
+ * Customers have the gifts from December 25, 2026 (Central), ongoing with no end
+ * date (client, 2027-01-01). Administrators can preview them on any day.
  *
  * Option "voltera_gift_ladder_audience": "off" (default), "admins" or "all".
- * Anyone outside it is never affected by anything in this file.
+ * It decides who sees the gifts; the 35% off is for everyone.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -28,25 +28,26 @@ final class Voltera_Gift_Ladder {
 	private const FLAG    = 'vgl_gift'; // The level the gift belongs to, in dollars.
 
 	/**
-	 * Gifts: December 25, 2026 Central to December 31, 11:59 PM Pacific, the same
-	 * end as the BOGO (client, 2026-12-26: keep the gift tiers, drop the 10%).
+	 * Voltera Gift Rewards: ongoing from January 1, 2027, no end date (client,
+	 * 2027-01-01). ENDS only keeps the date check in place.
 	 */
 	private const STARTS = '2026-12-25T00:00:00-06:00';
-	private const ENDS   = '2027-01-01T01:59:00-06:00';
+	private const ENDS   = '2099-12-31T23:59:59-08:00';
 
-	/** The 10% was December 25 only, for everyone, administrators included. */
-	private const PERCENT_ENDS = '2026-12-26T00:00:00-06:00';
+	/** New Year 35% off, everyone, from midnight Pacific on January 1, 2027, until further notice. */
+	private const PERCENT_STARTS = '2027-01-01T00:00:00-08:00';
 
 	/** Spend => product or variation IDs. The storefront's copy is src/data/gift-tiers.js. */
 	public const TIERS = array(
-		100 => array( 844, 866, 4581, 3620, 1738, 4583, 4580 ), // 4581: PDRN syringe (client, 2026-12-25). 4580: lip balm (client, 2026-12-26).
-		200 => array( 3645, 3624, 865, 874, 836, 1734 ),
-		300 => array( 838, 903, 4579, 1124, 2133, 881 ), // 903: VLS-3RT 10mg, in place of the 20mg (905), out of stock (client, 2026-12-31).
+		// Levels moved to 150 / 250 / 350 / 500 (client, 2027-01-01); each keeps its list.
+		150 => array( 844, 866, 4581, 3620, 1738, 4583, 4580 ), // 4581: PDRN syringe (client, 2026-12-25). 4580: lip balm (client, 2026-12-26).
+		250 => array( 3645, 3624, 865, 874, 836, 1734 ),
+		350 => array( 838, 903, 4579, 1124, 2133, 881 ), // 903: VLS-3RT 10mg, in place of the 20mg (905), out of stock (client, 2026-12-31).
 		500 => array( 2736, 2134, 907, 876, 4579, 1204 ), // 2736 is the PT-141 spray.
 	);
 
-	private const PERCENT      = 10;
-	private const PERCENT_NAME = 'Christmas 10% off';
+	private const PERCENT      = 35;
+	private const PERCENT_NAME = 'New Year 35% off';
 
 	private static bool $busy   = false;
 	private static bool $adding = false;
@@ -119,12 +120,13 @@ final class Voltera_Gift_Ladder {
 		return (int) ( ! empty( $item['variation_id'] ) ? $item['variation_id'] : ( $item['product_id'] ?? 0 ) );
 	}
 
-	/** 10% off what the goods cost after every other offer and coupon. */
+	/** 35% off what the goods cost after every other offer and coupon. */
 	public static function ten_percent( $cart ): void {
-		if ( time() >= strtotime( self::PERCENT_ENDS ) ) {
+		if ( time() < strtotime( self::PERCENT_STARTS ) ) {
 			return;
 		}
-		if ( ! is_object( $cart ) || ( is_admin() && ! wp_doing_ajax() ) || ! self::allowed() ) {
+		// Everyone, signed in or not; not tied to who sees the gifts.
+		if ( ! is_object( $cart ) || ( is_admin() && ! wp_doing_ajax() ) ) {
 			return;
 		}
 		$goods = 0.0;

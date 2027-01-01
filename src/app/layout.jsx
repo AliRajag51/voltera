@@ -132,7 +132,8 @@ export default async function RootLayout({ children }) {
   // Only whether it is on and when prices change next; never what is in a box.
   const { on, now, changesAt } = await getCampaign([]);
   // The free gifts run past the Christmas campaign, until the BOGO ends.
-  const giftDay = !bogoEnded() && (await isGiftDay());
+  // Voltera Gift Rewards are ongoing, whatever the sitewide promotion (client, 2027-01-01).
+  const giftDay = await isGiftDay();
 
   return (
     <html

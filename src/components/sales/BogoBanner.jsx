@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowDown, ChevronRight } from "lucide-react";
 import BogoEnds from "./BogoEnds";
 import { bogoEnded } from "@/lib/bogo-end";
+import { GIFT_TIERS } from "@/data/gift-tiers";
+import { PROMO_NAME, PROMO_PERCENT, promoLive } from "@/lib/promo";
 
 /* ---------------------------------------------------------------------------
    Sales page hero: one navy panel, lit like the product photography.
@@ -122,6 +124,50 @@ function BogoPanel() {
   );
 }
 
+/** The sitewide promotion after the BOGO, with no end date (client, 2027-01-01). */
+function PromoPanel() {
+  const levels = GIFT_TIERS.map(([level]) => `${level}`);
+  const points = [
+    [`${PROMO_PERCENT}% off`, "everything, at checkout"],
+    ["Free gifts", `at ${levels.slice(0, -1).join(", ")} and ${levels.at(-1)}`],
+    ["Free shipping", `from ${GIFT_TIERS[0][0]}`],
+  ];
+  return (
+    <div className="relative isolate overflow-hidden rounded-[28px] bg-[#061538] bg-[radial-gradient(90%_55%_at_50%_72%,#2f62b8_0%,#163a7f_42%,transparent_82%)] md:bg-[radial-gradient(60%_85%_at_76%_46%,#2f62b8_0%,#163a7f_38%,transparent_78%)] text-white shadow-[0_24px_60px_rgba(11,28,62,0.22)] sm:rounded-[36px]">
+      <div className="px-6 pt-9 pb-9 sm:px-12 sm:pt-12 sm:pb-12 lg:px-16 lg:pt-14 lg:pb-14">
+        <p className="m-0 font-sans text-[17px] font-semibold text-[#F1CA7D] sm:text-[20px]">{PROMO_NAME}</p>
+        <h1 className="font-heading mt-3 text-[clamp(44px,6.4vw,84px)] leading-[0.98] font-semibold tracking-[-0.045em] text-white">
+          <span className="block whitespace-nowrap">{PROMO_PERCENT}% off</span>
+          <span className="block whitespace-nowrap text-[#F1CA7D]">everything.</span>
+        </h1>
+        <p className="mt-5 max-w-[46ch] font-sans text-[16px] leading-[1.6] text-[#D5E1F5] sm:text-[17px]">
+          Applied automatically at checkout. No code needed. On top of it, Voltera Gift
+          Rewards: choose a free gift at every spend level, with free Reconstitution Water
+          and free shipping.
+        </p>
+        <Link
+          href="#sale-products"
+          className="mt-7 inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-[image:var(--gold-highlight)] px-8 font-sans text-[15px] font-bold text-[#2e1f06] shadow-[0_10px_26px_rgba(1,10,36,0.35)] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+        >
+          Shop the sale
+          <ArrowDown size={17} aria-hidden="true" />
+        </Link>
+        <p className="m-0 mt-5 max-w-[46ch] font-sans text-[13px] leading-[1.6] text-[#B9CAE6]">
+          Spend levels count your products after all discounts. For laboratory research use only.
+        </p>
+      </div>
+      <ul className="m-0 grid list-none grid-cols-3 border-t border-white/15 bg-[#04102c]/55 p-0">
+        {points.map(([big, small]) => (
+          <li key={big} className="flex flex-col items-center gap-0.5 border-l border-white/15 px-2 py-4 text-center first:border-l-0 sm:flex-row sm:justify-center sm:gap-3 sm:py-5">
+            <span className="font-heading text-[19px] leading-tight font-semibold tracking-[-0.02em] text-white sm:text-[24px]">{big}</span>
+            <span className="font-sans text-[13px] font-semibold text-[#F1CA7D] sm:text-[16px]">{small}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** `lead` goes above the offer panel; `panel` replaces it (the Christmas page). */
 export default function BogoBanner({ lead = null, panel = <BogoPanel /> }) {
   return (
@@ -146,7 +192,7 @@ export default function BogoBanner({ lead = null, panel = <BogoPanel /> }) {
         {lead}
 
         {/* Left out of the page once the BOGO has ended, so it never shows. */}
-        {!bogoEnded() && panel}
+        {!bogoEnded() ? panel : promoLive() ? <PromoPanel /> : null}
       </div>
     </header>
   );

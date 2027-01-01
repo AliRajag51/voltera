@@ -3,18 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Gift } from "lucide-react";
-import { Countdown } from "@/app/home-preview/Christmas";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { GIFT_TIERS, giftName } from "@/data/gift-tiers";
-import { BOGO_ENDS_AT, BOGO_ENDS_TEXT } from "@/lib/bogo-end";
-import { useGiftClock } from "./useGiftClock";
+import { PROMO_PERCENT, REWARD_PERKS, promoLive } from "@/lib/promo";
 
 /*
- * A free gift at each spend level, in a section of its own on the home and sales
- * pages. The gifts outlast the Christmas campaign and end with the BOGO (client,
- * 2026-12-26). Shown only while WordPress has the offer open to this visitor
- * (giftDay). The gifts are chosen in the cart (components/cart/GiftLadder.jsx).
+ * Voltera Gift Rewards: a free gift at each spend level, in a section of its own
+ * on the home and sales pages. Ongoing, with no end date, whatever the sitewide
+ * promotion (client, 2027-01-01). Shown only while WordPress has the offer open
+ * to this visitor (giftDay). The gifts are chosen in the cart (components/cart/GiftLadder.jsx).
  */
 
 /** To the gifts when there is something in the cart, else to the shop. */
@@ -38,10 +36,10 @@ function OfferButton() {
   );
 }
 
-export default function GiftOffer({ serverNow, previewDay = null, className = "" }) {
-  const { giftDay, bogoEnded, products } = useCatalog();
-  const { now } = useGiftClock(serverNow, previewDay);
-  if (!giftDay || bogoEnded || !products.length) return null;
+// The pages still pass serverNow; nothing here counts down any more.
+export default function GiftOffer({ className = "" }) {
+  const { giftDay, products } = useCatalog();
+  if (!giftDay || !products.length) return null;
 
   const byId = new Map(
     products.flatMap((product) =>
@@ -59,7 +57,7 @@ export default function GiftOffer({ serverNow, previewDay = null, className = ""
         <div className="min-w-0">
           <p className="m-0 inline-flex items-center gap-2 font-sans text-[15px] font-bold text-[#ffe1a0]">
             <Gift size={17} strokeWidth={2.2} aria-hidden="true" />
-            On top of Buy 1, Get 1 Free
+            Voltera Gift Rewards{promoLive() ? ` · on top of ${PROMO_PERCENT}% off` : ""}
           </p>
           <h2
             id="gift-offer-heading"
@@ -69,7 +67,6 @@ export default function GiftOffer({ serverNow, previewDay = null, className = ""
           </h2>
         </div>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-          <Countdown now={now} to={BOGO_ENDS_AT} label="Ends in" />
           <OfferButton />
         </div>
       </div>
@@ -90,6 +87,9 @@ export default function GiftOffer({ serverNow, previewDay = null, className = ""
               <p className="mt-1 mb-0 font-sans text-[14px] text-white/85">
                 {i ? "Choose 1 more" : "Choose 1"} from these {gifts.length}
               </p>
+              {REWARD_PERKS[level] && (
+                <p className="mt-1 mb-0 font-sans text-[13px] font-semibold text-[#ffe1a0]">+ {REWARD_PERKS[level]}</p>
+              )}
               <ul className="m-0 mt-3.5 grid list-none grid-cols-3 gap-x-2.5 gap-y-3.5 p-0">
                 {gifts.map(({ id, product, variant }) => (
                   <li key={id} className="min-w-0 xl:flex xl:items-center xl:gap-3">
@@ -118,7 +118,7 @@ export default function GiftOffer({ serverNow, previewDay = null, className = ""
       <p className="mt-4 mb-0 font-sans text-[13px] leading-relaxed text-white/85">
         Each level unlocks 1 free gift from its own list, for a total of {GIFT_TIERS.length} free
         gifts at ${GIFT_TIERS.at(-1)[0]}. Choose your gifts in the cart. Levels count your products
-        after all discounts. {BOGO_ENDS_TEXT}.{" "}
+        after all discounts. Reconstitution Water does not add up: the 10ml replaces the 3ml from ${GIFT_TIERS[1][0]}.{" "}
         <span className="font-semibold text-[#ffe1a0]">For laboratory research use only.</span>
       </p>
     </section>

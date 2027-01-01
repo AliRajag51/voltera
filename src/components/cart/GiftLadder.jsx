@@ -7,7 +7,6 @@ import { Check, ChevronRight, Gift, Lock, X } from "lucide-react";
 import { formatCartMoney, useCart } from "@/context/CartContext";
 import { useProducts } from "@/context/CatalogContext";
 import { giftName } from "@/data/gift-tiers";
-import { BOGO_ENDS_TEXT } from "@/lib/bogo-end";
 
 /*
  * The free gift ladder, until the BOGO ends (Dec 31): choose one free gift at each
@@ -27,8 +26,8 @@ const short = (value) => formatCartMoney(value).replace(/\.00$/, "");
 
 // The offer's own dates are in WordPress (gift-ladder.php); this only says them.
 // Client, 2026-12-26: the gifts stay after Christmas, until the BOGO ends.
-const OFFER_DAY = "Free gifts";
-const OFFER_ENDS = BOGO_ENDS_TEXT;
+const OFFER_DAY = "Voltera Gift Rewards";
+const OFFER_ENDS = ""; // ongoing, no end date (client, 2027-01-01)
 
 export function useLadder() {
   const { giftLadder } = useCart();
@@ -83,7 +82,7 @@ export default function GiftLadder({ className = "" }) {
           <span className="min-w-0 flex-1 font-sans">
             <span className="flex items-center justify-between gap-2">
               <span className="text-[10.5px] leading-snug font-bold tracking-[0.04em] whitespace-nowrap text-[#A81E33] uppercase">
-                Free gifts · Ends Dec 31
+                Voltera Gift Rewards
               </span>
               <span className="inline-flex shrink-0 items-center text-[13px] leading-none font-bold text-[var(--gold-deep)]">
                 {toChoose > 0 ? "Choose" : "View"}
@@ -223,7 +222,7 @@ export function LadderDialog({ ladder, onClose, onCheckout = null }) {
                 id="gift-ladder-title"
                 className="font-heading text-[21px] leading-tight font-semibold tracking-tight text-white sm:text-[25px]"
               >
-                {onCheckout ? `Choose your free gift${ladder.unlocked === 1 ? "" : "s"}` : "Your free gifts"}
+                {onCheckout ? `Choose your free gift${ladder.unlocked === 1 ? "" : "s"}` : "Your Voltera Gift Rewards"}
               </h2>
               <p className="mt-1 font-sans text-[13.5px] leading-snug text-white/75" aria-live="polite">
                 {onCheckout ? (

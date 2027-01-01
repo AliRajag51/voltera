@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCatalog } from "@/context/CatalogContext";
 import { BOGO_ENDS_AT } from "@/lib/bogo-end";
+import { PROMO_NAME, PROMO_PERCENT, promoLive } from "@/lib/promo";
 
 /*
  * Live "BOGO ends in" countdown, sized to sit beside the 8X Testing badge in
@@ -36,7 +37,24 @@ export default function BogoCountdown({ className = "" }) {
     return () => clearInterval(id);
   }, [bogoEnded]);
 
-  if (bogoEnded || (left !== null && left <= 0)) return null;
+  if (bogoEnded || (left !== null && left <= 0)) {
+    // After the BOGO: the sitewide promotion in the same card, with no end date (client, 2027-01-01).
+    if (!promoLive()) return null;
+    return (
+      <Link
+        href="/sales"
+        aria-label={`${PROMO_NAME}: ${PROMO_PERCENT}% off everything, applied at checkout. Shop the sale.`}
+        className={`bogo-countdown inline-flex flex-col justify-center gap-1 shrink rounded-[14px] px-2.5 py-2 sm:gap-1.5 sm:px-5 sm:rounded-[16px] sm:py-3 ${className}`}
+      >
+        <span className="bogo-countdown-kicker font-heading text-[10px] leading-none font-extrabold tracking-[0.14em] whitespace-nowrap uppercase sm:text-[13px]">
+          {PROMO_NAME}
+        </span>
+        <span className="font-heading text-[16px] leading-none font-extrabold whitespace-nowrap sm:text-[26px]">
+          {PROMO_PERCENT}% OFF
+        </span>
+      </Link>
+    );
+  }
   const parts = left === null ? null : partsLeft(left);
 
   return (

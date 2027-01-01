@@ -40,6 +40,7 @@ import TestingBadge from "./TestingBadge";
 import LimitedSupplyBadge from "./LimitedSupplyBadge";
 import { isSkinCare } from "@/lib/skin-care";
 import { isAccessory } from "@/lib/accessory";
+import { PROMO_NAME, PROMO_PERCENT, promoLive, promoPrice } from "@/lib/promo";
 import { categoryLabel, formOverride } from "@/lib/product-form";
 import { trackViewItem } from "@/lib/tracking";
 import WaitlistButton from "./WaitlistButton";
@@ -742,6 +743,13 @@ export default function ProductDetails({ product, fromKit = false }) {
                   hideOptions={skinCare}
                   optionLabel={accessory ? "Select Color" : "Select Strength"}
                 />
+                {hasPrice && !variant?.dailyDrop && promoLive() && (
+                  <p className="mt-3 inline-flex flex-wrap items-center gap-x-2 rounded-xl bg-[#FFF4DC] px-3 py-2 font-sans text-[14px] leading-snug font-semibold text-[#7a4b00]">
+                    <span>{PROMO_NAME}:</span>
+                    <span className="text-[16px] font-bold text-[#8f1b2c]">{money(promoPrice(totalPrice))}</span>
+                    <span>at checkout ({PROMO_PERCENT}% off, applied automatically)</span>
+                  </p>
+                )}
                 {variant?.dailyDrop && (
                   <p className="mt-3 font-sans text-[14px] leading-[1.55] font-semibold text-[#8f1b2c]">
                     Today’s Daily Drop price, locked in until midnight Central. Excluded from BOGO,
