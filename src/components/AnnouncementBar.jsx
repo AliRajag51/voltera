@@ -3,12 +3,23 @@
 import Link from "next/link";
 import { useCampaignLinks } from "@/app/christmas/draft";
 import { useCatalog } from "@/context/CatalogContext";
-import { ArrowRight, Clock, Gift, Sparkles, Truck, Wallet, Zap } from "lucide-react";
+import { ArrowRight, Clock, Gift, Sparkles, Truck, Wallet } from "lucide-react";
 import BogoEnds, { BOGO_ENDS_TEXT } from "@/components/sales/BogoEnds";
 import { GIFT_TIERS } from "@/data/gift-tiers";
 import { PROMO_NAME, PROMO_PERCENT, promoLive } from "@/lib/promo";
 
+/*
+ * Client, 2027-01-01: Voltera Gift Rewards first, free shipping third. The
+ * levels come from GIFT_TIERS, the same list WordPress uses.
+ */
+const levels = GIFT_TIERS.map(([level]) => `${level}`);
 const benefits = [
+  {
+    title: "Free gifts",
+    description: `1 gift at each level: ${levels.join(", ")}`,
+    gift: "Voltera Gift Rewards",
+    icon: Gift,
+  },
   {
     // 10% again now card payments are back (client, 2026-12-31); WordPress: ELEX discount per payment method.
     title: "Extra 10%",
@@ -16,16 +27,10 @@ const benefits = [
     icon: Wallet,
   },
   {
-    title: "$150+",
-    description: "Free ground shipping",
-    gift: "+ 3ml Reconstitution Water",
+    title: "Free shipping",
+    description: "Ground at $150+, two-day at $250+",
+    gift: "+ free Reconstitution Water",
     icon: Truck,
-  },
-  {
-    title: "$250+",
-    description: "Free two-day shipping",
-    gift: "+ 10ml Reconstitution Water",
-    icon: Zap,
   },
 ];
 
@@ -117,10 +122,10 @@ export default function AnnouncementBar({ christmas = false }) {
               christmas || giftDay ? "flex-col gap-2" : "gap-5 md:flex-col md:gap-0"
             }`}
           >
-            {(christmas || giftDay) && (
+            {christmas && (
               <p className="inline-flex items-center gap-1.5 text-[13px] font-bold whitespace-nowrap text-[#f5d694]">
                 <Gift size={15} aria-hidden="true" />
-                {giftDay ? `Free gifts from $${GIFT_TIERS[0][0]}` : "9 Days. 9 Mystery Offers."}
+                9 Days. 9 Mystery Offers.
               </p>
             )}
             <Link
