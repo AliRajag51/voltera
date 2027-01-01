@@ -12,7 +12,7 @@ import { PROMO_NAME, PROMO_PERCENT, promoLive } from "@/lib/promo";
  * Client, 2027-01-01: Voltera Gift Rewards first, free shipping third. The
  * levels come from GIFT_TIERS, the same list WordPress uses.
  */
-const levels = GIFT_TIERS.map(([level]) => `${level}`);
+const levels = GIFT_TIERS.map(([level]) => `$${level}`);
 const benefits = [
   {
     title: "Free gifts",
@@ -101,7 +101,7 @@ export default function AnnouncementBar({ christmas = false }) {
                   <Icon size={17} />
                 </span>
                 <div className="min-w-0 xl:max-w-[7.2rem]">
-                  <dt className="font-heading text-base leading-tight font-bold whitespace-nowrap xl:text-lg">
+                  <dt className="font-heading text-base leading-tight font-bold xl:text-lg">
                     {title}
                   </dt>
                   <dd className="mt-0.5 text-[11px] leading-tight text-white/80 xl:text-xs">
