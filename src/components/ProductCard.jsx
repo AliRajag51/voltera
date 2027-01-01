@@ -12,6 +12,7 @@ import DailyDropBadge from "@/components/DailyDropBadge";
 import LimitedSupplyBadge from "@/components/LimitedSupplyBadge";
 import { isLimitedSupply } from "@/lib/limited-supply";
 import BogoPrice from "@/components/BogoPrice";
+import { PROMO_PERCENT, promoLive, promoPrice } from "@/lib/promo";
 import CoaBadge from "@/components/CoaBadge";
 
 import { isVariantOnSale, getDiscountPercentage } from "@/lib/sales";
@@ -226,6 +227,17 @@ export default function ProductCard({
                 price={variant.price}
                 className="border-t border-[#EDF2F4] pt-2 sm:pt-3"
               />
+            ) : hasPrice && promoLive() && !variant?.dailyDrop ? (
+              // New Year sale: the price after the sitewide percent, given at checkout (client, 2027-01-01).
+              <div className="flex min-h-[34px] flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-[#EDF2F4] pt-2 sm:min-h-[42px] sm:pt-3">
+                <span className="font-sans text-[16px] font-bold text-[#8f1b2c] sm:text-[19px]">
+                  {formatPrice(promoPrice(variant.price))}
+                </span>
+                <span className="text-ng-data text-[#91A3AB] line-through">{formatPrice(variant.price)}</span>
+                <span className="rounded-full bg-[#FFF4DC] px-2 py-0.5 font-sans text-[11px] font-bold text-[#7a4b00] sm:text-[12px]">
+                  {PROMO_PERCENT}% off
+                </span>
+              </div>
             ) : (
               <div className="flex min-h-[34px] flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-[#EDF2F4] pt-2 sm:min-h-[42px] sm:pt-3">
                 <span className="font-sans text-[16px] font-bold text-[var(--navy)] sm:text-[19px]">
