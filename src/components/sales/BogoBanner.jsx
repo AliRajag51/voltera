@@ -126,11 +126,11 @@ function BogoPanel() {
 
 /** The sitewide promotion after the BOGO, with no end date (client, 2027-01-01). */
 function PromoPanel() {
-  const levels = GIFT_TIERS.map(([level]) => `${level}`);
+  const levels = GIFT_TIERS.map(([level]) => `$${level}`);
   const points = [
     [`${PROMO_PERCENT}% off`, "everything, at checkout"],
     ["Free gifts", `at ${levels.slice(0, -1).join(", ")} and ${levels.at(-1)}`],
-    ["Free shipping", `from ${GIFT_TIERS[0][0]}`],
+    ["Free shipping", `from $${GIFT_TIERS[0][0]}`],
   ];
   return (
     <div className="relative isolate overflow-hidden rounded-[28px] bg-[#061538] bg-[radial-gradient(90%_55%_at_50%_72%,#2f62b8_0%,#163a7f_42%,transparent_82%)] md:bg-[radial-gradient(60%_85%_at_76%_46%,#2f62b8_0%,#163a7f_38%,transparent_78%)] text-white shadow-[0_24px_60px_rgba(11,28,62,0.22)] sm:rounded-[36px]">
