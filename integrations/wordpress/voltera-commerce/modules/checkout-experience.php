@@ -44,6 +44,16 @@ final class Voltera_Checkout_Experience {
 		// 2026-12-27: 10% until the store moves to Prism).
 		add_action( 'template_redirect', array( self::class, 'rate_text_start' ), 0 );
 		add_filter( 'woocommerce_update_order_review_fragments', array( self::class, 'rate_text_fragments' ), PHP_INT_MAX );
+		// The side "December Sale" tab (Fluent snippet 48) still sells the BOGO; the
+		// New Year offers replaced it (client, 2027-01-01). Unhooked, the file untouched.
+		add_action( 'wp', array( self::class, 'hide_old_sales_tab' ), 99 );
+	}
+
+	public static function hide_old_sales_tab(): void {
+		remove_action( 'wp_head', 'vs_rewards_sales_styles', 999 );
+		remove_action( 'wp_body_open', 'vs_rewards_sales_markup', 999 );
+		remove_action( 'wp_footer', 'vs_rewards_sales_markup', 999 );
+		remove_action( 'wp_footer', 'vs_rewards_sales_script', 1000 );
 	}
 
 	/** The Zelle / Cash App / Venmo discount ELEX gives now, in percent (5 if unset). */
