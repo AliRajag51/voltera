@@ -200,10 +200,9 @@ export default function QuickView({ product, onClose }) {
                     <button
                       key={item.id || index}
                       type="button"
-                      disabled={item.inStock === false}
                       onClick={() => setSelectedVariant(index)}
                       aria-pressed={selected}
-                      className={`inline-flex min-h-10 items-center justify-center rounded-lg border px-4 font-sans text-ng-data font-bold transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-40 ${
+                      className={`inline-flex min-h-10 items-center justify-center rounded-lg border px-4 font-sans text-ng-data font-bold transition-all duration-300 ${item.inStock === false && !selected ? "opacity-50" : ""} ${
                         selected
                           ? "border-primary bg-primary text-white shadow-[0_5px_15px_rgba(1,17,59,0.12)]"
                           : "border-[var(--hairline)] text-primary hover:border-[#b9c9d6] hover:bg-[var(--mist-light)] bg-white"

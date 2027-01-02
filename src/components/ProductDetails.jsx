@@ -136,7 +136,7 @@ function Gallery({ product, variant, variantImage }) {
   );
 }
 
-function Strengths({ variants, index, setIndex, price, was = null, bogoPrice = null, hideOptions = false, optionLabel = "Select Strength" }) {
+function Strengths({ variants, index, setIndex, price, was = null, bogoPrice = null, hideOptions = false, optionLabel = "Select Strength", sale = false }) {
   return (
     <div>
       <span className={`text-ng-data mb-3 block font-semibold text-[#29232D] ${hideOptions ? "hidden" : ""}`}>
@@ -153,14 +153,13 @@ function Strengths({ variants, index, setIndex, price, was = null, bogoPrice = n
               <button
                 key={variant.id || i}
                 type="button"
-                disabled={soldOut}
                 aria-pressed={selected}
                 onClick={() => setIndex(i)}
                 className={`inline-flex h-10 min-w-[72px] items-center justify-center rounded-full border px-4 font-sans text-[14px] font-semibold transition-colors duration-150 sm:h-11 sm:text-[15px] ${
                   selected
                     ? "border-primary bg-primary text-white shadow-[0_10px_20px_-14px_rgba(21,46,77,0.6)]"
                     : "hover:border-primary hover:text-primary border-[var(--hairline)] bg-white text-[#3a4652]"
-                } disabled:cursor-not-allowed disabled:opacity-40`}
+                } ${soldOut && !selected ? "opacity-50" : ""}`}
               >
                 {variant.label}
                 {soldOut && (
@@ -176,7 +175,7 @@ function Strengths({ variants, index, setIndex, price, was = null, bogoPrice = n
         {bogoPrice != null ? (
           <BogoPrice price={bogoPrice} size="lg" />
         ) : (
-          <p className="font-heading text-primary text-[clamp(26px,2.4vw,34px)] leading-none font-semibold tabular-nums">
+          <p className={`font-heading text-[clamp(26px,2.4vw,34px)] leading-none font-semibold tabular-nums ${sale ? "text-[#8f1b2c]" : "text-primary"}`}>
             {was && <s className="text-muted mr-2.5 text-[0.62em] font-normal">{was}</s>}
             {price}
           </p>
@@ -644,6 +643,7 @@ export default function ProductDetails({ product, fromKit = false }) {
 
   const skinCare = isSkinCare(product);
   const accessory = isAccessory(product);
+  const promoOn = hasPrice && !variant?.dailyDrop && promoLive();
 
   const changeVariant = (index) => {
     setVariantIndex(index);
@@ -737,17 +737,18 @@ export default function ProductDetails({ product, fromKit = false }) {
                   variants={variants}
                   index={variantIndex}
                   setIndex={changeVariant}
-                  price={hasPrice ? money(totalPrice) : "Unavailable"}
-                  was={variant?.dailyDrop ? money(variant.compareAt * quantity) : null}
+                  // New Year sale: the sale price with the retail price struck through, as on the catalog cards (client, 2027-01-02).
+                  price={hasPrice ? money(promoOn ? promoPrice(totalPrice) : totalPrice) : "Unavailable"}
+                  was={variant?.dailyDrop ? money(variant.compareAt * quantity) : promoOn ? money(totalPrice) : null}
+                  sale={promoOn}
                   bogoPrice={bogo ? unitPrice : null}
                   hideOptions={skinCare}
                   optionLabel={accessory ? "Select Color" : "Select Strength"}
                 />
-                {hasPrice && !variant?.dailyDrop && promoLive() && (
-                  <p className="mt-3 inline-flex flex-wrap items-center gap-x-2 rounded-xl bg-[#FFF4DC] px-3 py-2 font-sans text-[14px] leading-snug font-semibold text-[#7a4b00]">
-                    <span>{PROMO_NAME}:</span>
-                    <span className="text-[16px] font-bold text-[#8f1b2c]">{money(promoPrice(totalPrice))}</span>
-                    <span>at checkout ({PROMO_PERCENT}% off, applied automatically)</span>
+                {promoOn && (
+                  <p className="mt-3 inline-flex items-center gap-2 font-sans text-[13.5px] font-semibold text-[#7a4b00]">
+                    <span className="rounded-full bg-[#FFF4DC] px-2.5 py-1 font-bold">{PROMO_PERCENT}% off</span>
+                    {PROMO_NAME}, applied automatically at checkout
                   </p>
                 )}
                 {variant?.dailyDrop && (

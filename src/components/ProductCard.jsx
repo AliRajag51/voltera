@@ -189,14 +189,13 @@ export default function ProductCard({
                     <button
                       key={item.id}
                       type="button"
-                      disabled={unavailable}
                       onClick={() => {
                         setSelectedVariant(index);
                         setError("");
                       }}
                       aria-pressed={selected}
                       title={item.label}
-                      className={`${PILL_BASE} shrink-0 ${
+                      className={`${PILL_BASE} shrink-0 ${unavailable && !selected ? "opacity-50" : ""} ${
                         selected
                           ? PILL_SELECTED
                           : "border-primary/15 text-primary hover:border-primary-light/40 hover:bg-primary-light/10"
